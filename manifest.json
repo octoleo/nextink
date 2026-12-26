@@ -2,12 +2,13 @@
   "api": "2.42",
   "app_id": "nextchat-4e6a4805",
   "display_name": "NextChat",
-  "version": "0.1.1",
-  "author": "Octoleo",
+  "version": "0.2.0",
+  "author": "Llewellyn",
   "description": "Read and send text messages in Nextcloud Talk. Sign in by scanning a QR code on your phone.",
   "entry": "index.lua",
   "display": { "orientation": "portrait" },
   "app_icon_s": "cloud",
-  "preload_assets": ["cloud", "wordmark"],
+  "preload_assets": ["cloud", "wordmark", "avatars"],
+  "data_files": [{"name": "NotoEmoji-OFL.txt", "format": "txt", "max_bytes": 8192}],
   "permissions": ["net"]
 }

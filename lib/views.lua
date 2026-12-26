@@ -1,5 +1,8 @@
 local Canvas = require("lib.canvas")
 local Talk = require("lib.talk")
+local Icons = require("lib.icons")
+local Transcript = require("lib.transcript")
+local Overlays = require("lib.overlays")
 local V = {}
 local pages = {}
 
@@ -78,9 +81,11 @@ function pages.wait(s, a)
     local p = s.p
     s:header("NextChat")
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(177), {w = p(150), h = p(150)}) end
-    s:center(a.title, p(350), p(84), "title", true)
+    s:center(a.reconnecting or a.title, p(350), p(84), "title", true)
     s:center(a.notice or "", p(437), p(120), "meta")
-    if a.cancel then s:button("back", "Cancel", s.x, s.h - p(103), s.inner, p(68)) end
+    if a.cancel or a.reconnecting then
+        s:button("back", a.cancel and "Cancel" or "Exit NextChat", s.x, s.h - p(103), s.inner, p(68))
+    end
 end
 
 function pages.confirm(s, a)
@@ -134,17 +139,19 @@ local function roomRow(s, room, id, y, h)
     local selected = s:hit(id, x - p(7), y, w + p(14), h)
     if selected then s:rect(x - p(7), y + 1, w + p(14), h - 2, p(8), true) end
     local ink, paper = selected and 0 or 15, selected and 15 or 0
-    silhouette(s, x + p(19), y + h // 2, room.group, ink)
-    local nameX = x + p(52)
+    if not Icons.avatar(s, room, x, y + h // 2 - p(24), p(48), selected) then
+        silhouette(s, x + p(19), y + h // 2, room.group, ink)
+    end
+    local nameX = x + p(60)
     local stamp = Talk.stamp(s.now, room.when)
     local corner = #stamp > 6 and p(113) or p(78)
-    s:text(room.name, nameX, y + p(12), w - p(50) - corner, p(40), "body", true, nil, ink)
+    s:text(room.name, nameX, y + p(12), w - p(60) - corner, p(40), "body", true, nil, ink)
     s:text(stamp, x + w - corner, y + p(13), corner, p(36), "small", false, "right", ink)
     local sub = room.preview or (room.group and "Group" or "Direct message")
     if room.readonly then sub = "Read only  ·  " .. sub end
     if room.listed and room.password then sub = "Group password required" end
     local count = room.unread
-    s:text(sub, nameX, y + p(54), w - p(58) - (count > 0 and p(63) or 0), p(38), "meta", false, nil, ink)
+    s:text(sub, nameX, y + p(54), w - p(64) - (count > 0 and p(63) or 0), p(38), "meta", false, nil, ink)
     if count > 0 then
         local ww = count > 9 and p(55) or p(36)
         s:rect(x + w - ww, y + p(54), ww, p(36), p(18), true, ink)
@@ -167,7 +174,7 @@ function pages.list(s, a)
             roomRow(s, rooms[i + start], "room" .. i, p(161) + (i - 1) * p(105), p(105))
         end
     else
-        s:center(a.busy and "Connecting…" or (browse and "No open groups found" or "No conversations yet"),
+        s:center(a.reconnecting or a.busy and "Connecting…" or (browse and "No open groups found" or "No conversations yet"),
             p(289), p(78), "chat", true)
         if not a.busy then
             s:center(browse and "Private groups require an invitation." or "Your existing Talk conversations will appear here.",
@@ -175,8 +182,8 @@ function pages.list(s, a)
             if not browse and a.features.discover then s:button("discover", "Find groups", x, p(513), w, p(66), true) end
         end
     end
-    if a.notice then
-        s:center(a.notice, h - p(109), p(54), "small", true)
+    if a.notice or a.reconnecting and count > 0 then
+        s:center(a.reconnecting or a.notice, h - p(109), p(54), "small", true)
     elseif count > 5 then
         s:center(a.listPage .. " / " .. ((count + 4) // 5), h - p(99), p(36), "small")
     end
@@ -195,57 +202,23 @@ function pages.list(s, a)
     end
 end
 
-local function transcript(s, a)
-    local p, x, w = s.p, s.x, s.inner
-    local y, bottom = p(155), s.h - p(163)
-    local i, start = a.pos.row, a.pos.byte
-    local gap = p(4)
-    while i <= #a.messages do
-        local m = a.messages[i]
-        local height = bottom - y - p(42)
-        if height < s.f.chat.line_height then break end
-        local text = Talk.cut(m.text:sub(start, start + 8195), 8188)
-        local _, used, take = s.f.chat:layout(text, w, height, {wrap = "word", line_gap = gap})
-        local skip = not take or take <= 0
-        if skip then
-            text, used, take = "[Text unsupported by reader]", s.f.chat.line_height, #m.text - start + 1
-        end
-        if not skip and take < #text and start == 1 and i > a.pos.row then break end
-        local author = m.author .. (start > 1 and "  (cont.)" or "")
-        s:text(author, x, y, w - p(112), p(35), "meta", true)
-        s:text(Talk.stamp(s.now, m.when), x + w - p(109), y, p(109), p(35), "small", false, "right")
-        y = y + p(38)
-        s:add("text_box", x, y, w, used, text:sub(1, take), {
-            font = s.f.chat, wrap = "word", line_gap = gap, overflow = "clip"
-        })
-        y = y + used + p(16)
-        if start + take <= #m.text then
-            start = start + take
-            break
-        end
-        i, start = i + 1, 1
-        if i <= #a.messages and y < bottom then s:rule(y) end
-        y = y + p(9)
-    end
-    if i <= #a.messages then s.more = {row = i, byte = start} end
-end
-
 function pages.chat(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     local fresh = a.pos.row == 1 and a.pos.byte == 1 and not a.window
     local pending = a.newCount > 0
     s:header(a.room.name, "chats")
-    local state = a.notice or (a.sending and "Sending…") or (a.busy and "Checking…")
+    local state = a.reconnecting or a.notice or (a.sending and "Sending…") or (a.busy and "Checking…")
         or (fresh and "Newest first" or "Earlier messages")
     s:text(state, x, p(83), w - p(143), p(62), "small", a.notice ~= nil, nil, nil, true)
     local label = pending and (math.min(a.newCount, 99) .. " new") or (fresh and "Refresh" or "Latest")
     s:button("latest", label, x + w - p(131), p(88), p(131), p(52), pending, "small")
     if #a.messages > 0 then
-        transcript(s, a)
+        Transcript.draw(s, a)
+        if fresh and not pending and not a.busy and not a.sending then s.seen = s.topId end
     else
-        s:center(a.busy and "Loading messages…" or (a.loaded and "No messages yet" or "Unable to load chat"),
+        s:center(a.reconnecting and "Waiting for messages…" or a.busy and "Loading messages…" or (a.loaded and "No messages yet" or "Chat unavailable"),
             p(291), p(98), "chat", true)
-        if not a.busy and not a.loaded then s:center("Tap Refresh to try again.", p(408), p(67), "meta") end
+
     end
     local y = h - p(154)
     if not fresh then s:button("prev", "Newer", x, y, p(151), p(54), false, "meta") end
@@ -280,13 +253,17 @@ end
 
 function V.initialize(ctx, a)
     a.fonts = Canvas.fonts(ctx)
+    a.images = Icons.load(ctx)
     a.icon = ctx.package:image("cloud")
     a.logo = ctx.package:image("wordmark")
 end
 
 function V.build(ctx, a)
     local s = Canvas.new(ctx, a)
-    if a.edit then editor(s, a) else pages[a.view](s, a) end
+    if a.link then Overlays.link(s, a.link)
+    elseif a.picker then Overlays.picker(s, a.picker)
+    elseif a.edit then editor(s, a)
+    else pages[a.view](s, a) end
     return s
 end
 

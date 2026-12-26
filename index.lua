@@ -15,8 +15,14 @@ function on_input(ctx, event)
     return app:input(ctx, event)
 end
 
+function on_resume(ctx)
+    app:wakeWifi(ctx)
+end
+
 function on_leave(ctx)
+    if app.radioTimer then app.radioTimer:cancel() end
     app:stop()
+    app:closeOverlay()
     app:releaseQR(ctx)
     app = nil
 end

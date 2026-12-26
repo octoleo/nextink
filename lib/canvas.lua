@@ -1,5 +1,6 @@
 -- Construct a small, immutable display list outside on_draw. Hit targets use
 -- exactly the same rectangles as the drawn controls.
+local Icons = require("lib.icons")
 local C = {}
 C.__index = C
 
@@ -25,7 +26,7 @@ function C.new(ctx, a)
         inner = w - left - margin - inset.right, mid = w // 2,
         f = a.fonts, now = ctx.clock:now(), ops = {}, hits = {}, focus = a.focus,
         focused = a.keys, pointer = ctx.input.pointer, keyboard = ctx.input.keyboard_h,
-        icon = a.icon, logo = a.logo
+        icon = a.icon, logo = a.logo, images = a.images
     }, C)
 end
 
@@ -48,6 +49,9 @@ end
 
 function C:text(text, x, y, w, h, font, bold, align, color, multiline)
     if not text or text == "" or h < 1 or w < 1 then return end
+    if (not align or align == "left") and Icons.has(text) then
+        return Icons.flow(self, text, x, y, w, h, font or "body", bold or false, color or 15, self.p(3), not multiline)
+    end
     self:add("text_box", x, y, w, h, text, {
         font = self.f[font or "body"], bold = bold or false, color = color or 15,
         align = align or "left", valign = "middle", wrap = multiline and "word" or "none",

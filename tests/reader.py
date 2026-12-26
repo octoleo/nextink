@@ -115,7 +115,7 @@ class Reader:
 
     def assert_bounds(self):
         frame = self.app.frame
-        assert len(frame.ops) < 100
+        assert len(frame.ops) < 512
         rects = list(frame.hits.values())
         for i, hit in enumerate(rects):
             assert hit.x >= 0 and hit.x + hit.w <= frame.w

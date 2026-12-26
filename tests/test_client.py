@@ -291,10 +291,14 @@ class Talk(unittest.TestCase):
         fragments = []
         for _ in range(64):
             r.assert_bounds()
-            pieces = [op[6] for op in r.app.frame.ops.values()
-                      if op[1] == b"text_box" and op[7].overflow == b"clip"]
-            self.assertEqual(len(pieces), 1)
-            fragments.append(pieces[0])
+            glyph = r.lua.eval(b'require("lib.emoji_map")[0x1f331]')
+            for op in r.app.frame.ops.values():
+                if op[1] == b"text_box" and op[7].overflow == b"clip":
+                    fragments.append(op[6])
+                elif op[1] == b"image" and op[5].src:
+                    cell = op[5].src
+                    self.assertEqual(cell.x // 28 + cell.y // 28 * 32, glyph % 1024)
+                    fragments.append("🌱".encode())
             if not r.app.frame.more:
                 break
             r.tap("next")

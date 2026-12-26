@@ -6,7 +6,19 @@ Run the commands in the [README](../README.md). The test harness loads the produ
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
 
-## Live API checks
+## Version 0.2.0
+
+The new tests exercise Wi-Fi recovery on startup and while reading, dropped HTTP responses, server rate limits, pending read markers across navigation, read privacy, other devices reading ahead, message expiry, reaction permissions, changing reaction counts, URL handling, media labels and long runs of emoji. The read and send tests keep the message cursor separate from local echoes so sending cannot skip an incoming reply.
+
+The release checks used an isolated HTTPS installation of Nextcloud 32.0.15 with Talk 22.0.9. Two disposable accounts exercised the production Lua request and response handlers. The test adapter supplied authenticated test credentials for these checks. It reset HTTP cookies between requests. Network errors were injected at the reader boundary.
+
+- A new peer message appeared in an open conversation and on the conversation list. After a simulated transport failure on the first history request, the chat recovered automatically.
+- With the first read request interrupted, the next eligible poll supplied the visible cursor. The sender's common read marker advanced and the reader's unread count cleared. The explicit read request also succeeded. Leaving a chat immediately after viewing a message retained its marker on the list.
+- The server received a thumbs-up with its response deliberately dropped. A follow-up GET found one reaction. A heart added by the other account appeared on the original message. Removing the thumbs-up preserved the heart.
+- The peer shared an Ogg audio file and an MP4 video through Talk. The reader rendered both media labels and preserved both original file URLs for phone access.
+- The X4 Pro preview showed synthetic chats, both reaction pages and a link QR code. An independent decoder read the full example address and query string from the Studio screenshot. The release entry was restored before packaging. The production entry started on both X4 Pro and Classic preview profiles.
+
+## Repeating the live checks
 
 A development test used Nextcloud 32.0.15 and Talk 22.0.9 with two disposable accounts on a local HTTPS server. A test adapter passed the Lua client's requests to the server and delivered HTTP responses to the same callbacks used by the app.
 
@@ -21,13 +33,17 @@ To repeat the test, use disposable accounts on a server you control.
 5. Read an older page. Post from the second test account. Check that the page remains in place until you select the new-message count. Continue through at least one additional history request, then return to the latest messages.
 6. Send a message containing accents, spaces, `+` and `&` in both a direct and a group conversation. Check the text on the second account, send a reply and look for exactly one copy of each message on the reader. An idle poll can return HTTP 304.
 7. Select **Find groups**, confirm membership and verify that the new group appears on the main list.
-8. Sign out. Check that the reader's login disappears from the Nextcloud security page and a request using the revoked app password fails with HTTP 401. Do not put login responses or passwords into test output.
+8. With read-status sharing enabled on both accounts, open a new message. Confirm that the reader's unread count clears on another client and the sender sees the read status. Repeat while quickly returning to the list. Open an older page or a QR code and verify that newer, hidden messages stay unread.
+9. Select **React**, add a thumbs-up, and check the peer account. Have the peer add a heart. Open the counts and select your black thumbs-up tile to remove only that reaction. Verify a conversation without reaction permission has no **React** action.
+10. Send a link with a query string, a file and a voice message. Scan the link code, check the destination and return to the same message. Check the media labels and any attached links.
+11. Sign out. Check that the reader's login disappears from the Nextcloud security page and a request using the revoked app password fails with HTTP 401. Do not put login responses or passwords into test output.
 
 ## Reader checks before wider distribution
 
 - Scan the code in both light and dark modes, including from a dimly lit screen. It must remain black on white.
 - Try a wrong hostname and a server with an untrusted certificate. Check the error and recover without restarting.
 - Test the X4 Pro keyboard and all actions using X4 Classic Up, Down, OK and Back. Left and Right must page without activating a row.
+- With a saved login and known Wi-Fi network, start with Wi-Fi off. Verify that launching the app reconnects. Interrupt Wi-Fi with both the list and the conversation visible in turn, then restore it. Both should recover without manual refresh.
 - Interrupt Wi-Fi around a send. Verify that the draft remains available and delivery is checked before a retry.
 - Leave the app idle. Check power use and message arrival time. Lock the device, verify that polling ends and confirm the chosen sign-in behavior on return.
 - Check a large account. If a compact conversation list still exceeds reader limits the app must report it, never parse truncated data.

@@ -64,7 +64,9 @@ function Client:editField(ctx, kind)
 end
 
 function Client:back(ctx)
-    if self.edit then
+    if self.link or self.picker then
+        self:backToMessage(ctx)
+    elseif self.edit then
         self:closeEditor(ctx, self.edit == "address")
         self:render(ctx)
     elseif self.sending then
@@ -75,6 +77,9 @@ function Client:back(ctx)
         self:answer(ctx, false)
     elseif self.view == "pair" or (self.view == "wait" and self.cancel) then
         self:setup(ctx)
+    elseif self.view == "wait" and self.reconnecting then
+        self:stop()
+        ctx:quit()
     elseif self.view == "wait" then
         return true
     else
@@ -85,6 +90,7 @@ end
 
 function Client:page(ctx, dir)
     if self.edit then return end
+    if self.link or self.picker then return self:overlayPage(ctx, dir) end
     if self.view == "list" then self:turnList(ctx, dir)
     elseif self.view == "chat" then self:turnChat(ctx, dir) end
 end
@@ -93,6 +99,13 @@ function Client:act(ctx, id)
     if not id or self.sending then return end
     if id == "back" or id == "closeEdit" or id == "chats" or id == "chatsBack" then
         return self:back(ctx)
+    elseif self.link or self.picker then
+        if id == "next" or id == "prev" then self:overlayPage(ctx, id == "next" and 1 or -1)
+        elseif self.picker and id:match("^pick%d+$") then self:react(ctx, tonumber(id:sub(5))) end
+        return
+    elseif self.frame.actions and self.frame.actions[id] then
+        self:openAction(ctx, id, self.frame.actions[id])
+        return
     elseif self.edit then
         if id == "finishEdit" then
             local address = self.edit == "address"

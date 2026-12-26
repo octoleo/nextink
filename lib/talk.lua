@@ -1,4 +1,6 @@
 -- Bounded, display-only records. No chat text or drafts go into ctx.state.
+local Links = require("lib.links")
+local Reactions = require("lib.reactions")
 local T = {}
 local function obj(v) return type(v) == "table" and v or {} end
 local function str(v) return type(v) == "string" and v or "" end
@@ -36,43 +38,98 @@ function T.features(data)
     return {
         discover = flags["listable-rooms"], references = flags["chat-reference-id"],
         permissions = flags["chat-permission"], read = flags["chat-read-marker"],
+        reactions = flags.reactions, reactPermission = flags["react-permission"],
+        readStatus = flags["chat-read-status"] and tonumber(obj(obj(talk.config).chat)["read-privacy"]) == 0,
         maxChars = math.max(1, math.min(512, math.floor(maximum)))
     }
 end
 
-local function label(p)
-    local name = T.line(p.name, 192)
-    if p.type == "user" or p.type == "guest" or p.type == "group" then
-        return "@" .. (name ~= "" and name or T.line(p.id))
-    elseif p.type == "file" then
-        if p["mime-type"] and str(p["mime-type"]):match("^audio/") then return "[Audio]" end
-        return "[File] " .. name
-    elseif p.type == "call" then
-        return "[Call] " .. name
-    end
-    return name ~= "" and name or "[Item]"
+local mediaTypes = {
+    ["voice-message"] = "Audio", ["record-audio"] = "Audio", ["record-video"] = "Video",
+    audio = "Audio", video = "Video", image = "Image", voice = "Audio"
+}
+local extensions = {}
+for kind, list in pairs({
+    Audio = "mp3 m4a wav ogg oga opus flac amr aac wma aiff mka",
+    Video = "mp4 m4v webm avi mov mkv mpg mpeg flv ogv 3gp wmv",
+    Image = "jpg jpeg png gif bmp webp tiff heic avif svg"
+}) do
+    for ext in list:gmatch("%w+") do extensions[ext] = kind end
 end
 
-local function body(raw, limit)
+local function attachment(p, raw)
+    local kind = mediaTypes[raw.messageType] or mediaTypes[p.type]
+    local mime = str(p.mimetype or p["mime-type"] or p.mimeType or p.mime):lower()
+    kind = kind or mediaTypes[mime:match("^(%a+)/")]
+    if kind then return kind end
+    if p.type ~= "file" then return end
+    local name = str(p.name or p.path):lower()
+    return extensions[name:match("%.([%w]+)$")] or "File"
+end
+
+local function body(raw, limit, preview)
     if raw.messageType == "comment_deleted" then return "[Message deleted]" end
-    local params = obj(raw.messageParameters)
-    local budget = limit * 2
+    local params, exact, used = obj(raw.messageParameters), {}, {}
+    local budget, kind = limit * 2, nil
+    local function label(p)
+        local name = T.line(p.name or p.title, 192)
+        if p.type == "user" or p.type == "guest" or p.type == "group" or p.type == "federated-user" then
+            return "@" .. (name ~= "" and name or T.line(p.id))
+        end
+        local tag = attachment(p, raw)
+        if tag then
+            kind = tag
+            name = "[" .. tag .. "]" .. (name ~= "" and (" " .. name) or "")
+        elseif p.type == "call" then
+            name = "[Call] " .. name
+        end
+        local link = str(p.link or p.url or p.href)
+        if link == "" and (p.type == "link" or p.type == "url" or p.type == "website") then link = str(p.id) end
+        if Links.destination(link) and not name:find(link, 1, true) then
+            exact[link] = true
+            if not preview or name == "" then
+                name = name == "" and link or name .. "\n" .. link
+            end
+        end
+        return name ~= "" and name or "[Item]"
+    end
     local text = T.cut(raw.message, limit):gsub("\r\n", "\n"):gsub("[%z\1-\8\11-\31]", " ")
     if next(params) then
         text = text:gsub("{([%w_.%-]+)}", function(k)
             if budget <= 0 then return "" end
             local item = params[k]
             if type(item) == "table" then
+                used[k] = true
                 local value = label(item)
                 budget = budget - #value
                 return value
             end
         end)
+        -- Talk can replace the whole {file} placeholder with its caption.
+        for _, field in ipairs({"file", "object"}) do
+            local p = params[field]
+            if not used[field] and type(p) == "table" then
+                local value = label(p)
+                if value ~= text then text = value .. (text ~= "" and "\n" .. text or "") end
+            end
+        end
     end
-    if #text > limit or #str(raw.message) > limit then text = T.cut(text, limit) .. "…" end
-    if text:find("%S") then return text end
-    if raw.messageType == "system" then return "[Conversation update]" end
-    return "[Non-text message]"
+    if not kind and mediaTypes[raw.messageType] then
+        kind = mediaTypes[raw.messageType]
+        text = "[" .. kind .. "]" .. (text:find("%S") and " " .. text or "")
+    end
+    local truncated = #text > limit or #str(raw.message) > limit
+    if truncated then text = T.cut(text, limit) .. "…" end
+    if not text:find("%S") then
+        return raw.messageType == "system" and "[Conversation update]" or "[Non-text message]"
+    end
+    -- Never present a shortened URL as a scannable destination.
+    local links
+    if not preview then
+        links = Links.scan(text, exact)
+        if links and truncated and links[#links].last >= #text - 3 then links[#links] = nil end
+    end
+    return text, links, kind
 end
 
 local function expired(t, now)
@@ -88,14 +145,21 @@ function T.room(raw, features, previews, now)
     local permissions = math.tointeger(raw.permissions) or 0
     local readonly = raw.readOnly == true or tonumber(raw.readOnly) == 1
         or (features.permissions and permissions > 0 and permissions & 128 == 0)
+    local locked = raw.readOnly == true or tonumber(raw.readOnly) == 1
+    local canReact = features.reactions and not locked and (features.reactPermission
+        and (permissions & 256 ~= 0) or not features.reactPermission and not readonly)
     local last = obj(raw.lastMessage)
     local preview
     local expires = tonumber(last.expirationTimestamp)
     if previews and not expired(expires, now) and last.messageType ~= "comment_deleted"
-       and type(last.message) == "string" then preview = T.line(body(last, 240)) end
-    return {token = raw.token, name = name, group = tonumber(raw.type) ~= 1,
-        readonly = readonly, password = raw.hasPassword == true or raw.hasPassword == 1,
+       and type(last.message) == "string" then preview = T.line((body(last, 240, true))) end
+    local kind = tonumber(raw.type)
+    local badge = kind == 1 and 0 or kind == 6 and 2 or kind == 3 and 3 or 1
+    return {token = raw.token, name = name, group = kind ~= 1, badge = badge,
+        readonly = readonly, canReact = canReact, password = raw.hasPassword == true or raw.hasPassword == 1,
         when = math.tointeger(raw.lastActivity) or 0, preview = preview, expires = expires,
+        lastRead = T.id(raw.lastReadMessage), lastId = T.id(last.id),
+        common = features.readStatus and T.id(raw.lastCommonReadMessage) or nil,
         unread = math.max(0, math.tointeger(raw.unreadMessages) or 0)}
 end
 
@@ -124,29 +188,64 @@ function T.message(raw, user, now)
     local author = T.line(raw.actorDisplayName)
     if raw.actorType == "users" and raw.actorId == user then author = "You"
     elseif author == "" then author = raw.messageType == "system" and "Talk" or "Participant" end
-    return {id = id, author = author, text = body(raw, 128000), when = math.tointeger(raw.timestamp) or 0,
+    local text, links, media = body(raw, 128000)
+    local deleted = raw.messageType == "comment_deleted"
+    return {id = id, author = author, mine = raw.actorType == "users" and raw.actorId == user,
+        text = text, links = links, media = media, when = math.tointeger(raw.timestamp) or 0,
+        reactable = not deleted and raw.messageType ~= "system" and raw.messageType ~= "command",
+        reactions = not deleted and Reactions.parse(raw.reactions, raw.reactionsSelf) or nil,
         expires = expires, reference = T.cut(raw.referenceId, 128)}
 end
 
+local events = {reaction = true, reaction_deleted = true, reaction_revoked = true}
+
 function T.messages(data, user, now)
-    local items, seen = {}, {}
-    for i = 1, math.min(#data, 40) do
-        local msg = T.message(data[i], user, now)
-        if msg and not seen[msg.id] then
-            items[#items + 1], seen[msg.id] = msg, true
+    local items, seen = {size = math.min(#data, 40)}, {}
+    for i = 1, items.size do
+        local raw = obj(data[i])
+        local id = T.id(raw.id)
+        if id and not seen[id] then
+            seen[id] = true
+            if T.after(id, items.high) then items.high = id end
+            if not items.low or T.after(items.low, id) then items.low = id end
+            if events[raw.systemMessage] or events[raw.messageType] then
+                local parent = obj(raw.parent)
+                local target = T.id(parent.id)
+                if target and not parent.deleted then
+                    items.changes = items.changes or {}
+                    items.changes[target] = Reactions.parse(parent.reactions, parent.reactionsSelf) or false
+                end
+            else
+                local msg = T.message(raw, user, now)
+                if msg then items[#items + 1] = msg end
+            end
         end
     end
     table.sort(items, function(a, b) return T.after(a.id, b.id) end)
     return items
 end
 
+function T.applyReactions(messages, changes)
+    if not changes then return false end
+    local changed = false
+    for _, m in ipairs(messages) do
+        if changes[m.id] ~= nil and not Reactions.same(m.reactions, changes[m.id] or nil) then
+            m.reactions, changed = changes[m.id] or nil, true
+        end
+    end
+    return changed
+end
+
 -- An echoed POST can also be returned by the next poll. Never let it move
 -- the poll cursor past a concurrent message from a different participant.
 function T.merge(existing, incoming)
-    local out, ids, added = {}, {}, 0
+    local out, ids, added, edited = {}, {}, 0, false
     for _, m in ipairs(existing) do ids[m.id] = m end
     for _, m in ipairs(incoming) do
-        if not ids[m.id] then added = added + 1 end
+        local old = ids[m.id]
+        if not old then added = added + 1
+        elseif old.text ~= m.text or old.author ~= m.author or old.expires ~= m.expires
+            or not Reactions.same(old.reactions, m.reactions) then edited = true end
         ids[m.id] = m
     end
     for _, m in pairs(ids) do out[#out + 1] = m end
@@ -156,10 +255,10 @@ function T.merge(existing, incoming)
         bytes = bytes + #m.text
         if i > 20 or bytes > 160000 then
             for j = #out, i, -1 do out[j] = nil end
-            return out, added, true
+            return out, added, true, edited
         end
     end
-    return out, added, false
+    return out, added, false, edited
 end
 
 local days = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}

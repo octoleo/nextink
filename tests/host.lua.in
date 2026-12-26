@@ -4,6 +4,7 @@ local clock, queue = 0, {}
 local function font(size)
     return {
         line_height = size,
+        measure = function(_, text) return utf8.len(text) * size // 2 end,
         layout = function(self, text, width, height, opts)
             local per = math.max(1, (2 * width) // size)
             local gap = opts.line_gap or 0
@@ -19,7 +20,7 @@ local ctx = {
     package = {image = function() return {} end},
     fonts = {size = function(_, n) return font(n) end},
     screen = {width = 480, height = 800, occlusion = {left = 0, right = 0, top = 0, bottom = 0}},
-    net = {keep_wifi = function() end}, input = {},
+    net = {keep_wifi = function(_, ms) keepWifi = ms end}, input = {},
     clock = {
         millis = function() return clock end,
         now = function()
@@ -27,7 +28,8 @@ local ctx = {
             return {valid = true, local_sec = epoch, epoch_sec = epoch, offset_minutes = 0}
         end
     },
-    device = {id_for_app = string.rep("1", 32), keep_awake = function() end,
+    device = {radios = function() return {wifi_connected = not offline} end,
+        id_for_app = string.rep("1", 32), keep_awake = function() end,
         display = function() return {dark = false} end},
     qr = {encode = function(_, text)
         qrValue = text
@@ -116,6 +118,7 @@ function press(key)
     return app:input(ctx, {type = "key", key = key, phase = "up"})
 end
 function leave()
+    if app.radioTimer then app.radioTimer:cancel() end
     app:stop()
     app:releaseQR(ctx)
     app = nil

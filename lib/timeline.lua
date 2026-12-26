@@ -44,36 +44,20 @@ function Client:openRoom(ctx, room)
     self.draft, self.failures, self.newCount = self:draftFor(room), 0, 0
     self.messages, self.pos, self.trail, self.windows = {}, top(), {}, {}
     self.window, self.older, self.future, self.loaded, self.marked = nil, nil, nil, false, nil
+    self.headChecks = 0
     self:history(ctx, nil)
 end
 
--- Poll and mark-read requests share the same slot. Mark only after the
--- latest view has been built, never during backfill or while composing.
+-- Keep a short foreground cadence on both the latest page and in history.
 function Client:schedule(ctx, r, soon)
-    if self.view ~= "chat" or self.job or self.sending then return end
-    local function nextPoll(c)
-        if not self.loaded then return end
-        self:updates(c)
-    end
-    if self.loaded and latest(self) and not self.edit and self.features.read and self.newCount == 0
-       and self.messages[1] and self.messages[1].id ~= self.marked and not self.draft.uncertain then
-        local id = self.messages[1].id
-        self:later(ctx, 950, function(c)
-            if not latest(self) or self.edit or self.sending then return self:schedule(c) end
-            self.marked = id
-            self:fetch(c, "read", {room = self.room.token, id = id}, function(cc, reply)
-                if not reply.error then self.room.unread = 0 end
-                self:later(cc, soon and 400 or 4050, nextPoll)
-            end)
-        end)
-    else
-        local ms = self:delay(ctx, r, 5000)
-        self:later(ctx, soon and 500 or ms, nextPoll)
-    end
+    if self.view ~= "chat" or self.job or self.sending or not self.loaded then return end
+    local delay = self:delay(ctx, r, 3000)
+    self:syncLater(ctx, soon and 500 or delay, function(c) self:updates(c) end)
 end
 
 function Client:inaccessible(ctx, r)
     if r.status ~= 404 and r.status ~= 403 then return false end
+    self:closeOverlay()
     self.messages, self.draft.text = {}, ""
     self:ask(ctx, "Chat unavailable", shortError(r), nil, nil,
         function(c) self:showList(c, false) end, "Back to chats")
@@ -82,22 +66,31 @@ end
 
 -- Keep only the current window of bodies and a small stack of cursors.
 -- Separate the forward poll position from the history offset.
-function Client:history(ctx, before, direction, limit)
-    if self.sending or self.edit then return end
+function Client:history(ctx, before, direction, limit, seek)
+    if self.sending or self.edit or self.link or self.picker then return end
     self:stop()
     self.busy, self.notice = true, nil
-    self:render(ctx)
+    if not seek then self:render(ctx) end
     limit = limit or 10
-    local args = {room = self.room.token, cursor = before, limit = limit,
-        notify = not before, autoRead = not before and not self.features.read}
+    local args = {room = self.room.token, cursor = seek and seek.offset or before, limit = limit,
+        notify = false, autoRead = false}
     self:fetch(ctx, "history", args, function(c, r)
         self.busy = false
         if self:inaccessible(c, r) then return end
         local batch = parse(c, self, r)
+        local offset = batch and (cursor(r) or batch.low)
+        local high = seek and seek.high or batch and batch.high
+        -- Talk can return a page consisting solely of reaction events.
+        -- Walk past those events without turning them into visible messages.
+        if batch and #batch == 0 and offset and offset ~= args.cursor
+           and (not seek or seek.pages < 8) then
+            return self:history(c, before, direction, limit,
+                {offset = offset, high = high, pages = (seek and seek.pages or 0) + 1})
+        end
         if not batch then
-            if r.large and limit > 1 then return self:history(c, before, direction, math.max(1, limit // 2)) end
+            if r.large and limit > 1 then return self:history(c, before, direction, math.max(1, limit // 2), seek) end
             self.notice = shortError(r)
-        elseif before and #batch == 0 then
+        elseif before and #batch == 0 and not offset then
             if direction == 1 then self.older = nil end
             self.notice = "No earlier messages."
         else
@@ -117,14 +110,16 @@ function Client:history(ctx, before, direction, limit)
             elseif not before then
                 self.windows = {}
             end
+            batch.high, batch.low, batch.changes, batch.size = nil, nil, nil, nil
             self.loaded, self.messages, self.window = true, batch, before
+            self:readStatus(r, self.room)
             local last = batch[#batch]
-            self.older = cursor(r) or (last and last.id)
-            if self.older == before or #batch == 0 then self.older = nil end
+            self.older = offset or (last and last.id)
+            if self.older == args.cursor then self.older = nil end
             if not before then
-                self.future = batch[1] and batch[1].id or "0"
+                self.future = high or "0"
                 self.newCount = 0
-                if self.room.unread > 0 and not self.features.read then self.room.unread = 0 end
+                self.headChecks = 0
             end
             reconcile(self, batch)
             if self.draft.uncertain then self.notice = "Check history before resending." end
@@ -160,12 +155,24 @@ function Client:turnChat(ctx, direction)
     self:render(ctx)
 end
 
-function Client:updates(ctx, limit)
+function Client:updates(ctx, limit, checkHead)
     if self.job or not self.loaded or self.view ~= "chat" then return end
+    -- Periodically reconcile the latest page even if forward polling
+    -- keeps reporting 304, so edits, reactions and missed events recover.
+    if not limit then
+        self.headChecks = self.headChecks + 1
+        checkHead = self.headChecks >= 6 and latest(self) and self.newCount == 0 and not self.link and not self.picker and not self.edit
+    end
     limit = limit or 10
-    local args = {room = self.room.token, cursor = self.future, limit = limit,
-        autoRead = not self.features.read and latest(self) and not self.edit, notify = latest(self) and not self.edit}
-    self:fetch(ctx, "updates", args, function(c, r)
+    local args = {room = self.room.token, limit = limit, notify = false}
+    if checkHead then
+        self.headChecks = 0
+    else
+        args.cursor, args.autoRead = self.future, self:autoRead()
+        args.notify = self.frame.seen ~= nil and self.newCount == 0
+        if self.features.readStatus then args.common = self.room.common or "1" end
+    end
+    self:fetch(ctx, checkHead and "history" or "updates", args, function(c, r)
         if r.status == 403 or r.status == 404 then
             self:closeEditor(c)
             self:inaccessible(c, r)
@@ -175,33 +182,55 @@ function Client:updates(ctx, limit)
         local old, changed = self.notice, false
         local more = false
         if not items then
-            if r.large and limit > 1 then return self:updates(c, math.max(1, limit // 2)) end
+            if r.large and limit > 1 then return self:updates(c, math.max(1, limit // 2), checkHead) end
             self.notice = shortError(r)
         else
             self.notice = self.draft.uncertain and "Check history before resending." or nil
-            local incoming = cursor(r) or (items[1] and items[1].id)
-            if Talk.after(incoming, self.future) then
-                self.future = incoming
-                more = #items >= limit
+            changed = self:readStatus(r, self.room)
+            local previous = self.future
+            if Talk.applyReactions(self.messages, items.changes) then
+                self:refreshPicker()
+                changed = true
             end
+            local incoming = items.high
+            if not checkHead and Talk.after(cursor(r), incoming) then incoming = cursor(r) end
+            if Talk.after(incoming, previous) then
+                self.future = incoming
+                more = not checkHead and items.size >= limit
+            end
+            items.high, items.low, items.changes, items.size = nil, nil, nil, nil
             if #items > 0 then
                 if reconcile(self, items) then
                     self.notice, changed = "Delivery confirmed.", true
                 end
-                if latest(self) and self.newCount == 0 then
-                    local merged, added, trimmed = Talk.merge(self.messages, items)
-                    self.messages = merged
-                    changed = changed or added > 0
-                    if trimmed then self.older = merged[#merged].id end
+                if latest(self) and self.newCount == 0 and not self.link and not self.picker then
+                    -- A fresh head entirely beyond the old cursor may
+                    -- contain a gap. Continue history from its oldest ID.
+                    if checkHead and Talk.after(items[#items].id, previous) then
+                        self.messages, self.older = items, cursor(r) or items[#items].id
+                        changed = true
+                    else
+                        local merged, added, trimmed, edited = Talk.merge(self.messages, items)
+                        self.messages = merged
+                        changed = changed or edited or added > 0
+                        if trimmed then self.older = merged[#merged].id end
+                    end
                 else
-                    self.newCount = math.min(999, self.newCount + #items)
-                    changed = true
+                    for _, item in ipairs(items) do
+                        if Talk.after(item.id, previous) then
+                            self.newCount = math.min(999, self.newCount + 1)
+                            changed = true
+                        end
+                    end
                 end
             end
         end
         if changed or self.notice ~= old then
             self:render(c)
             self:arrangeExpiry(c)
+        elseif self.frame.seen then
+            -- The server cursor may have caught up with a displayed local send.
+            self:queueRead(self.frame.seen)
         end
         self:schedule(c, r, more)
     end)
@@ -242,7 +271,8 @@ function Client:send(ctx, explicitRetry)
             self.draft.text, self.draft.reference, self.draft.uncertain = "", nil, nil
             local msg = Talk.message(r.data, self.user, c.clock:now().epoch_sec)
             if not msg or not latest(self) or self.newCount > 0 then return self:history(c) end
-            msg.author = "You"
+            msg.author, msg.mine = "You", true
+            self:readStatus(r, self.room)
             local merged, _, trimmed = Talk.merge(self.messages, {msg})
             self.messages, self.focus = merged, "reply"
             if trimmed then self.older = merged[#merged].id end

@@ -22,6 +22,7 @@ function Client:render(ctx)
         frame = View.build(ctx, self)
     end
     self.frame = frame
+    if frame.seen then self:queueRead(frame.seen) end
     ctx:invalidate()
 end
 
@@ -29,6 +30,9 @@ end
 -- Each request owns its callback and retry timer. Moving away invalidates
 -- both. A submitted POST is never replayed to recover a network failure.
 function Client:stop()
+    self.reconnecting = nil
+    cancel(self.probe)
+    self.probe = nil
     cancel(self.wake)
     cancel(self.expiry)
     self.wake, self.expiry = nil, nil
@@ -50,12 +54,52 @@ end
 
 function Client:fetch(ctx, op, args, done)
     assert(not self.job, "Overlapping request")
-    local job = {op = op, since = ctx.clock:millis()}
+    cancel(self.probe)
+    self.probe = nil
+    local job = {op = op, since = ctx.clock:millis(), failures = 0}
     self.job = job
     local req = Api.request(ctx, self.account, op, args)
+    local start
     local function finish(c, reply)
         if self.job ~= job then return end
-        self.job = nil
+        job.handle = nil
+        -- Retry only safe reads. A message POST can have arrived even when
+        -- the response was lost. Explicit read receipts have a separate queue.
+        if req.method == "GET" and reply.temporary then
+            job.failures = math.min(7, job.failures + 1)
+            local pause = math.min(30000, 800 * (1 << (job.failures - 1)))
+            if reply.retry then pause = reply.retry * 1000
+            elseif reply.status == 429 then pause = 60000 end
+            if reply.code == "io_error" then req.headers["Connection"] = "close" end
+            local status
+            if reply.status == 429 then status = "Server busy. Retrying…"
+            elseif reply.code == "no_network" then status = "Reconnecting to Wi-Fi…"
+            elseif job.failures >= 2 then status = "Reconnecting…"
+            end
+            if status and self.reconnecting ~= status then
+                self.reconnecting = status
+                self:render(c)
+            end
+            job.waiting = true
+            job.retry = c:after(pause, function(cc)
+                if self.job == job then
+                    -- Some networks drop empty (304) responses. Recover
+                    -- from a fresh page without blanking the transcript.
+                    if op == "updates" and job.failures >= 2 and not reply.retry
+                       and (reply.code == "io_error" or reply.code == "timeout")
+                       and not self.window and self.pos.row == 1 and self.pos.byte == 1
+                       and self.newCount == 0 and not self.link and not self.edit and not self.picker then
+                        self.job = nil
+                        return self:updates(cc, args.limit, true)
+                    end
+                    job.since, job.waiting = cc.clock:millis(), false
+                    start(cc)
+                end
+            end)
+            return
+        end
+        local recovered = self.reconnecting
+        self.job, self.reconnecting = nil, nil
         if op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
             self.sending = false
             self:clear(c, "Login expired. Scan a new code to reconnect.")
@@ -65,9 +109,11 @@ function Client:fetch(ctx, op, args, done)
             local uid = reply.headers["x-user-id"]
             if type(uid) == "string" and #uid <= 512 and uid ~= "" then self.user = uid end
         end
+        local previous = self.frame
         done(c, reply)
+        if recovered and self.frame == previous then self:render(c) end
     end
-    local function start(c)
+    start = function(c)
         if self.job ~= job then return end
         local handle, err = c.net:request(req, function(cc, result)
             if self.job == job then finish(cc, Api.response(cc, op, result)) end
@@ -93,7 +139,7 @@ function Client:delay(ctx, reply, normal)
         return math.min(120000, normal * (1 << self.failures))
     end
     self.failures = 0
-    if elapsed(ctx, self.lastAction) > 120000 then return normal * 3 end
+    if elapsed(ctx, self.lastAction) > 120000 then return normal * 2 end
     return normal
 end
 
@@ -129,14 +175,17 @@ function Client:setup(ctx, message)
 end
 
 function Client:forgetContent()
+    cancel(self.radioTimer)
+    self.radioTimer = nil
     self.rooms, self.listed, self.drafts, self.messages = {}, {}, {}, {}
     self.user, self.draft, self.room, self.features, self.dialog = nil, nil, nil, {}, nil
-    self.marked, self.warning = nil, nil
+    self.marked, self.warning, self.pendingReads = nil, nil, {}
     self.previews, self.compact, self.browsing = true, false, false
     self.listPage = 1
 end
 
 function Client:clear(ctx, message)
+    self:closeOverlay()
     self:closeEditor(ctx, true)
     self:stop()
     local ok = Session.forget(ctx)
@@ -216,6 +265,7 @@ function Client:poll(ctx)
 end
 
 function Client:capabilities(ctx, new)
+    self:wakeWifi(ctx)
     self.user = self.account.name
     self.title, self.cancel = "Opening chats…", false
     self:screen(ctx, "wait", nil, self.account.base:sub(9))
@@ -248,7 +298,7 @@ function Client.new(ctx)
     }, Client)
     a:forgetContent()
     View.initialize(ctx, a)
-    ctx.net:keep_wifi(90000)
+    a:wakeWifi(ctx)
     a.previews = ctx.state.previews ~= false
     local account, failed = Session.restore(ctx)
     if account then
@@ -279,9 +329,16 @@ function Client:arrangeExpiry(ctx)
     self.expiry = ctx:after(math.min(3600, math.max(1, soon - now)) * 1000, function(c)
         local t = c.clock:now().epoch_sec
         if not t then return end
+        local resume = false
         for i = #self.messages, 1, -1 do
             local m = self.messages[i]
             if m.expires and m.expires > 0 and m.expires <= t then
+                local popup = self.picker or self.link
+                if popup and popup.message.id == m.id then
+                    if popup.checking then self:stop() end
+                    self:closeOverlay()
+                    self.focus, resume = "latest", true
+                end
                 table.remove(self.messages, i)
                 if self.pos.row >= i then
                     if self.pos.row == i then self.pos.byte = 1 end
@@ -295,6 +352,7 @@ function Client:arrangeExpiry(ctx)
         end
         self:render(c)
         self:arrangeExpiry(c)
+        if resume and not self.job then self:schedule(c, nil, true) end
     end)
 end
 
@@ -314,7 +372,7 @@ local function sameList(a, b)
     for i, r in ipairs(a) do
         local s = b[i]
         if r.token ~= s.token or r.name ~= s.name or r.preview ~= s.preview or r.unread ~= s.unread
-           or r.when ~= s.when or r.readonly ~= s.readonly or r.password ~= s.password then return false end
+           or r.when ~= s.when or r.readonly ~= s.readonly or r.password ~= s.password or r.lastId ~= s.lastId or r.badge ~= s.badge then return false end
     end
     return true
 end
@@ -352,6 +410,7 @@ function Client:loadList(ctx, manual)
                 self.listed = rooms
             else
                 self.rooms = rooms
+                self:checkReceipts()
                 -- A fresh membership list also invalidates inaccessible drafts.
                 local valid = {}
                 for _, room in ipairs(rooms) do valid[room.token] = true end
@@ -370,7 +429,7 @@ function Client:loadList(ctx, manual)
         if changed or manual or notice ~= self.notice then self:render(c) end
         self:arrangeExpiry(c)
         if not browse and not r.large then
-            self:later(c, self:delay(c, r, 25000), function(cc) self:loadList(cc, false) end)
+            self:syncLater(c, self:delay(c, r, 6000), function(cc) self:loadList(cc, false) end)
         end
     end)
 end
@@ -431,6 +490,8 @@ function Client:draftFor(room)
     return draft
 end
 
+require("lib.sync")(Client)
 require("lib.timeline")(Client)
+require("lib.actions")(Client)
 require("lib.input")(Client)
 return Client

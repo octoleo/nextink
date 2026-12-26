@@ -4,7 +4,7 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "NextChat/0.1.1 (Xteink reader)"
+local USER_AGENT = "NextChat/0.2.0 (Xteink reader)"
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end
@@ -18,6 +18,11 @@ local function route(op, o)
     if op == "join" then
         return "POST", ROOM .. "/" .. o.room .. "/participants/active", {force = 0, password = o.password}
     end
+    if op == "react" or op == "unreact" or op == "reactions" then
+        local method = op == "reactions" and "GET" or op == "react" and "POST" or "DELETE"
+        local endpoint = TALK .. "/v1/reaction/" .. o.room .. "/" .. o.id
+        return method, endpoint, o.emoji and {reaction = o.emoji} or nil
+    end
     if op == "send" then
         return "POST", CHAT .. o.room, {message = o.text, referenceId = o.reference}
     end
@@ -26,7 +31,7 @@ local function route(op, o)
         return "GET", CHAT .. o.room, {
             lookIntoFuture = op == "updates" and 1 or 0,
             lastKnownMessageId = o.cursor or "0", limit = o.limit or 10,
-            timeout = 0, setReadMarker = o.autoRead and 1 or 0,
+            timeout = 0, lastCommonReadId = o.common, setReadMarker = o.autoRead and 1 or 0,
             markNotificationsAsRead = o.notify and 1 or 0, noStatusUpdate = 1
         }
     end
@@ -38,7 +43,7 @@ function M.request(ctx, account, op, o)
     local url = op == "poll" and o.endpoint or (account.base .. path)
     local headers = {
         ["Accept"] = "application/json", ["User-Agent"] = USER_AGENT,
-        ["Cache-Control"] = "no-cache", ["Accept-Encoding"] = "gzip"
+        ["Cache-Control"] = "no-cache, no-store", ["Accept-Encoding"] = "gzip"
     }
     if not PUBLIC[op] then
         headers["Authorization"] = account.authorization
@@ -46,8 +51,9 @@ function M.request(ctx, account, op, o)
         url = url .. "?format=json"
     end
     local req = {url = url, headers = headers, method = method, timeout_ms = 20000}
-    if op == "updates" or op == "read" then req.timeout_ms = 10000 end
-    if method == "POST" then
+    -- Connecting to a sleeping radio is part of the request deadline.
+    if op == "updates" or op == "read" then req.timeout_ms = 15000 end
+    if method == "POST" or (method == "DELETE" and data) then
         headers["Content-Type"] = "application/x-www-form-urlencoded"
         req.body = data and ctx.url:query(data) or ""
     elseif method == "GET" and data then
@@ -79,13 +85,18 @@ local errors = {
 
 function M.failure(ctx, code, status, headers)
     local msg = errors[code]
-    if code == "io_error" and not ctx.clock:now().valid then msg = "Sync the reader clock before using HTTPS." end
+    local temporary = code == "no_network" or code == "io_error" or code == "busy" or code == "timeout"
+        or code == 408 or code == 425 or code == 429 or (type(code) == "number" and code >= 500 and code <= 599)
+    if code == "io_error" and not ctx.clock:now().valid then
+        msg, temporary = "Sync the reader clock before using HTTPS.", false
+    end
     if type(code) == "number" then
         if code >= 300 and code < 400 then msg = "Redirect blocked. Enter the final HTTPS address." end
         if not msg then msg = "The server returned HTTP " .. code .. "." end
     end
     local retry = headers and tonumber(headers["retry-after"])
-    return {error = msg or "Unexpected reply. Check the Nextcloud address.", status = status,
+    return {error = msg or "Unexpected reply. Check the Nextcloud address.",
+        status = status, code = code, temporary = temporary,
         large = code == "limit_exceeded" or code == "out_of_memory",
         retry = retry and math.min(3600, math.max(1, math.floor(retry))) or nil}
 end
@@ -95,20 +106,24 @@ local function decode(ctx, op, r)
     local function fail(code) return M.failure(ctx, code, status, headers) end
     if not r.ok or r.err then return fail(r.err or "io_error") end
     if op == "poll" and status == 404 then return {waiting = true} end
-    if (op == "updates" or op == "history") and status == 304 then
+    if (op == "updates" or op == "history") and (status == 304 or status == 204) then
         return {status = status, headers = headers, data = {}}
     end
     if type(status) ~= "number" or status < 200 or status >= 300 then return fail(status) end
     local raw = r.body or ""
-    if raw == "" and (op == "read" or op == "logout") then return {status = status} end
+    if raw == "" and (op == "read" or op == "logout") then return {status = status, headers = headers} end
     if raw:sub(1, 2) == "\31\139" then
         raw = ctx.zlib:decompress(raw)
         if not raw then return fail("limit_exceeded") end
     end
     -- The reader has 32-bit Lua integers. Quote long message IDs before
     -- decoding so pagination never rounds a decimal ID through a float.
-    if op == "history" or op == "updates" or op == "send" then
+    if op == "history" or op == "updates" or op == "send" or op == "rooms" or op == "read" then
         raw = raw:gsub('("id"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])', '%1"%2"%3')
+    end
+    if op == "rooms" or op == "read" or op == "join" then
+        -- Preserve the signed-in user's and the conversation's read cursors too.
+        raw = raw:gsub('("last%a-ReadMessage"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])', '%1"%2"%3')
     end
     local payload = ctx.json:decode(raw)
     if type(payload) ~= "table" then return fail("invalid_reply") end
@@ -117,7 +132,10 @@ local function decode(ctx, op, r)
     if type(ocs) ~= "table" or type(ocs.meta) ~= "table" then return fail("invalid_reply") end
     local code = tonumber(ocs.meta.statuscode)
     if ocs.meta.status == "failure" or (code and code ~= 100 and (code < 200 or code >= 300)) then
-        return fail(code == 997 and 401 or code)
+        local effective = code == 997 and 401 or code
+        local failure = fail(effective)
+        if effective and effective >= 400 and effective <= 599 then failure.status = effective end
+        return failure
     end
     if op ~= "read" and op ~= "logout" and type(ocs.data) ~= "table" then return fail("invalid_reply") end
     return {status = status, headers = headers, data = ocs.data}
