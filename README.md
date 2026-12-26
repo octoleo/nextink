@@ -7,7 +7,7 @@ A text-only [Nextcloud Talk](https://nextcloud.com/talk/) client for Xteink e-re
 ## Getting started
 
 1. Open **NextChat** on a reader with Wi-Fi configured.
-2. Select **Nextcloud address**. Enter the server name, including any port and installation folder, such as `cloud.example.org:8443/nextcloud`. HTTPS is assumed.
+2. Under **Enter your Nextcloud domain**, select the field and type your domain, such as `cloud.example.org`. HTTPS is added automatically. You can also include `https://` yourself. Include the port and installation folder if your server uses them, as in `cloud.example.org:8443/nextcloud`.
 3. For a personal reader, you can select **Stay signed in**. Leave it unchecked on a shared reader.
 4. Choose **Show QR code**. Scan the code with a phone camera. Check the domain and the NextChat client name in the browser, sign in and approve access.
 5. The reader opens your chats. If the link expires, choose **New code**. Keep the code private.

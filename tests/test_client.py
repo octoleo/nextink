@@ -55,6 +55,22 @@ def chat(messages=None, **kwargs):
 
 
 class Authentication(unittest.TestCase):
+    def test_domain_prompt_and_optional_https_prefix(self):
+        for domain in ("cloud.example.org", "https://cloud.example.org"):
+            with self.subTest(domain=domain):
+                r = Reader()
+                for screen in ("setup", "keyboard"):
+                    if screen == "keyboard":
+                        r.tap("address")
+                    r.assert_bounds()
+                    labels = {op[6]: op for op in r.app.frame.ops.values() if op[1] == b"text_box"}
+                    prompt = labels[b"Enter your Nextcloud domain"]
+                    hint = labels[b"HTTPS is added automatically."]
+                    self.assertLessEqual(prompt[3] + prompt[5], hint[3])
+                r.enter(domain)
+                r.tap("connect")
+                self.assertEqual(r.req.url, b"https://cloud.example.org/index.php/login/v2")
+
     def test_server_names(self):
         base = Reader().lua.eval(b'require("lib.session").base')
         for raw, expected in [

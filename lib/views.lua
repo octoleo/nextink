@@ -3,6 +3,12 @@ local Talk = require("lib.talk")
 local V = {}
 local pages = {}
 
+local function domainPrompt(s, y)
+    local p = s.p
+    s:text("Enter your Nextcloud domain", s.x, y, s.inner, p(36), "body", true)
+    s:text("HTTPS is added automatically.", s.x, y + p(36), s.inner, p(30), "small")
+end
+
 local function editor(s, a)
     local p, x, w = s.p, s.x, s.inner
     local address = a.edit == "address"
@@ -11,7 +17,7 @@ local function editor(s, a)
     local fieldY = bottom - p(106) - fieldHeight
     s:header(address and "Nextcloud address" or a.room.name, nil, true)
     if address then
-        s:text("Enter the server name and any installation folder.", x, p(96), w, p(76), "body", true, nil, nil, true)
+        domainPrompt(s, p(96))
         s:text("Example   cloud.example.com/nextcloud", x, p(175), w, p(60), "small", false, nil, nil, true)
     else
         local top = a.messages[1]
@@ -36,7 +42,7 @@ function pages.setup(s, a)
     s:center("NextChat", p(163), p(68), "brand", true)
     s:center("Text chat for Nextcloud Talk", p(232), p(44), "body")
     local y = h - p(481)
-    s:text("Nextcloud address", x, y, w, p(40), "meta", true)
+    domainPrompt(s, y - p(30))
     local selected = s:hit("address", x, y + p(48), w, p(72))
     s:rect(x, y + p(48), w, p(72), p(9), selected)
     local ink = selected and 0 or 15

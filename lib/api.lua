@@ -4,7 +4,7 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "NextChat/0.1.0 (Xteink reader)"
+local USER_AGENT = "NextChat/0.1.1 (Xteink reader)"
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end

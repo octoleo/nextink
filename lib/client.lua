@@ -165,7 +165,7 @@ end
 function Client:connect(ctx)
     local base = Session.base(self.address)
     if not base then
-        self.notice = "Enter an HTTPS server name, with an optional port or folder."
+        self.notice = "Check the domain, port or folder. Try a name like cloud.example.com."
         self.focus = "address"
         self:render(ctx)
         return
