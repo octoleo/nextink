@@ -1,0 +1,5 @@
+{"frame":true,"nodes":[{"type":"box","x":0,"y":0,"w":212,"h":54,"radius":8,"stroke":0},
+  {"type":"box","x":0,"y":37,"w":212,"h":17,"stroke":0},
+  {"type":"text","x":10,"y":5,"w":192,"h":43,"field":"caption","style":"label","align":"center","valign":"middle","color":"paper"},
+  {"type":"number","x":8,"y":60,"w":196,"h":68,"field":"time","style":"number","align":"center","valign":"middle"},
+  {"type":"text","x":12,"y":125,"w":188,"h":70,"field":"event","style":"label","align":"center","valign":"middle","lines":2}]}

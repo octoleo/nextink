@@ -16,7 +16,8 @@ function on_input(ctx, event)
 end
 
 function on_resume(ctx)
-    app:wakeWifi(ctx)
+    if app.account and app.view~="home" then app:wakeWifi(ctx) end
+    if app.view=="calendar" then app:render(ctx) end
 end
 
 function on_leave(ctx)

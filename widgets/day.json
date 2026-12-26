@@ -1,0 +1,9 @@
+{"frame":true,"nodes":[{"type":"text","x":18,"y":8,"w":286,"h":45,"field":"date","style":"title","align":"left","valign":"middle"},
+  {"type":"text","x":305,"y":9,"w":117,"h":44,"field":"count","style":"caption","align":"right","valign":"middle"},
+  {"type":"line","x":18,"y":56,"w":404,"h":2},
+  {"type":"text","x":18,"y":66,"w":123,"h":39,"field":"t0","style":"caption","align":"left","valign":"middle"},
+  {"type":"text","x":150,"y":66,"w":269,"h":39,"field":"e0","style":"label","align":"left","valign":"middle"},
+  {"type":"text","x":18,"y":111,"w":123,"h":39,"field":"t1","style":"caption","align":"left","valign":"middle"},
+  {"type":"text","x":150,"y":111,"w":269,"h":39,"field":"e1","style":"label","align":"left","valign":"middle"},
+  {"type":"text","x":18,"y":156,"w":123,"h":39,"field":"t2","style":"caption","align":"left","valign":"middle"},
+  {"type":"text","x":150,"y":156,"w":269,"h":39,"field":"e2","style":"label","align":"left","valign":"middle"}]}

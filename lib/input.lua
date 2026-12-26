@@ -64,6 +64,18 @@ function Client:editField(ctx, kind)
 end
 
 function Client:back(ctx)
+    if self.view=="home" then return false end
+    if (self.view=="list" and not self.browsing or self.view=="locked") and self.returnHome and ctx.system:is_home() then
+        require("lib.home").start(self,ctx)
+        return true
+    end
+    if self.view=="calendar" then self:calendarBack(ctx) return true end
+    if self.view=="locked" or self.view=="guard" then require("lib.guard").act(self,ctx,"back") return true end
+    if self.view=="account" and self.calendarAccount then
+        self.calendarAccount=nil
+        self:openCalendar(ctx,ctx.state.mode)
+        return true
+    end
     if self.link or self.picker then
         self:backToMessage(ctx)
     elseif self.edit then
@@ -92,6 +104,7 @@ function Client:back(ctx)
 end
 
 function Client:page(ctx, dir)
+    if self.view=="home" then return require("lib.home").turn(self,ctx,dir) end
     if self.edit then return end
     if self.link or self.picker then return self:overlayPage(ctx, dir) end
     if self.view == "list" then self:turnList(ctx, dir)
@@ -117,6 +130,7 @@ function Client:refresh(ctx)
 end
 
 function Client:pull(ctx)
+    if self.view=="home" then return require("lib.home").refresh(self,ctx) end
     if not self.link and not self.edit and not self.picker then
         if self.view == "list" and self.listPage == 1
            or self.view == "chat" and not self.window and self.pos.row == 1 and self.pos.byte == 1 then
@@ -128,6 +142,11 @@ end
 
 function Client:act(ctx, id)
     if not id or self.sending then return end
+    if self.view=="home" then return require("lib.home").action(self,ctx,id) end
+    if self.view=="calendar" then return self:calendarAction(ctx,id) end
+    if self.view=="locked" or self.view=="guard" then return require("lib.guard").act(self,ctx,id) end
+    if id=="calendar" then return self:openCalendar(ctx,ctx.state.mode) end
+    if id=="guard" then return self:screen(ctx,"guard","changeLock") end
     if id == "back" or id == "closeEdit" or id == "chats" or id == "chatsBack" then
         return self:back(ctx)
     elseif self.link or self.picker then
@@ -184,6 +203,7 @@ end
 function Client:input(ctx, ev)
     if ev.phase ~= "up" then return false end
     self.lastAction = ctx.clock:millis()
+    if self.view=="calendar" and self:calendarInput(ctx,ev) then return true end
     local frame = self.frame
     if ev.type == "key" then
         local key = ev.key

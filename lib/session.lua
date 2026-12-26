@@ -2,6 +2,7 @@
 -- Login URLs and poll tokens are transient. Never log an auth response.
 local M = {}
 local FILE = "account-v1.bin"
+-- Keep the original context for saved sessions after the nextink rename.
 local AAD = "NextChat reader login v1"
 
 local function isurl(s)

@@ -15,6 +15,7 @@ local function cancel(timer)
 end
 
 function Client:render(ctx)
+    if self.view == "calendar" or self.view == "home" then ctx.budget:extend() end
     if self.view == "chat" then
         ctx.budget:extend()
         self:resolveReaction()
@@ -66,9 +67,16 @@ function Client:fetch(ctx, op, args, done)
     local job = {op = op, since = ctx.clock:millis(), failures = 0}
     self.job = job
     local req = Api.request(ctx, self.account, op, args)
+    if not req then
+        self.job = nil
+        local reply = Api.failure(ctx, "invalid_argument")
+        reply.notStarted = true
+        return done(ctx, reply)
+    end
     local start
     local function finish(c, reply)
         if self.job ~= job then return end
+        if op:sub(1,3)=="dav" or op=="reminders" then c.budget:extend() end
         self.lastNetwork = c.clock:millis()
         cancel(job.deadline)
         job.handle, job.deadline, job.attempt = nil, nil, nil
@@ -114,12 +122,12 @@ function Client:fetch(ctx, op, args, done)
         end
         local recovered = self.reconnecting
         self.job, self.reconnecting = nil, nil
-        if op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
+        if op:sub(1,3) ~= "dav" and op ~= "reminders" and op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
             self.sending = false
             self:clear(c, "Login expired. Scan a new code to reconnect.")
             return
         end
-        if reply.headers and self.account and self.account.authorization then
+        if op:sub(1,3) ~= "dav" and reply.headers and self.account and self.account.authorization then
             local uid = reply.headers["x-user-id"]
             if type(uid) == "string" and #uid <= 512 and uid ~= "" then self.user = uid end
         end
@@ -199,6 +207,8 @@ function Client:setup(ctx, message)
 end
 
 function Client:forgetContent()
+    self.cal,self.calBook,self.calCache,self.calHidden=nil,nil,nil,nil
+    self.calOnly,self.calendarAccount=nil,nil
     cancel(self.radioTimer)
     self.radioTimer = nil
     self.rooms, self.listed, self.drafts, self.messages = {}, {}, {}, {}
@@ -215,6 +225,7 @@ function Client:clear(ctx, message)
     self:closeEditor(ctx, true)
     self:stop()
     local ok = Session.forget(ctx)
+    if not require("lib.faces").clear(ctx) then ok=false end
     self.remember, self.address = false, ""
     self:forgetContent()
     if not ok then message = "Could not erase saved login. Revoke it in Nextcloud Security and check the card." end
@@ -228,11 +239,12 @@ function Client:logout(ctx)
     self:screen(ctx, "wait", nil, "Removing this reader from Nextcloud.")
     -- Erase locally first, including if the user powers off mid-request.
     local erased = Session.forget(ctx)
+    if not require("lib.faces").clear(ctx) then erased=false end
     self:forgetContent()
     self:fetch(ctx, "logout", {}, function(c, r)
         local success = not r.error or r.status == 401
-        local msg = success and "Signed out." or "Signed out here. Revoke NextChat under Security in Nextcloud."
-        if not erased then msg = "Check the card and revoke NextChat in Nextcloud Security." end
+        local msg = success and "Signed out." or "Signed out here. Revoke nextink under Security in Nextcloud."
+        if not erased then msg = "Check the card and revoke nextink in Nextcloud Security." end
         self:clear(c, msg)
     end)
 end
@@ -297,6 +309,13 @@ function Client:capabilities(ctx, new)
     self:screen(ctx, "wait", nil, self.account.base:sub(9))
     self:fetch(ctx, "caps", {}, function(c, r)
         local features = Talk.features(r.data)
+        if not features and not r.error and type(r.data)=="table" and
+            type(r.data.capabilities)=="table" and r.data.capabilities.spreed==nil then
+            self.calOnly=true
+            if new and self.remember and not Session.save(c,self.account) then self.remember=false end
+            if self.remember then c.state.calendarOnly=true end
+            return self:openCalendar(c)
+        end
         if not features then
             self:ask(c, "Talk unavailable", r.error or "This account needs Nextcloud Talk with conversation-v4 and chat-v2 support.",
                 "Try again", function(cc) self:capabilities(cc, new) end,
@@ -324,7 +343,16 @@ function Client.new(ctx)
     }, Client)
     a:forgetContent()
     View.initialize(ctx, a)
-    a.previews = ctx.state.previews ~= false
+    if ctx.launch and ctx.launch.source=="home" then
+        require("lib.home").start(a,ctx)
+    elseif not require("lib.guard").load(a,ctx) then a:startSession(ctx) end
+    return a
+end
+
+function Client:startSession(ctx)
+    local a=self
+    a.notice=nil
+    a.previews=ctx.state.previews~=false
     local account, failed = Session.restore(ctx)
     if account then a.account = account end
     a:wakeWifi(ctx)
@@ -333,7 +361,17 @@ function Client.new(ctx)
         -- Show the list immediately and spend the first request on chats.
         a.remember, a.user = true, account.name
         a.features = {pending = true, maxChars = 512, permissions = true}
-        a:showList(ctx, false)
+        local launch=ctx.launch
+        local target=a.homeTarget
+        a.homeTarget=nil
+        if (launch and launch.source=="widget") or ctx.state.calendarOnly or
+            (target and target~="chats") or (not target and ctx.state.resumeCalendar) then
+            a.calOnly=ctx.state.calendarOnly
+            local view=launch and launch.source=="widget" and launch.widget
+            a:openCalendar(ctx,target or view or ctx.state.mode)
+        else
+            a:showList(ctx, false)
+        end
     elseif failed then
         a:ask(ctx, "Login unavailable", "This card's login could not be read on this device. You can remove it and pair again.",
             "Remove saved login", function(c) a:clear(c, "Use a new QR code to connect.") end,
@@ -397,6 +435,7 @@ function Client:showList(ctx, browse, keep)
     self.listPage = math.min(self.listPage, math.max(1, (#currentRooms(self) + 4) // 5))
     if self.keys then self.focus = "room1" end
     self.view, self.failures, self.notice = "list", 0, nil
+    ctx.state.resumeCalendar=nil
     self:loadList(ctx, true)
 end
 
@@ -497,7 +536,12 @@ end
 function Client:setRemember(ctx)
     local ok
     if self.remember then ok = Session.forget(ctx) else ok = Session.save(ctx, self.account) end
-    if ok then self.remember = not self.remember end
+    if ok then
+        self.remember = not self.remember
+        if not self.remember then
+            if not require("lib.faces").clear(ctx) then ok=false end
+        elseif self.calOnly then ctx.state.calendarOnly=true end
+    end
     self:accountPage(ctx, not ok and "Could not update storage. Check your card." or nil)
 end
 
@@ -551,4 +595,7 @@ require("lib.sync")(Client)
 require("lib.timeline")(Client)
 require("lib.actions")(Client)
 require("lib.input")(Client)
+require("lib.calendar")(Client)
+require("lib.event_form")(Client)
+function Client:faceAction(ctx,id) return require("lib.face_options").act(self,ctx,id) end
 return Client

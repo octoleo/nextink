@@ -3,6 +3,7 @@ import base64
 import gzip
 import hashlib
 import json
+import hmac
 import secrets
 from pathlib import Path
 from urllib.parse import urlencode
@@ -28,6 +29,17 @@ def string_dict(table):
     return {k.decode(): v.decode() for k, v in table.items()}
 
 
+def unpack(value):
+    if isinstance(value, bytes):
+        return value.decode()
+    if hasattr(value, "items"):
+        keys = list(value.keys())
+        if keys and all(isinstance(key, int) for key in keys) and set(keys) == set(range(1, len(keys) + 1)):
+            return [unpack(value[i]) for i in range(1, len(keys) + 1)]
+        return {unpack(k): unpack(v) for k, v in value.items()}
+    return value
+
+
 class Reader:
     def __init__(self, touch=True):
         self.lua = LuaRuntime(encoding=None, unpack_returned_tuples=True)
@@ -37,10 +49,11 @@ class Reader:
         host = self.g.host
         self.files = {}
         host.json.decode = self.decode
-        host.json.encode = lambda _, v: json.dumps(string_dict(v)).encode()
+        host.json.encode = lambda _, v: json.dumps(unpack(v), ensure_ascii=False).encode()
         host.base64.encode = lambda _, v: base64.b64encode(v)
         host.hex.encode = lambda _, v: v.hex().encode()
         host.hash.sha256 = lambda _, v: hashlib.sha256(v).digest()
+        host.hash.hmac_sha256 = lambda _, k, v: hmac.digest(k, v, "sha256")
         host.crypto.aes_gcm_encrypt = lambda _, k, n, p, a: AESGCM(k).encrypt(n, p, a)
         host.crypto.aes_gcm_decrypt = self.decrypt
         host.random.bytes = lambda _, n: secrets.token_bytes(n)

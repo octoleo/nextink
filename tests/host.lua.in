@@ -16,7 +16,8 @@ local function font(size)
 end
 
 local ctx = {
-    state = {}, budget = {extend = function() return true end},
+    gc = {collect=function() collectgarbage("collect") end},
+    state = {}, save_state = function() return true end, budget = {extend = function() return true end},
     package = {image = function(_, key)
         decoded[key] = true
         return {}
@@ -29,8 +30,8 @@ local ctx = {
     clock = {
         millis = function() return clock end,
         now = function()
-            local epoch = 1781000000 + clock // 1000
-            return {valid = true, local_sec = epoch, epoch_sec = epoch, offset_minutes = 0}
+            local epoch = (customTime or 1781000000) + clock // 1000
+            return {valid = true, local_sec = epoch + (zone or 0)*60, epoch_sec = epoch, offset_minutes = zone or 0}
         end
     },
     device = {radios = function() return {wifi_connected = not offline} end,
@@ -45,6 +46,23 @@ local ctx = {
     quit = function() quit = true end
 }
 host = ctx
+ctx.system.act = function(_,name) systemAction=name end
+ctx.system.is_home = function() return isHome==true end
+ctx.system.set_home = function(_,cb) isHome=true cb(ctx,true) end
+ctx.system.clear_home = function() isHome=false return true end
+ctx.lockscreen = {is_default=function() return isSleep==true end,
+    set_default=function() isSleep=true end,clear_default=function() isSleep=false end}
+function desk()
+    tiles={}
+    ctx.widget={
+        publish=function(_,id,data) tiles[id]=data return true end,
+        clear=function(_,id) tiles[id]=nil return true end
+    }
+    ctx.layers={create=function(_,w,h)
+        local graphics=setmetatable({},{__index=function() return function() end end})
+        return {width=w,height=h,draw=function(_,f) f(graphics) end,release=function() end}
+    end}
+end
 local pending
 function ctx.net:request(req, cb)
     if rejectBusy then rejectBusy = false return nil, "busy" end
@@ -90,7 +108,7 @@ function ctx.input:edit(opts)
     end}
 end
 function ctx.input:text(opts, cb)
-    classicInput = cb
+    classicInput, inputOptions = cb, opts
 end
 function enter(value)
     if classicInput then

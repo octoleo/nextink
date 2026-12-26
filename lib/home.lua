@@ -1,0 +1,189 @@
+-- An explicitly chosen system home is an active foreground session.
+-- It can sync without opening the full app. Only a privacy-filtered
+-- projection can be drawn here, even when the reader is PIN protected.
+local Session=require("lib.session")
+local D=require("lib.dates")
+local Faces=require("lib.faces")
+local Live=require("lib.live")
+local Home={}
+local panels={"updates","day","week","month"}
+local titles={"Updates","Day","Week","Month"}
+local function panel(id)
+    for _,v in ipairs(panels) do if v==id then return v end end
+    return "updates"
+end
+function Home.start(a,ctx)
+    a:stop()
+    a:forgetContent()
+    local active=ctx.system:is_home()
+    a.homeTarget=nil
+    a.returnHome=active
+    a.account=active and Session.restore(ctx) or nil
+    a.home={sheet=a.account and Faces.read(ctx) or nil,mode=panel(ctx.state.homeView),cycle=0,active=active}
+    a.view,a.focus,a.notice="home","openApp",nil
+    a:render(ctx)
+    Home.refresh(a,ctx)
+end
+function Home.refresh(a,ctx)
+    local h=a.home
+    if not h or a.job or a.view~="home" or not a.account then return end
+    if h.hold and ((ctx.clock:millis()-h.since)&0x7fffffff)<h.hold then return end
+    h.cycle=h.cycle+1
+    if h.cycle%10==0 then h.book=nil end
+    local function send(c,op,args,cb)
+        args.optional=true
+        a:fetch(c,op,args,cb)
+    end
+    Live.sync(ctx,a.account,send,h.sheet,h.book,function(c,sheet,book,pause)
+        h.sheet,h.book,h.stale=sheet or h.sheet,sheet and book or nil,not sheet
+        h.hold,h.since=pause and pause*1000,c.clock:millis()
+        if sheet and (not h.published or sheet.minute-h.published.minute>=15 or
+            not Faces.same(h.published,sheet)) then
+            if Faces.publish(c,sheet) then h.published=sheet end
+        end
+        a:render(c)
+        a:later(c,math.max(60000,h.hold or 0),function(cc) Home.refresh(a,cc) end)
+    end)
+end
+function Home.action(a,ctx,id)
+    if id=="shelf" or id=="apps" or id=="menu" then
+        if ctx.system:can_open(id) then ctx.system:open(id) end
+    elseif id=="homeToggle" then
+        if ctx.system:is_home() then
+            ctx.system:clear_home()
+            a:stop()
+            a.account,a.home.active,a.returnHome=nil,false,false
+            a.home.sheet,a.home.book,a.home.published=nil,nil,nil
+            a:render(ctx)
+        else
+            a.homeTarget="settings"
+            Home.enter(a,ctx)
+        end
+    elseif id=="homeRefresh" then
+        if not a.account then return Home.enter(a,ctx) end
+        a.home.book=nil
+        Home.refresh(a,ctx)
+    elseif id:sub(1,5)=="tile_" then
+        local h=a.home
+        h.mode=panel(id:sub(6))
+        ctx.state.homeView=h.mode
+        a.focus="tile_"..h.mode
+        a:render(ctx)
+    else
+        a.homeTarget=id=="openApp" and "chats" or panel(a.home.mode)
+        Home.enter(a,ctx)
+    end
+end
+function Home.enter(a,ctx)
+    a:stop()
+    a.home,a.account=nil,nil
+    if not require("lib.guard").load(a,ctx) then a:startSession(ctx) end
+end
+function Home.turn(a,ctx,dir)
+    local mode=panel(a.home.mode)
+    for i,v in ipairs(panels) do
+        if v==mode then return Home.action(a,ctx,"tile_"..panels[(i-1+dir)%4+1]) end
+    end
+end
+
+local function schedule(s,sheet,mode,day,t)
+    local p,x,w=s.p,s.x,s.inner
+    local y=p(147)
+    if mode=="month" then
+        require("lib.calendar_art").grid(s,day,day,sheet.counts,y,p(337),false)
+    elseif mode=="week" then
+        local monday=D.week(day)
+        for i=0,6 do
+            local d=monday+i
+            local _,_,num=D.parts(d)
+            local v=D.events(sheet.events,d)
+            local e=v[1]
+            if d==day then s:rect(x,y+p(4),p(91),p(39),p(7),true) end
+            s:text(D.weekdays[i+1].." "..num,x,y,p(91),p(47),"small",true,"center",d==day and 0 or 15)
+            local label=e and D.when(e,d,s.now).."  "..e.title or "–"
+            s:text(label,x+p(106),y,w-p(#v>1 and 159 or 110),p(47),"small",e~=nil)
+            if #v>1 then s:text("+"..(#v-1),x+w-p(50),y,p(50),p(47),"small",true,"right") end
+            y=y+p(47)
+            s:rule(y)
+        end
+    else
+        local list=D.events(sheet.events,day)
+        if #list==0 then s:center("No events today",p(261),p(98),"chat",true) end
+        local start=1
+        while start<#list-3 and list[start].finish<=t do start=start+1 end
+        for i=start,math.min(#list,start+3) do
+            local e=list[i]
+            local current=not e.all and e.start<=t and e.finish>t
+            s:text(D.when(e,day,s.now)..(current and "  ·  Now" or ""),x,y+p(2),w,p(34),"small",current)
+            s:text(e.title,x,y+p(32),w,p(45),"body",true)
+            y=y+p(82)
+            s:rule(y)
+        end
+    end
+end
+
+local function updates(s,a,sheet,selected)
+    local entries=sheet and sheet.stream or {}
+    local p,x,w=s.p,s.x,s.inner
+    local y=p(150)
+    s:rect(x,y,w,p(150),p(14),true)
+    if selected then s:rect(x+p(6),y+p(6),w-p(12),p(138),p(10),false,0,p(3)) end
+    local first=entries[1]
+    s:text(first and first.label or "Calendar updates",x+p(20),y+p(13),w-p(40),p(38),"meta",true,nil,0)
+    if first then s:text(first.time,x+w-p(212),y+p(13),p(192),p(38),"meta",false,"right",0) end
+    local text=first and first.title or (sheet and "You’re up to date" or a.account and "Checking calendar…" or "Open nextink to connect")
+    s:text(text,x+p(20),y+p(54),w-p(40),p(80),"chat",true,nil,0,true)
+    y=p(315)
+    for i=2,3 do
+        local row=entries[i]
+        if row then
+            s:text(row.label.."  ·  "..row.time,x,y,w,p(32),"small")
+            s:text(row.title,x,y+p(30),w,p(41),"body",true)
+            s:rule(y+p(78))
+        end
+        y=y+p(84)
+    end
+end
+function Home.draw(s,a)
+    local h=a.home
+    local p,x,w=s.p,s.x,s.inner
+    local sheet=Faces.present(h.sheet,s.now)
+    local mode=panel(h.mode)
+    s:header("nextink","menu")
+    local day=D.today(s.now)
+    local date=day and (mode=="month" and D.monthLabel(day) or mode=="week" and D.weekLabel(day) or D.label(day,true))
+    s:text(date or "Check clock",x,p(85),w-p(130),p(50),"meta",true)
+    s:button("homeRefresh","Refresh",x+w-p(123),p(88),p(123),p(46),false,"small")
+    local selected=s:hit("enterCalendar",x,p(144),w,p(340))
+    if not sheet or mode=="updates" then updates(s,a,sheet,selected)
+    else
+        schedule(s,sheet,mode,day,D.now(s.now))
+        if selected then s:rect(x-p(7),p(141),w+p(14),p(345),p(9),false,15,p(3)) end
+    end
+    local xx=x
+    for i,name in ipairs(panels) do
+        local width=i==1 and p(125) or (w-p(149))//3
+        s:button("tile_"..name,titles[i],xx,p(496),width,p(59),name==mode,"small")
+        xx=xx+width+p(8)
+    end
+    local span=(w-p(20))//3
+    local status
+    if sheet and sheet.crowded and not h.stale then status="Showing a selection. Open Calendar for all."
+    elseif sheet then
+        status=(h.stale and "Offline  ·  Last sync " or "Last sync ")..(day==sheet.day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,s.now)
+    elseif not h.active then status="Previous home restored."
+    elseif h.stale then status="Offline. Retrying automatically."
+    elseif a.account then status="Checking Nextcloud…"
+    else status="Stay signed in for live updates." end
+    local item=sheet and sheet.stream[1]
+    if not h.stale and mode~="updates" and item and
+        (item.label=="Reminder" or item.label=="Invitation" or item.label:find("^In ")) then
+        s:button("tile_alert",item.label.."  ·  "..item.title,x,p(564),w,p(48),true,"small")
+    else s:center(status,p(562),p(49),"small") end
+    local yy=s.h-p(174)
+    s:button("shelf","Shelf",x,yy,span,p(60),false,"meta")
+    s:button("apps","Apps",x+span+p(10),yy,span,p(60),false,"meta")
+    s:button("openApp","nextink",x+w-span,yy,span,p(60),true,"meta")
+    s:button("homeToggle",h.active and "Clear system home screen" or "Set as system home screen",x,s.h-p(90),w,p(61),false,"meta")
+end
+return Home

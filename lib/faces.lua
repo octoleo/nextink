@@ -1,0 +1,266 @@
+-- The calendar projection contains no chat text, credentials or descriptions.
+-- Saved only for readers with a saved login. Hidden titles never reach a face.
+local D = require("lib.dates")
+local I = require("lib.ical")
+local Art = require("lib.calendar_art")
+local F = {}
+local file,context="calendar-view.bin","nextink.calendar.v1"
+local names={"next","day","week","month","updates"}
+local function key(ctx)
+    local id=ctx.device.id_for_app
+    if not ctx.crypto or type(id)~="string" or #id~=32 then return end
+    return ctx.hash:sha256(context.."\0"..id)
+end
+local function selection(ctx)
+    local list={}
+    for key,hidden in pairs(ctx.state.hidden or {}) do
+        list[#list+1]=key..(hidden and "-" or "+")
+    end
+    table.sort(list)
+    return ctx.hex:encode(ctx.hash:sha256(table.concat(list))):sub(1,16)
+end
+function F.save(ctx,sheet)
+    local k=key(ctx)
+    if not k then return false end
+    local nonce=ctx.random:bytes(12)
+    local json=ctx.json:encode(sheet)
+    if not nonce or not json or #json>65536 then return false end
+    local encrypted=ctx.crypto:aes_gcm_encrypt(k,nonce,json,context)
+    return encrypted and ctx.storage:write(file,nonce..encrypted)==true
+end
+function F.read(ctx)
+    local k=key(ctx)
+    if not k then return end
+    local b=ctx.storage:read(file)
+    if not b or #b<29 or #b>65564 then return end
+    local content=ctx.crypto:aes_gcm_decrypt(k,b:sub(1,12),b:sub(13),context)
+    if not content then return end
+    local sheet=ctx.json:decode(content)
+    if type(sheet)~="table" or type(sheet.events)~="table" or type(sheet.first)~="number"
+        or type(sheet.titles)~="boolean" or sheet.titles~=(ctx.state.faceTitles==true) then return end
+    if sheet.offset~=ctx.clock:now().offset_minutes or sheet.filter~=selection(ctx) then return end
+    return sheet
+end
+function F.clearWidgets(ctx)
+    local ok=true
+    if ctx.widget then
+        for _,name in ipairs(names) do
+            local cleared,err=ctx.widget:clear(name)
+            if not cleared and err~="not_supported" and err~="not_found" then ok=false end
+        end
+    end
+    return ok
+end
+function F.erase(ctx)
+    local ok=ctx.storage:remove(file)
+    return F.clearWidgets(ctx) and ok==true
+end
+function F.clear(ctx)
+    ctx.state.mode,ctx.state.hidden,ctx.state.calendarOnly,ctx.state.resumeCalendar=nil,nil,nil,nil
+    ctx.state.faceTitles,ctx.state.sleepNet,ctx.state.noWidgets=nil,nil,nil
+    ctx.state.homeView,ctx.state.sleepView=nil,nil
+    return F.erase(ctx)
+end
+local function hash(ctx,s)
+    return ctx.hex:encode(ctx.hash:sha256(s)):sub(1,16)
+end
+local function display(ctx,e)
+    return ctx.state.faceTitles and not e.private and I.cut(e.title:gsub("%s+"," "),96) or "Busy"
+end
+-- Reserve space for the first items of every day, then favor upcoming
+-- events. A full week of past meetings must not displace today's reminder.
+local function shortlist(events,day,t)
+    local list,from,through={},D.week(day),day+8
+    for _,e in ipairs(events) do
+        if e.start<through*1440 and e.finish>from*1440 and e.part~="DECLINED" then list[#list+1]=e end
+    end
+    if #list<=96 then return list end
+    local chosen,total={},0
+    local function take(e)
+        if not chosen[e] and total<96 then chosen[e],total=true,total+1 end
+    end
+    for d=from,through-1 do
+        local count=0
+        for _,e in ipairs(list) do
+            if D.covers(e,d) and (d<day or e.finish>t) then
+                take(e)
+                count=count+1
+                if d<day or count>=5 then break end
+            end
+        end
+    end
+    for _,e in ipairs(list) do if e.finish>t then take(e) end end
+    for i=#list,1,-1 do take(list[i]) end
+    local result={}
+    for _,e in ipairs(list) do if chosen[e] then result[#result+1]=e end end
+    return result,true
+end
+
+function F.project(ctx,data,old)
+    local clock=ctx.clock:now()
+    local day=D.today(clock)
+    if not day or not data or data.limited or data.offset~=clock.offset_minutes then return end
+    -- Browsing another month can include today in its surrounding week.
+    -- Never overwrite the full preview with that small overlap.
+    local first,last=D.window(day)
+    if data.first>first or data.last<last then return end
+    local t=D.now(clock)
+    local sheet={day=day,minute=t,checked=t,revision=data.revision,first=data.first,last=data.last,offset=data.offset,
+        filter=selection(ctx),counts={},events={},invitations=0,changes={},known={},titles=ctx.state.faceTitles==true}
+    local counts=Art.count(data.events,data.first,data.last)
+    for n=data.first,data.last-1 do sheet.counts[#sheet.counts+1]=counts[n] or 0 end
+    if old and (old.titles~=sheet.titles or old.offset~=sheet.offset or old.filter~=sheet.filter or
+        not old.known or old.minute>t or t-old.minute>2880) then old=nil end
+    local seen,changed={},{}
+    local function change(id,kind,title,start)
+        if changed[id] or #sheet.changes>=4 then return end
+        changed[id]=true
+        sheet.changes[#sheet.changes+1]={id=id,kind=kind,title=title,at=t,start=start}
+    end
+    local visible,crowded=shortlist(data.events,day,t)
+    sheet.crowded=crowded
+    for _,e in ipairs(visible) do
+        local id=hash(ctx,e.path.."\0"..(e.recurrence or e.uid))
+        local signature=hash(ctx,table.concat({e.title,e.start,e.finish,e.location or "",e.part or "",tostring(e.all),tostring(e.private)},"\0"))
+        local title=display(ctx,e)
+        local invited=e.part=="NEEDS-ACTION"
+        if invited and e.finish>t and not seen[e.path] then
+            sheet.invitations=sheet.invitations+1
+            seen[e.path]=true
+        end
+        sheet.events[#sheet.events+1]={start=e.start,finish=e.finish,all=e.all,
+            title=title,invited=invited,id=id,alarm=hash(ctx,e.uid)}
+        sheet.known[id]=signature
+        if old and not old.crowded and e.finish>t and old.known[id]~=signature
+            and e.start<(old.day+8)*1440 and not invited then
+            change(id,old.known[id] and "Changed" or "Added",title,e.start)
+        end
+    end
+    if old then
+        if not sheet.crowded then
+            for _,entry in ipairs(old.events) do
+                if entry.id and entry.finish>t and not sheet.known[entry.id] then
+                    -- The event may have become private, been removed or
+                    -- moved out of view. Never repeat its former title.
+                    change(entry.id,"Removed","Event no longer listed",entry.start)
+                end
+            end
+        end
+        for _,entry in ipairs(old.changes or {}) do
+            if #sheet.changes<4 and entry.id and not changed[entry.id] and t-entry.at<=120
+                and (entry.kind=="Removed" and not sheet.known[entry.id] or
+                sheet.known[entry.id] and old.known[entry.id]==sheet.known[entry.id]) then
+                sheet.changes[#sheet.changes+1]=entry
+            end
+        end
+        sheet.alerts=old.alerts
+    end
+    return sheet
+end
+-- Timelines take care of the clock between changes. Keep Live Home
+-- from rewriting the card and rasterizing a month on every minute tick.
+function F.same(old,sheet)
+    if not old or not sheet or old.day~=sheet.day or old.offset~=sheet.offset
+        or old.titles~=sheet.titles or old.minute>sheet.minute
+        or #old.events~=#sheet.events or #old.counts~=#sheet.counts then return false end
+    for i,n in ipairs(old.counts) do if sheet.counts[i]~=n then return false end end
+    for i,v in ipairs(old.events) do
+        local id=sheet.events[i].id
+        if v.id~=id or old.known[id]~=sheet.known[id] then return false end
+    end
+    local a,b=old.alerts or {},sheet.alerts or {}
+    if #a~=#b then return false end
+    for i,v in ipairs(a) do if v.at~=b[i].at or v.alarm~=b[i].alarm then return false end end
+    return true
+end
+
+function F.counts(sheet)
+    local counts={}
+    if sheet then
+        for i,n in ipairs(sheet.counts) do counts[sheet.first+i-1]=n end
+    end
+    return counts
+end
+-- Only DAV and Calendar notices. Never acknowledge or dismiss a notification.
+function F.alerts(ctx,list)
+    local out={}
+    if type(list)~="table" then return nil end
+    for i=1,math.min(80,#list) do
+        local item=list[i]
+        if type(item)=="table" and (item.app=="calendar" or item.app=="dav" and
+            (item.object_type=="dav" or item.object_type=="calendar" or item.object_type=="calendar_event")) then
+            local at=type(item.datetime)=="string" and item.datetime or ""
+            local y,m,d,h,minute,sign,oh,om=at:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)T(%d%d):(%d%d):%d%d([%+%-Z])(%d*):?(%d*)")
+            local day=y and D.parseDate(y..m..d)
+            if day then
+                local diff=((tonumber(oh) or 0)*60+(tonumber(om) or 0))*(sign=="-" and -1 or 1)
+                local t=day*1440+tonumber(h)*60+tonumber(minute)-diff+ctx.clock:now().offset_minutes
+                local now=D.now(ctx.clock:now())
+                if now and now-t>=-2 and now-t<=180 then
+                    -- Nextcloud DAV uses the SHA-256 of the event UID for
+                    -- reminders. Match only against the permitted projection.
+                    -- Never copy raw notification subjects, names or locations.
+                    local id=item.object_id
+                    local alarm=type(id)=="string" and #id==64 and id:match("^%x+$") and id:sub(1,16):lower() or nil
+                    out[#out+1]={at=t,alarm=alarm}
+                    if #out==3 then break end
+                end
+            end
+        end
+    end
+    return out
+end
+function F.stream(sheet,clock)
+    local rows={}
+    if not sheet then return rows end
+    local t=D.now(clock)
+    local used={}
+    local function add(label,title,time,id)
+        if #rows>=12 or id and used[id] then return end
+        if id then used[id]=true end
+        rows[#rows+1]={label=label,title=title,time=time}
+    end
+    for _,a in ipairs(sheet.alerts or {}) do
+        if t-a.at<=180 then
+            local match
+            if a.alarm then
+                for _,e in ipairs(sheet.events) do
+                    if e.alarm==a.alarm and e.finish>t then match=e break end
+                end
+            end
+            if match then add("Reminder",match.title,D.when(match,t//1440,clock),match.id)
+            elseif not a.alarm then add("Reminder","Calendar notification",D.time(a.at,clock)) end
+        end
+    end
+    for _,e in ipairs(sheet.events) do
+        if not e.all and e.finish>t and e.start<=t+15 then
+            add(e.start<=t and "Now" or "In "..(e.start-t).." min",e.title,D.time(e.start,clock),e.id)
+        end
+    end
+    for _,e in ipairs(sheet.events) do
+        if e.invited and e.finish>t then
+            add("Invitation",e.title,D.label(e.start//1440),e.id)
+        end
+    end
+    for _,e in ipairs(sheet.changes) do
+        if t-e.at<=120 then add(e.kind,e.title,D.label(e.start//1440),e.id) end
+    end
+    for _,e in ipairs(sheet.events) do
+        if not e.invited and (e.all and e.finish>t or e.start>t+15) then
+            add(e.start//1440<=t//1440 and "Today" or D.label(e.start//1440),e.title,D.when(e,t//1440,clock),e.id)
+        end
+    end
+    return rows
+end
+function F.present(sheet,t)
+    if sheet and t.valid and sheet.offset==t.offset_minutes and D.today(t)>=sheet.day and D.today(t)<sheet.day+2 then
+        return {day=sheet.day,minute=sheet.minute,crowded=sheet.crowded,counts=F.counts(sheet),events=sheet.events,stream=F.stream(sheet,t)}
+    end
+end
+function F.publish(ctx,sheet)
+    if ctx.lock or not ctx.widget or ctx.state.noWidgets then return true end
+    if not sheet then return false end
+    ctx.budget:extend()
+    return require("lib.widget_data").publish(ctx,sheet,F)
+end
+return F

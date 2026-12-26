@@ -4,13 +4,14 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "NextChat/0.2.1 (Xteink reader)"
+local USER_AGENT = "nextink/0.3.0 (Xteink reader)"
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end
     if op == "poll" then return "POST", nil, {token = o.token} end
     if op == "logout" then return "DELETE", "/ocs/v2.php/core/apppassword" end
     if op == "caps" then return "GET", "/ocs/v1.php/cloud/capabilities" end
+    if op == "reminders" then return "GET", "/ocs/v2.php/apps/notifications/api/v2/notifications" end
     if op == "rooms" or op == "inbox" then
         return "GET", ROOM, {includeLastMessage = o.compact and 0 or 1, noStatusUpdate = 1}
     end
@@ -45,6 +46,7 @@ local function route(op, o)
 end
 
 function M.request(ctx, account, op, o)
+    if op:sub(1,3)=="dav" then return require("lib.caldav").request(account,o,USER_AGENT) end
     local method, path, data = route(op, o)
     local url = op == "poll" and o.endpoint or (account.base .. path)
     local headers = {
@@ -123,6 +125,13 @@ local function decode(ctx, op, r)
     local status, headers = r.status, r.headers or {}
     local function fail(code) return M.failure(ctx, code, status, headers) end
     if not r.ok or r.err then return fail(r.err or "io_error") end
+    if op:sub(1,3)=="dav" then
+        if not status or status<200 or status>=300 then return fail(status) end
+        local raw = r.body or ""
+        if raw:sub(1,2) == "\31\139" then raw = ctx.zlib:decompress(raw) end
+        if not raw or #raw > 131072 then return fail("limit_exceeded") end
+        return {status=status,headers=headers,data=raw}
+    end
     if op == "poll" and status == 404 then return {waiting = true} end
     if (op == "updates" or op == "history") and (status == 304 or status == 204) then
         return {status = status, headers = headers, data = {}}
@@ -160,7 +169,7 @@ local function decode(ctx, op, r)
 end
 
 function M.response(ctx, op, result)
-    ctx.budget:extend()
+    if not ctx.lock then ctx.budget:extend() end
     local ok, response = pcall(decode, ctx, op, result)
     if ok then return response end
     return M.failure(ctx, "out_of_memory", result.status)

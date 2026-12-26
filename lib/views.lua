@@ -42,8 +42,8 @@ end
 function pages.setup(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(17), {w = p(150), h = p(150)}) end
-    s:center("NextChat", p(163), p(68), "brand", true)
-    s:center("Text chat for Nextcloud Talk", p(232), p(44), "body")
+    s:center("nextink", p(163), p(68), "brand", true)
+    s:center("Nextcloud Talk and Calendar", p(232), p(44), "body")
     local y = h - p(481)
     domainPrompt(s, y - p(30))
     local selected = s:hit("address", x, y + p(48), w, p(72))
@@ -55,7 +55,7 @@ function pages.setup(s, a)
     s:line(px + p(4), py + p(4), px + p(21), py - p(13), p(7), ink)
     s:line(px, py + p(12), px + p(26), py + p(12), p(2), ink)
     s:check("remember", "Stay signed in on this reader", y + p(139), a.remember)
-    s:text(a.remember and "Anyone with this reader can open your chats." or "Sign in again after locking or exiting.",
+    s:text(a.remember and "This saves access to your Nextcloud account." or "Sign in again after locking or exiting.",
         x + p(43), y + p(198), w - p(43), p(58), "small", false, nil, nil, true)
     s:button("connect", "Show QR code", x, h - p(198), w, p(72), true)
     s:center(a.notice or "Scan with your phone and approve in your browser. Your password stays off the reader.",
@@ -64,13 +64,13 @@ end
 
 function pages.pair(s, a)
     local p, h = s.p, s.h
-    s:header("NextChat")
+    s:header("nextink")
     s:center("Scan with your phone", p(95), p(53), "title", true)
     s:center(a.account.base:sub(9), p(151), p(54), "meta")
     if a.qr then
         s:add("qr", a.qr, s.mid - a.qr.width // 2, p(210) + (p(352) - a.qr.height) // 2)
     end
-    s:center(a.notice or "Sign in to Nextcloud in your browser and approve NextChat.", h - p(226), p(85), "body", false)
+    s:center(a.notice or "Sign in to Nextcloud in your browser and approve nextink.", h - p(226), p(85), "body", false)
     s:center("Waiting for approval  ·  " .. a.minutes .. " min left", h - p(139), p(42), "small", true)
     local half = (s.inner - p(14)) // 2
     s:button("back", "Cancel", s.x, h - p(83), half, p(62))
@@ -79,19 +79,19 @@ end
 
 function pages.wait(s, a)
     local p = s.p
-    s:header("NextChat")
+    s:header("nextink")
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(177), {w = p(150), h = p(150)}) end
     s:center(a.reconnecting or a.title, p(350), p(84), "title", true)
     s:center(a.notice or "", p(437), p(120), "meta")
     if a.cancel or a.reconnecting then
-        s:button("back", a.cancel and "Cancel" or "Exit NextChat", s.x, s.h - p(103), s.inner, p(68))
+        s:button("back", a.cancel and "Cancel" or "Exit nextink", s.x, s.h - p(103), s.inner, p(68))
     end
 end
 
 function pages.confirm(s, a)
     local p, y, w = s.p, s.p(153), s.inner
     local dialog = a.dialog
-    s:header("NextChat")
+    s:header("nextink")
     s:center(dialog.title, y, p(100), "title", true)
     s:center(dialog.message, y + p(109), p(214), "body")
     if dialog.accept then
@@ -107,14 +107,17 @@ function pages.account(s, a)
     s:text(a.account.base:sub(9), x, p(153), w, p(63), "meta", false, nil, nil, true)
     s:rule(p(234))
     s:check("saveLogin", "Stay signed in", p(246), a.remember)
-    s:text(a.remember and "Anyone with the reader can open this account." or "Locking or exiting ends this local session.",
+    s:text(a.remember and (a.guard and "App lock is on. Calendar previews have separate privacy settings." or
+        "Anyone with the reader can open this account.") or "Locking or exiting ends this local session.",
         x, p(305), w, p(58), "small", false, nil, nil, true)
     s:check("previews", "Show message previews", p(378), a.previews)
     s:rule(p(456))
-    if a.features.discover then s:button("discover", "Find groups", x, p(482), w, p(64)) end
+    local half=(w-p(14))//2
+    s:button("guard","App lock",x,p(482),half,p(64),false,"meta")
+    s:button("calendar","Calendar",x+w-half,p(482),half,p(64),false,"meta")
     s:button("logout", "Sign out", x, p(563), w, p(64))
     s:center(a.notice or "To revoke a lost reader, open Security in your Nextcloud account settings.", p(637), p(85), "small", false)
-    s:button("back", "Back to chats", x, s.h - p(74), w, p(57), true, "meta")
+    s:button("back", a.calendarAccount and "Back to Calendar" or "Back to chats", x, s.h - p(74), w, p(57), true, "meta")
 end
 
 local function silhouette(s, x, y, group, ink)
@@ -162,7 +165,8 @@ end
 
 local function opening(s, a)
     local p, x, w, link = s.p, s.x, s.inner, a.connection
-    s:text("Chats", x, p(94), w, p(55), "chat", true)
+    s:text("Chats", x, p(94), w-p(162), p(55), "chat", true)
+    s:button("calendar","Calendar",x+w-p(160),p(94),p(160),p(55),false,"meta")
     local label = link.online and "Wi-Fi connected" or "Waiting for Wi-Fi"
     local status
     if link.hold then
@@ -200,17 +204,22 @@ local function opening(s, a)
     else
         s:center("Check Wi-Fi in the reader settings.", p(581), p(70), "small")
     end
-    s:button("back", "Exit NextChat", x, s.h - p(93), w, p(63), false, "meta")
+    s:button("back", "Exit nextink", x, s.h - p(93), w, p(63), false, "meta")
 end
 
 function pages.list(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     local browse = a.browsing
-    s:header(browse and "Find groups" or "NextChat", not browse and "account" or nil, browse)
+    s:header(browse and "Find groups" or "nextink", not browse and "account" or nil, browse)
     if not browse and a.connection then return opening(s, a) end
     local rooms = browse and a.listed or a.rooms
     local count, start = #rooms, (a.listPage - 1) * 5
-    s:text(browse and "Open groups" or "Chats", x, p(92), w - p(157), p(55), "chat", true)
+    if browse then
+        s:text("Open groups", x, p(92), w - p(157), p(55), "chat", true)
+    else
+        s:text("Chats",x,p(92),p(100),p(55),"chat",true)
+        s:button("calendar","Calendar",x+p(106),p(92),w-p(261),p(55),false,"meta")
+    end
     s:button("refresh", a.busy and "Checking…" or "Refresh", x + w - p(142), p(92), p(142), p(55), false, "small")
     if count > 0 then
         for i = 1, 5 do
@@ -309,7 +318,10 @@ end
 
 function V.build(ctx, a)
     local s = Canvas.new(ctx, a)
-    if a.link then Overlays.link(s, a.link)
+    if a.view=="home" then require("lib.home").draw(s,a)
+    elseif a.view=="calendar" then require("lib.calendar_views").draw(s,a,ctx)
+    elseif a.view=="locked" or a.view=="guard" then require("lib.guard").view(s,a,ctx)
+    elseif a.link then Overlays.link(s, a.link)
     elseif a.picker then Overlays.picker(s, a.picker)
     elseif a.edit then editor(s, a)
     else pages[a.view](s, a) end

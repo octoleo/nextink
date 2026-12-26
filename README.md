@@ -1,28 +1,82 @@
-<img src="assets/cloud.png" width="88" height="88" alt="NextChat cloud with three conversation dots">
+<img src="assets/cloud.png" width="88" height="88" alt="nextink cloud with three conversation dots">
 
-# NextChat
+# nextink
 
-A text-only [Nextcloud Talk](https://nextcloud.com/talk/) client for Xteink e-readers. Read direct messages and group conversations, page through history, and write a reply without opening your phone again. NextChat connects directly to your Nextcloud server over HTTPS.
+[Nextcloud Talk](https://nextcloud.com/talk/) and [Calendar](https://nextcloud.com/calendar/) for Xteink e-readers. Read and reply to chats, manage appointments and respond to invitations. One QR sign-in connects the reader directly to your Nextcloud server over HTTPS.
 
 <p>
-  <img src="docs/screens/list.png" width="30%" alt="Conversation list with monochrome icons and unread counts">
-  <img src="docs/screens/chat.png" width="30%" alt="Chat with a link, reactions, read receipts and an audio file">
-  <img src="docs/screens/picker.png" width="30%" alt="A heart selected on the first page of reactions">
+  <img src="docs/screens/list.png" width="30%" alt="Chats and the Calendar shortcut">
+  <img src="docs/screens/month.png" width="30%" alt="Month grid with meeting dots and one pending invitation">
+  <img src="docs/screens/live.png" width="30%" alt="Live Home showing an upcoming reminder and the Updates, Day, Week and Month controls">
 </p>
 
-*X4 Pro preview with example conversations.*
+*Fictional examples in XTApp Studio using the X4 Pro profile.*
 
 ## Getting started
 
-1. Open **NextChat** on a reader with Wi-Fi configured.
-2. Under **Enter your Nextcloud domain**, select the field and type your domain, such as `cloud.example.org`. HTTPS is added automatically. You can also include `https://` yourself. Include the port and installation folder if your server uses them, as in `cloud.example.org:8443/nextcloud`.
-3. For a personal reader, you can select **Stay signed in**. Leave it unchecked on a shared reader.
-4. Choose **Show QR code**. Scan the code with a phone camera. Check the domain and the NextChat client name in the browser, sign in and approve access.
-5. The reader opens your chats. If the link expires, choose **New code**. Keep the code private.
+1. Open **nextink** on a reader with Wi-Fi configured. Upgrading from NextChat keeps the same XTApp identity and saved-login format. Install over the existing app to keep your settings. Uninstalling it deletes its private storage.
+2. Enter your Nextcloud domain, such as `cloud.example.org`. HTTPS is automatic. An explicit `https://`, port and installation folder also work, for example `https://cloud.example.org:8443/nextcloud`.
+3. For a personal reader, enable **Stay signed in** if you want calendar updates after you leave. You can also enable it later in Account. Leave it unchecked on a shared reader.
+4. Choose **Show QR code** and scan it with your phone camera. Check the domain and client name in the browser, sign in and approve. Keep the code private. If the link expires, choose **New code**.
+5. From Chats, choose **Calendar**. Accounts without Talk go straight to Calendar. To return to Chats from Calendar, use the menu in the top right.
 
-NextChat is an independent client. Your account needs Talk enabled and both devices need to reach the server. No extra NextChat service, OAuth registration or phone app is required.
+nextink is an independent client. Both devices need to reach the Nextcloud server. No additional service, OAuth registration or mobile app is required for sign-in.
 
-## Controls
+## Calendar
+
+<p>
+  <img src="docs/screens/week.png" width="30%" alt="Week agenda with today's date highlighted">
+  <img src="docs/screens/day.png" width="30%" alt="Day agenda showing appointment times, names, places and response status">
+  <img src="docs/screens/invitation.png" width="30%" alt="An invitation with organizer, location and a Respond button">
+</p>
+
+- **Choose calendars** from the Calendar menu. Select at least one and choose **Apply**. The selection also controls Live Home, widgets and sleep pages. Save the login to keep the selection between sessions.
+- **Month**, **Week** and **Day** share the selected date. Dots show busy dates. Select a date or a week row to see the day, then select an appointment to open it. Use the arrows or swipe left and right to change the period. **Today** returns to the current date. Pull down or choose **Refresh** to sync now. The calendar checks automatically about every two minutes while visible. Updates checks about once a minute.
+- On a button-only reader, Up and Down move the focus. OK selects. In a month grid the arrows move by one day or a whole week. Use the previous and next controls to turn months. In the time picker, select an hour, then minutes, then confirm. Back returns to the previous view.
+- Choose **+ Event** for a personal appointment. Enter a title, select a writable calendar, set the start and end and add a location or notes. A timed appointment starts with a one-hour duration. **All day** uses an inclusive last day. The form shows the reader's current UTC offset.
+- Open a personal event to **Edit** or **Delete** it. Deletion requires confirmation. For a recurring event these actions change only the selected occurrence. Existing alarms and unrelated event properties are preserved. If another device changed the event, refresh before editing again. A lost write response is never automatically replayed.
+- Select **Invitations** to see unanswered meetings in the selected month. Open an invitation and choose **Respond**, then **Accept**, **Maybe** or **Decline**. Confirm to send the response to the organizer. You can change a response from the meeting. A series invitation applies to the whole series.
+- Read-only and subscribed calendars are viewable. Use Nextcloud on a phone or computer to organize meetings, add participants, set alarms, create recurrence rules, change a whole series or edit an unsupported exception. The reader handles replies where Nextcloud manages scheduling and provides a matching attendee address.
+
+## Get updates without opening Calendar
+
+Enable **Stay signed in**, open **Calendar** once and select **Calendar → ☰ → Widgets and sleep**. Choose the displays you want. See the [display settings](docs/screens/widgets.png) and [calendar selection](docs/screens/calendars.png). Live Home and the sleep screen each need a separate confirmation on the reader.
+
+| Display | How to enable it | When it changes |
+| --- | --- | --- |
+| Live Home | Choose **Set as system home screen** and confirm. | While Home is visible, nextink checks Nextcloud about every minute. Switch between **Updates**, **Day**, **Week** and **Month** without opening private details. Tap the panel to open Calendar or **nextink** to open Chats. |
+| Sleep screen | Open **Sleep screens**, pick a view, choose a Wi-Fi interval, preview it and select **Set as sleep screen**. | An independent sleep session can check Nextcloud every **5**, **15** or **60 minutes**. The default is 15. **Off** uses saved data only. |
+| Dynamic Desk on X4 Pro | Enable **Show calendar widgets**. In the Xteink phone app's Dynamic Desk editor, place **Next event**, **Today**, **This week**, **This month** or **Calendar updates**. | The firmware advances saved timelines with the clock while nextink is closed. Calendar or Live Home publishes fresh data. Select **Update previews** to publish manually. Tap a tile to enter its view. |
+
+<p>
+  <img src="docs/screens/sleep-options.png" width="30%" alt="Sleep screen and Wi-Fi interval choices">
+  <img src="docs/screens/sleep-updates.png" width="30%" alt="Locked Updates page with a reminder and last sync time">
+  <img src="docs/screens/sleep-month.png" width="30%" alt="Locked month grid and reminder">
+</p>
+
+See the [Updates widget](docs/screens/widget-updates.png), [Month widget](docs/screens/widget-month.png) and [Live Home in Month view](docs/screens/live-month.png).
+
+**Updates** shows recent calendar reminders, meetings starting soon or underway, invitations and changes to upcoming events, followed by the next appointments. nextink checks the Nextcloud Notifications API where available. It matches Nextcloud DAV reminders to selected events and leaves notifications unread. Scheduled start times also work without the Notifications app.
+
+**Firmware limits matter.** A desk tile cannot make network requests. Its timeline advances through the events it already knows about. A changed appointment or new invitation needs a new sync. For network updates outside the private app, choose Live Home when awake and the nextink sleep screen when asleep. Live Home replaces the normal home page until you choose **Clear system home screen**. The full reader and other apps do not run nextink in the background. A sleep session cannot republish desk tiles.
+
+A sleeping reader checks on timer wakes. Alerts can appear at the next successful check. There is no instant server push or guaranteed alarm delivery. A reading cover can take priority over a sleep page. Timed checks require firmware wake support and a saved Wi-Fi network. Below 20% battery without charging, or after three Wi-Fi connection failures in a sleep period, the firmware can skip network access. A failed refresh keeps the last successful preview and its timestamp. Stale data expires. More checks use more battery.
+
+## Optional app lock
+
+From **Chats → ☰ → App lock** or **Calendar → ☰ → Account and app lock → App lock**, choose **Set PIN or password**. Enter at least six characters twice. The [app lock](docs/screens/locked.png) is off by default. **Lock now** closes the private session. With nextink selected as the sleep screen and a saved login, **Lock and sleep** also puts the reader to sleep. The power key works normally.
+
+- Opening the app or tapping a desk tile requires the code. Live Home and sleep updates continue independently. After three incorrect entries the reader adds a delay. Changing or disabling the code requires the current code.
+- **Show titles outside the app** is off by default. Anyone who can see the reader can still see busy dates, times, counts and reminder notices. Enabling titles makes them visible without the app PIN. Events marked private or confidential always show **Busy** outside the app. Message text and event notes never appear on calendar previews.
+- **Forgot PIN or password?** asks for confirmation before clearing the local login and previews. Sign in again by QR and revoke the previous login in Nextcloud Security. Your server data stays in place.
+- This is a local privacy lock. It stores a salted, device-bound verifier. It cannot protect against physical access to the storage card or modified firmware. Use your device's security settings too.
+
+## Talk
+
+<p>
+  <img src="docs/screens/chat.png" width="30%" alt="Chat with a link, reactions, read receipts and an audio file">
+  <img src="docs/screens/picker.png" width="30%" alt="A heart selected on the first page of reactions">
+</p>
 
 | Action | X4 Pro | X4 Classic |
 | --- | --- | --- |
@@ -35,7 +89,7 @@ NextChat is an independent client. Your account needs Talk enabled and both devi
 | Open a web link | Tap the underlined link or **QR** and scan it with your phone | Focus the link and press OK |
 | See replies while reading history | Tap the new-message count or **Latest** | Focus that control and press OK |
 | Find unread messages in other chats | Tap **unread in Chats** | Focus the unread count and press OK |
-| Find a new group | **Find groups** on the list or account screen | Focus **Find groups**, then OK |
+| Find a new group | **Find groups** on the chat list | Focus **Find groups**, then OK |
 | Change settings or sign out | Top-right menu on the chat list | Focus the menu on the chat list, then OK |
 
 The list shows your existing conversations in order of activity. Messages are newest first. Page down to read older ones. From an older page, swipe down or press Left to move back one page. Open groups appear only on servers that advertise discovery. Joining requires confirmation. Private groups still need an invitation.
@@ -44,40 +98,43 @@ The list shows your existing conversations in order of activity. Messages are ne
 
 - **Reactions** appear under the message. A black tile means you reacted with that emoji. An outlined tile shows a reaction from others. Each count includes everyone who chose that emoji. With message previews enabled, the chat list can also show counts for the latest message.
 - **React** lets you choose from 32 common emoji on two pages when Talk allows reactions. Existing reactions can add more choices. Select a black tile in the picker to remove yours. You return to the chat immediately. **Saving…** or **Checking…** appears beside your choice until Talk confirms. **Unconfirmed** means the reader could not verify the result. Refresh before trying again.
-- **Links** open a [QR code](docs/screens/qr.png) on the reader. Check the address on your phone before opening it. Some private file links require a Nextcloud login on the phone. NextChat handles HTTP and HTTPS URLs and adds HTTPS to addresses starting with `www.`. It can offer up to 32 codes per message for URLs of up to 1,024 bytes each.
+- **Links** open a [QR code](docs/screens/qr.png) on the reader. Check the address on your phone before opening it. Some private file links require a Nextcloud login on the phone. nextink handles HTTP and HTTPS URLs and adds HTTPS to addresses starting with `www.`. It can offer up to 32 codes per message for URLs of up to 1,024 bytes each.
 - **Attachments** show a label such as `[Audio]`, `[Video]`, `[Image]` or `[File]`, plus the filename and a link when Talk provides one. Calls, recording, playback, uploads and media downloads are outside this text client.
-- **Unread** marks incoming text ahead of your last read position. NextChat tells Talk when the newest message is visible. Messages arriving behind a QR code or reaction picker wait until you bring them into view. Selecting the unread notice opens the list at an unread chat and leaves it unread until you open it.
+- **Unread** marks incoming text ahead of your last read position. nextink tells Talk when the newest message is visible. Messages arriving behind a QR code or reaction picker wait until you bring them into view. Selecting the unread notice opens the list at an unread chat and leaves it unread until you open it.
 - **Sent** shows one tick on outgoing messages. **Read** shows two when Talk shares read status and the conversation's shared read marker reaches that message. Privacy settings may hide read status. In groups, one participant reading may not advance the shared marker.
 
 ## Staying connected
 
-Configure a Wi-Fi network on the reader. With **Stay signed in** enabled, opening NextChat asks the firmware to reconnect and loads your chats first. If the connection stalls, the Chats screen shows whether Wi-Fi is connected and retries automatically. You can choose **Try again**, open **Wi-Fi settings** where supported, or exit. Without a saved account, the first request starts when you ask for a sign-in code.
+Configure a Wi-Fi network on the reader. With **Stay signed in** enabled, opening nextink asks the firmware to reconnect and returns to Chats or Calendar. If the connection stalls, the Chats screen shows whether Wi-Fi is connected and retries automatically. You can choose **Try again**, open **Wi-Fi settings** where supported, or exit. Without a saved account, the first request starts when you ask for a sign-in code.
 
-While active, NextChat usually checks an open chat every three seconds and the chat list every six seconds. While you read a chat, it also checks for unread messages in other conversations about every twelve seconds. Allow for network time. After two minutes without input the intervals double. NextChat periodically reloads the latest messages to catch missed reactions and edits. If a connection drops, the app keeps the current messages visible and retries with increasing delays. Keeping Wi-Fi active uses more battery. Updates and notices stop when the app closes or the reader locks.
+While using Talk, nextink usually checks an open chat every three seconds and the chat list every six seconds. While you read a chat, it also checks for unread messages in other conversations about every twelve seconds. Allow for network time. After two minutes without input the intervals double. nextink periodically reloads the latest messages to catch missed reactions and edits. If a connection drops, the app keeps the current messages visible and retries with increasing delays. Keeping Wi-Fi active uses more battery. Chat polling stops when the app closes or the reader locks.
 
 ## Privacy and sign-out
 
-- Both sign-in and message QR codes are generated locally. NextChat never opens a message link or sends it to a QR service. Your primary password and second factor stay in your browser. Login links and polling tokens are never saved. NextChat refuses redirects and checks that approval, polling and authenticated requests belong to the entered HTTPS installation.
-- Nextcloud issues a revocable app password. **It can grant access beyond Talk.** Anyone who can open an unlocked reader with a saved login can use the account.
-- By default, credentials live in memory for one session. With **Stay signed in** enabled, NextChat stores the login in app-private card storage. It uses the firmware's AES-GCM with a fresh nonce and a key derived from the reader's app-specific device identifier. This binds the file to that app and reader. The identifier is not a hardware secret. Do not rely on this setting against physical access, another copy of the same app identity, or a compromised reader.
+- Both sign-in and message QR codes are generated locally. nextink never opens a message link or sends it to a QR service. Your primary password and second factor stay in your browser. Login links and polling tokens are never saved. nextink refuses redirects and checks that approval, polling and authenticated requests belong to the entered HTTPS installation.
+- Nextcloud issues a revocable app password. **The login may grant access beyond Talk and Calendar.** Use the app lock on personal readers and avoid saving the login on shared devices.
+- By default, credentials live in memory for one session. With **Stay signed in** enabled, nextink stores the login in app-private card storage. It uses the firmware's AES-GCM with a fresh nonce and a key derived from the reader's app-specific device identifier. This binds the file to that app and reader. The identifier is not a hardware secret. Do not rely on this setting against physical access, another copy of the same app identity, or a compromised reader.
+- A saved account also allows an encrypted calendar preview file. It contains display times, counts, fingerprints for change detection and allowed titles. It uses a separate context from the login file. The firmware's published widget snapshots contain the visible preview data. Turning off Stay signed in clears the login, calendar preview and desk snapshots.
 - Chat history, pending read markers, reactions and up to eight drafts stay in memory. The app saves the preview preference separately. Turn off message previews in the account menu if you share a screen.
-- **Sign out** removes the saved login and drafts and asks Nextcloud to revoke the app password. Locking or exiting an unsaved session does not revoke it on the server. If offline, or if a reader is lost, remove the NextChat device under **Nextcloud → Personal settings → Security → Devices & sessions**. Check there for previous session-only logins as well.
+- **Sign out** removes the saved login and drafts and asks Nextcloud to revoke the app password. Locking or exiting an unsaved session does not revoke it on the server. If offline, or if a reader is lost, remove the nextink device or its original NextChat entry under **Nextcloud → Personal settings → Security → Devices & sessions**. Check there for previous session-only logins as well.
 
 ## Compatibility and limits
 
 This release targets XTApp Lua API **2.42** on compatible Gancao (Licorice) firmware. The first targets are X4 Pro and X4 Classic. Install a current compatible firmware before testing. The reader needs a valid clock and a trusted TLS certificate. Network policies, client restrictions, custom redirect rules and unsupported certificates can prevent sign-in.
 
-The server must expose [Login Flow v2](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2) and the Talk capabilities [`conversation-v4` and `chat-v2`](https://github.com/nextcloud/spreed/blob/stable35/docs/capabilities.md). The API is named `spreed`. See the official [conversation](https://github.com/nextcloud/spreed/blob/stable35/docs/conversation.md), [chat](https://github.com/nextcloud/spreed/blob/stable35/docs/chat.md) and [participant](https://github.com/nextcloud/spreed/blob/stable35/docs/participant.md) references.
+The server must expose [Login Flow v2](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2). Calendar uses [CalDAV](https://www.rfc-editor.org/rfc/rfc4791) at the installation’s `remote.php/dav/`. For chat, enable the Talk capabilities [`conversation-v4` and `chat-v2`](https://github.com/nextcloud/spreed/blob/stable35/docs/capabilities.md). The API is named `spreed`. See the official [conversation](https://github.com/nextcloud/spreed/blob/stable35/docs/conversation.md), [chat](https://github.com/nextcloud/spreed/blob/stable35/docs/chat.md) and [participant](https://github.com/nextcloud/spreed/blob/stable35/docs/participant.md) references.
 
-- The host accepts one request at a time and keeps at most 128 KiB per HTTP response. NextChat requests gzip, retries large lists without previews where supported, and shrinks oversized history pages. Servers that still exceed the response or memory limits, and accounts with over 400 rooms, can exceed reader capacity.
+- Calendar displays timed events using the reader's current UTC offset. Nextcloud expands recurring events. All-day dates stay fixed. Check times across daylight-saving transitions and after travel. The reader does not have a database of future local time-zone rules.
+- The reader can list up to 32 calendars and handle up to 320 expanded events per calendar window, subject to memory and size limits. Oversized reports split into smaller ranges. Select fewer calendars if you see partial results. The external preview keeps up to 96 events around the current week with summary counts for the month. Very busy schedules show a limited view. Desk timelines expire when their available data runs out.
+- The host accepts one request at a time and keeps at most 128 KiB per HTTP response. nextink requests gzip, retries large lists without previews where supported, and shrinks oversized history pages. Servers that still exceed the response or memory limits, and accounts with over 400 rooms, can exceed reader capacity.
 - The keyboard allows up to 512 characters on Pro or 256 UTF-8 bytes on Classic, subject to server limits. Firmware font coverage varies. The current text engine does not support right-to-left layout.
-- Mentions expand to plain text. Built-in monochrome symbols distinguish direct chats, groups, public rooms and notes. NextChat uses these in place of downloading profile pictures.
+- Mentions expand to plain text. Built-in monochrome symbols distinguish direct chats, groups, public rooms and notes. nextink uses these in place of downloading profile pictures.
 - The app bundles 1,379 monochrome emoji glyphs. Skin tones and many combined sequences use one base symbol. Country flags appear as letter codes. Some newer emoji use a text fallback.
-- When delivery is uncertain, NextChat keeps the draft and checks incoming messages for a matching reference where available. It never resends automatically.
+- When delivery is uncertain, nextink keeps the draft and checks incoming messages for a matching reference where available. It never resends automatically.
 
 ## Build and test
 
-Open the folder containing `manifest.json` in XTApp Studio, or use the [international Studio MCP](https://github.com/linchuanXu/xtapp-studio-mcp-intl) with this checkout as the project directory. Select the appropriate device profile and run the preview. Studio packages the root Lua entry, `lib/`, the monochrome PNGs in `assets/` and the font license in `data/`. The original icon drawing is in [docs/cloud.svg](docs/cloud.svg).
+Open the folder containing `manifest.json` in XTApp Studio, or use the [international Studio MCP](https://github.com/linchuanXu/xtapp-studio-mcp-intl) with this checkout as the project directory. Select the appropriate device profile and run the preview. Studio packages `index.lua`, `lock.lua`, `lib/`, `widgets/`, the monochrome PNGs in `assets/` and the font license in `data/`. The original icon drawing is in [docs/cloud.svg](docs/cloud.svg).
 
 The bitmap sheets and Lua glyph index are checked in. To regenerate them, install Pillow with FreeType and fontTools, download the [monochrome variable Noto Emoji font](https://github.com/google/fonts/tree/main/ofl/notoemoji), and run `python tools/build_icons.py /path/to/NotoEmoji.ttf`. The script checks the font version by SHA-256.
 
@@ -93,4 +150,4 @@ See [verification notes](docs/verification.md) for the end-to-end checks and phy
 
 ## License
 
-NextChat source and original artwork use the [Apache License 2.0](LICENSE). The emoji glyphs are derived from Noto Emoji, copyright 2013 Google LLC, under the [SIL Open Font License 1.1](data/NotoEmoji-OFL.txt).
+nextink source and original artwork use the [Apache License 2.0](LICENSE). The emoji glyphs are derived from Noto Emoji, copyright 2013 Google LLC, under the [SIL Open Font License 1.1](data/NotoEmoji-OFL.txt).

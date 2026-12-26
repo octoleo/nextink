@@ -1,10 +1,33 @@
-# Verifying NextChat
+# Verifying nextink
 
 ## Automated tests
 
 Run the commands in the [README](../README.md). The test harness loads the production Lua modules with Lupa and supplies host callbacks for HTTPS, timers, input, storage and typography. It has no network connection to a Nextcloud account. The host fixture has a non-Lua extension so Studio does not package it.
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
+
+## Version 0.3.0
+
+The 104 automated tests exercise Talk, Calendar, app entry and public displays. The new checks include calendar discovery, installation paths, cross-origin rejection, role-specific actions, invitation filtering by month, calendar selection, time zones, all-day boundaries, oversized reports, conflicting edits and lost write confirmations. They also cover the masked PIN workflow, cooldown, local reset, sign-out cleanup, timeline sizes, offline wake behavior, changing privacy settings and independent home and sleep sessions.
+
+The integration checks used disposable accounts on an isolated HTTPS installation of Nextcloud 32.0.15 with Calendar 6.6.8 and Talk 22.0.9. A host adapter supplied test credentials at the Login Flow callback and sent the Lua client's subsequent requests to Nextcloud. No personal account or physical reader was used.
+
+- Calendar discovery found writable and read-only collections. A month query returned all-day dates and expanded recurring events from Europe/Berlin and America/New_York.
+- The form created timed and all-day appointments. An edit appeared in a separate GET. A conflicting edit made on another client kept its value after the reader attempted to save an older copy. A fresh read and confirmed deletion removed only the intended resource. Conditional writes and deletes with stale ETags returned 412.
+- Editing and removing individual instances of weekly events left the other occurrences intact. This covered UTC events, New York local time and all-day dates.
+- The second account sent a meeting invitation. Its organizer copy showed ACCEPTED, TENTATIVE and DECLINED following each confirmed reply.
+- A new event, a remote edit and a change to private visibility reached the Lua sleep script after the interactive session ended. A wake with networking disabled used saved data. A real Nextcloud DAV reminder appeared under its event name with titles enabled, and as Busy with titles hidden. Reading it left the server notification in place.
+- On unchanged collection tags, the sleep session still checked reminders and skipped downloading the event bodies. Live Home fetched a remote edit while the app was locked. Entering Chats still required the code.
+- A separate 2 MiB Lua heap test loaded 292 synthetic appointments across four report slices on three consecutive refreshes. Real capacities depend on event size, the firmware and available memory.
+- XTApp Studio rendered all five native widgets on the X4 Pro profile. The touch and key checks used fictional examples, including selecting a day and a meeting and using the Classic time picker. The sleep previews exercise the production drawing code. The release entry contains no preview fixtures.
+
+### Checks on a reader
+
+1. Update over a saved NextChat installation. Open nextink and check the saved login. Open Calendar and compare Month, Week and Day against Nextcloud in a browser. Hide a calendar and check that it also disappears from the other displays.
+2. Enable a lock. On a personal reader, opt into Live Home and the Updates sleep page. Return to Home, change an event on a second device and check the next sync. Try each panel, then select a private detail and check for the PIN.
+3. Set the sleep interval to five minutes, keep the reader charged and in Wi-Fi range, and sleep it. Set a reminder and edit an event from the second client. Check the next timer wake and the sync time. Repeat with Wi-Fi off, then reconnect. Allow for the firmware's battery, wake timer and reading cover rules.
+4. Check that private appointments still show Busy with public titles enabled. Turn titles off and confirm the same behavior for ordinary appointments. Check that entering a desk tile requires the PIN. Compare a scheduled transition on Dynamic Desk with a new server event, which requires a fresh publication.
+5. Restore the previous home page and sleep screen and check the original settings. Measure overnight battery use before choosing a frequent check interval.
 
 ## Version 0.2.1
 
@@ -59,5 +82,5 @@ To repeat the test, use disposable accounts on a server you control.
 - In a direct chat, send a message to a separate group from a second account. Check the unread notice and select it. The list should show the group as unread until opened.
 - With a saved login and known Wi-Fi network, start with Wi-Fi off. Verify that launching the app reconnects. Interrupt Wi-Fi with both the list and the conversation visible in turn, then restore it. Both should recover without manual refresh.
 - Interrupt Wi-Fi around a send. Verify that the draft remains available and delivery is checked before a retry.
-- Leave the app idle. Check power use and message arrival time. Lock the device, verify that polling ends and confirm the chosen sign-in behavior on return.
+- Leave the app idle. Check power use and message arrival time. Lock the device, verify that Talk polling ends and confirm the chosen sign-in behavior on return.
 - Check a large account. If a compact conversation list still exceeds reader limits the app must report it, never parse truncated data.
