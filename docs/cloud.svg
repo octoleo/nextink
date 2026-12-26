@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <title>NextChat cloud and speech balloon</title>
+  <rect width="88" height="88" fill="white"/>
+  <path d="M23 64C13 63 6 55 6 45C6 36 12 29 21 27C25 17 33 11 44 11C57 11 67 20 69 32C77 34 82 40 82 48C82 58 74 65 64 65H44L25 77Q22 79 22 75Z" fill="black"/>
+  <g fill="white">
+    <circle cx="27" cy="45" r="5"/><circle cx="44" cy="45" r="5"/><circle cx="61" cy="45" r="5"/>
+  </g>
+</svg>

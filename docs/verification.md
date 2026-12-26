@@ -1,0 +1,33 @@
+# Verifying NextChat
+
+## Automated tests
+
+Run the commands in the [README](../README.md). The test harness loads the production Lua modules with Lupa and supplies host callbacks for HTTPS, timers, input, storage and typography. It has no network connection to a Nextcloud account. The host fixture has a non-Lua extension so Studio does not package it.
+
+The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
+
+## Live API checks
+
+A development test used Nextcloud 32.0.15 and Talk 22.0.9 with two disposable accounts on a local HTTPS server. A test adapter passed the Lua client's requests to the server and delivered HTTP responses to the same callbacks used by the app.
+
+The exchange passed with both a root installation and an installation under `/nextcloud` on a custom port. The test browser was mobile-sized. The login link was encoded and decoded by software. These steps verify the protocol independently of the reader's camera-to-screen readability, firmware TLS implementation and physical keyboard.
+
+To repeat the test, use disposable accounts on a server you control.
+
+1. Sign in to Talk as a second test user. Start a direct conversation, invite the reader account to a group and create a different group open to regular users. Put more than ten messages in one conversation.
+2. On the reader, enter the HTTPS server address, select **Stay signed in** and request a QR code. Verify the server receives an unauthenticated Login Flow v2 request. A pending poll normally returns HTTP 404.
+3. Scan the code with a phone, check the host and client name, then approve. A successful poll returns HTTP 200 once. Confirm that the app shows the existing conversations, with unread counts.
+4. Close and reopen the app. It should load chats without asking for another code. Check that a read-only conversation has no composer.
+5. Read an older page. Post from the second test account. Check that the page remains in place until you select the new-message count. Continue through at least one additional history request, then return to the latest messages.
+6. Send a message containing accents, spaces, `+` and `&` in both a direct and a group conversation. Check the text on the second account, send a reply and look for exactly one copy of each message on the reader. An idle poll can return HTTP 304.
+7. Select **Find groups**, confirm membership and verify that the new group appears on the main list.
+8. Sign out. Check that the reader's login disappears from the Nextcloud security page and a request using the revoked app password fails with HTTP 401. Do not put login responses or passwords into test output.
+
+## Reader checks before wider distribution
+
+- Scan the code in both light and dark modes, including from a dimly lit screen. It must remain black on white.
+- Try a wrong hostname and a server with an untrusted certificate. Check the error and recover without restarting.
+- Test the X4 Pro keyboard and all actions using X4 Classic Up, Down, OK and Back. Left and Right must page without activating a row.
+- Interrupt Wi-Fi around a send. Verify that the draft remains available and delivery is checked before a retry.
+- Leave the app idle. Check power use and message arrival time. Lock the device, verify that polling ends and confirm the chosen sign-in behavior on return.
+- Check a large account. If a compact conversation list still exceeds reader limits the app must report it, never parse truncated data.

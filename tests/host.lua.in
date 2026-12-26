@@ -1,0 +1,122 @@
+-- Host adapters for unit tests only. Excluded from the XTApp package.
+local client = require("lib.client")
+local clock, queue = 0, {}
+local function font(size)
+    return {
+        line_height = size,
+        layout = function(self, text, width, height, opts)
+            local per = math.max(1, (2 * width) // size)
+            local gap = opts.line_gap or 0
+            local lines = math.min((height + gap) // (size + gap), (utf8.len(text) + per - 1) // per)
+            local bytes = (utf8.offset(text, lines * per + 1) or #text + 1) - 1
+            return lines, lines * (size + gap) - gap, bytes
+        end
+    }
+end
+
+local ctx = {
+    state = {}, budget = {extend = function() return true end},
+    package = {image = function() return {} end},
+    fonts = {size = function(_, n) return font(n) end},
+    screen = {width = 480, height = 800, occlusion = {left = 0, right = 0, top = 0, bottom = 0}},
+    net = {keep_wifi = function() end}, input = {},
+    clock = {
+        millis = function() return clock end,
+        now = function()
+            local epoch = 1781000000 + clock // 1000
+            return {valid = true, local_sec = epoch, epoch_sec = epoch, offset_minutes = 0}
+        end
+    },
+    device = {id_for_app = string.rep("1", 32), keep_awake = function() end,
+        display = function() return {dark = false} end},
+    qr = {encode = function(_, text)
+        qrValue = text
+        return {width = 308, height = 308, release = function() qrValue = nil end}
+    end},
+    storage = {}, random = {}, hex = {}, hash = {}, crypto = {}, url = {}, base64 = {}, json = {}, zlib = {},
+    invalidate = function() end,
+    quit = function() quit = true end
+}
+host = ctx
+local pending
+function ctx.net:request(req, cb)
+    if rejectBusy then rejectBusy = false return nil, "busy" end
+    assert(not pending, "HTTP slot collision")
+    pending = cb
+    request = req
+    return {cancel = function()
+        if pending == cb then pending = nil request = nil end
+    end}
+end
+function complete(result)
+    local callback = assert(pending, "No HTTP request")
+    pending, request = nil, nil
+    callback(ctx, result)
+end
+function ctx:after(ms, fn)
+    local timer = {due = clock + ms, call = fn}
+    function timer:cancel() self.call = nil end
+    queue[#queue+1] = timer
+    return timer
+end
+function advance(ms)
+    local target = clock + ms
+    for i = 1, 200 do
+        local chosen
+        for _, timer in ipairs(queue) do
+            if timer.call and timer.due <= target and (not chosen or timer.due < chosen.due) then chosen = timer end
+        end
+        if not chosen then clock = target return end
+        local fn = chosen.call
+        clock = chosen.due
+        chosen.call = nil
+        fn(ctx)
+    end
+    error("Runaway timer")
+end
+function ctx.input:edit(opts)
+    editing = opts
+    return {close = function()
+        local old = editing
+        editing = nil
+        return old and old.text
+    end}
+end
+function ctx.input:text(opts, cb)
+    classicInput = cb
+end
+function enter(value)
+    if classicInput then
+        local cb = classicInput
+        classicInput = nil
+        cb(ctx, value)
+    else
+        local opts = assert(editing)
+        editing = nil
+        opts.on_end(ctx, value, "enter")
+    end
+end
+function open(touch)
+    if app then app:stop() end
+    ctx.input.pointer = touch
+    ctx.input.keyboard_h = touch and 340 or 0
+    ctx.input.keys = {ok = not touch}
+    app = client.new(ctx)
+end
+function activate(id)
+    for i, hit in ipairs(app.frame.hits) do
+        if hit.id == id then
+            local x, y = hit.x + hit.w // 2, hit.y + hit.h // 2
+            return app:input(ctx, {type = "pointer", x = x, y = y, phase = "up", gesture = "tap"})
+        end
+    end
+    error("Missing action " .. id .. " on " .. app.view)
+end
+function press(key)
+    return app:input(ctx, {type = "key", key = key, phase = "up"})
+end
+function leave()
+    app:stop()
+    app:releaseQR(ctx)
+    app = nil
+end

@@ -1,0 +1,176 @@
+local View = require("lib.views")
+local Talk = require("lib.talk")
+
+return function(Client)
+local function storeEdit(a, kind, text)
+    if not text then return end
+    if kind == "address" then
+        a.address, a.focus, a.notice = text, "connect", nil
+    else
+        if text ~= a.draft.text then
+            a.draft.text, a.draft.reference, a.draft.uncertain = text, nil, nil
+            a.notice = nil
+        end
+        a.focus = text:find("%S") and "send" or "reply"
+    end
+end
+
+function Client:closeEditor(ctx, discard)
+    if not self.edit then return end
+    local edit, kind = self.editor, self.edit
+    self.edit, self.editor = nil, nil
+    if edit then
+        local text = edit:close()
+        if not discard then storeEdit(self, kind, text) end
+    end
+end
+
+function Client:editField(ctx, kind)
+    if self.edit or self.sending or self.busy then return end
+    local address = kind == "address"
+    if not address and (not self.loaded or self.room.readonly) then return end
+    local text = address and self.address or self.draft.text
+    local limit = address and 256 or self.features.maxChars
+    if not ctx.input.pointer then
+        limit = math.min(limit, 256)
+        local _, err = ctx.input:text({
+            title = address and "Nextcloud address" or "Write a reply",
+            text = Talk.cut(text, limit), max_bytes = limit
+        }, function(c, value)
+            storeEdit(self, kind, value)
+            self:render(c)
+        end)
+        if err then self.notice = "Keyboard unavailable." self:render(ctx) end
+        return
+    end
+    self.edit = kind
+    local frame = View.build(ctx, self)
+    local ed = ctx.input:edit({
+        rect = frame.editor, text = text, max_chars = limit, multiline = not address,
+        placeholder = address and "cloud.example.com" or "Write a reply…",
+        enter = "done", kind = address and "letters" or "text",
+        on_end = function(c, value, how)
+            self.edit, self.editor = nil, nil
+            if not address or how == "enter" then storeEdit(self, kind, value) end
+            self:render(c)
+        end
+    })
+    if not ed then
+        self.edit, self.notice = nil, "Keyboard unavailable."
+    else
+        self.editor = ed
+    end
+    self:render(ctx)
+end
+
+function Client:back(ctx)
+    if self.edit then
+        self:closeEditor(ctx, self.edit == "address")
+        self:render(ctx)
+    elseif self.sending then
+        return true
+    elseif self.view == "chat" or self.view == "account" or (self.view == "list" and self.browsing) then
+        self:showList(ctx, false, true)
+    elseif self.view == "confirm" then
+        self:answer(ctx, false)
+    elseif self.view == "pair" or (self.view == "wait" and self.cancel) then
+        self:setup(ctx)
+    elseif self.view == "wait" then
+        return true
+    else
+        return false
+    end
+    return true
+end
+
+function Client:page(ctx, dir)
+    if self.edit then return end
+    if self.view == "list" then self:turnList(ctx, dir)
+    elseif self.view == "chat" then self:turnChat(ctx, dir) end
+end
+
+function Client:act(ctx, id)
+    if not id or self.sending then return end
+    if id == "back" or id == "closeEdit" or id == "chats" or id == "chatsBack" then
+        return self:back(ctx)
+    elseif self.edit then
+        if id == "finishEdit" then
+            local address = self.edit == "address"
+            self:closeEditor(ctx)
+            self:render(ctx)
+            if address then self:connect(ctx) else self:send(ctx) end
+        end
+        return
+    end
+    if id == "next" then self:page(ctx, 1)
+    elseif id == "prev" then self:page(ctx, -1)
+    elseif id == "address" then self:editField(ctx, "address")
+    elseif id == "remember" then self.remember = not self.remember self:render(ctx)
+    elseif id == "connect" or id == "newCode" then
+        if self.address == "" then self:editField(ctx, "address") else self:connect(ctx) end
+    elseif id == "accept" then self:answer(ctx, true)
+    elseif id == "account" then self:accountPage(ctx)
+    elseif id == "saveLogin" then self:setRemember(ctx)
+    elseif id == "previews" then
+        self.previews = not self.previews
+        ctx.state.previews = self.previews
+        if not self.previews then
+            for _, room in ipairs(self.rooms) do room.preview = nil end
+        end
+        self:render(ctx)
+    elseif id == "logout" then
+        self:confirmLogout(ctx, function(c) self:accountPage(c) end)
+    elseif id == "refresh" then
+        if not self.job then self:loadList(ctx, true) end
+    elseif id == "discover" then self:showList(ctx, true)
+    elseif id:match("^room%d$") then
+        local n = (self.listPage - 1) * 5 + tonumber(id:sub(5))
+        local room = (self.browsing and self.listed or self.rooms)[n]
+        if room then
+            if self.browsing then self:chooseGroup(ctx, room) else self:openRoom(ctx, room) end
+        end
+    elseif id == "latest" and not self.busy then self:history(ctx)
+    elseif id == "reply" or id == "replyPlus" then self:editField(ctx, "reply")
+    elseif id == "send" then self:send(ctx) end
+end
+
+function Client:input(ctx, ev)
+    if ev.phase ~= "up" then return false end
+    self.lastAction = ctx.clock:millis()
+    local frame = self.frame
+    if ev.type == "key" then
+        local key = ev.key
+        if key == "back" then return self:back(ctx) end
+        if self.edit then return true end
+        if key == "left" or key == "right" then
+            self:page(ctx, key == "left" and -1 or 1)
+        elseif key == "up" or key == "down" then
+            local step = key == "up" and -1 or 1
+            if ctx.input.keys.ok and #frame.hits > 0 then
+                self.keys = true
+                local nextIndex = ((frame.active or 1) - 1 + step) % #frame.hits + 1
+                self.focus = frame.hits[nextIndex].id
+                self:render(ctx)
+            else
+                self:page(ctx, step)
+            end
+        elseif key == "ok" and frame.active then
+            self:act(ctx, frame.hits[frame.active].id)
+        else return false end
+        return true
+    elseif ev.type == "pointer" then
+        self.keys = false
+        if ev.gesture == "tap" then
+            local id = frame:find(ev.x, ev.y)
+            if ev.down_x and id ~= frame:find(ev.down_x, ev.down_y) then return true end
+            self:act(ctx, id)
+        elseif ev.gesture == "swipe_up" or ev.gesture == "swipe_left" then
+            self:page(ctx, 1)
+        elseif ev.gesture == "swipe_down" or ev.gesture == "swipe_right" then
+            self:page(ctx, -1)
+        end
+        return true
+    end
+    return false
+end
+end

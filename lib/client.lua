@@ -1,0 +1,436 @@
+local Session = require("lib.session")
+local Api = require("lib.api")
+local Talk = require("lib.talk")
+local View = require("lib.views")
+
+local Client = {}
+Client.__index = Client
+
+local function elapsed(ctx, since)
+    return (ctx.clock:millis() - since) & 0x7fffffff
+end
+
+local function cancel(timer)
+    if timer then timer:cancel() end
+end
+
+function Client:render(ctx)
+    if self.view == "chat" then ctx.budget:extend() end
+    local frame = View.build(ctx, self)
+    if self.keys and not frame.active and #frame.hits > 0 then
+        self.focus = frame.hits[1].id
+        frame = View.build(ctx, self)
+    end
+    self.frame = frame
+    ctx:invalidate()
+end
+
+-- There is one HTTP slot, even for a short time after cancellation.
+-- Each request owns its callback and retry timer. Moving away invalidates
+-- both. A submitted POST is never replayed to recover a network failure.
+function Client:stop()
+    cancel(self.wake)
+    cancel(self.expiry)
+    self.wake, self.expiry = nil, nil
+    if self.job then
+        cancel(self.job.retry)
+        cancel(self.job.handle)
+        self.job = nil
+    end
+    self.busy = false
+end
+
+function Client:later(ctx, ms, fn)
+    cancel(self.wake)
+    self.wake = ctx:after(ms, function(c)
+        self.wake = nil
+        fn(c)
+    end)
+end
+
+function Client:fetch(ctx, op, args, done)
+    assert(not self.job, "Overlapping request")
+    local job = {op = op, since = ctx.clock:millis()}
+    self.job = job
+    local req = Api.request(ctx, self.account, op, args)
+    local function finish(c, reply)
+        if self.job ~= job then return end
+        self.job = nil
+        if op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
+            self.sending = false
+            self:clear(c, "Login expired. Scan a new code to reconnect.")
+            return
+        end
+        if reply.headers and self.account and self.account.authorization then
+            local uid = reply.headers["x-user-id"]
+            if type(uid) == "string" and #uid <= 512 and uid ~= "" then self.user = uid end
+        end
+        done(c, reply)
+    end
+    local function start(c)
+        if self.job ~= job then return end
+        local handle, err = c.net:request(req, function(cc, result)
+            if self.job == job then finish(cc, Api.response(cc, op, result)) end
+        end)
+        if handle then
+            job.handle = handle
+        elseif err == "busy" and elapsed(c, job.since) < 22000 then
+            job.retry = c:after(350, start)
+        else
+            local failure = Api.failure(c, err or "io_error")
+            failure.notStarted = true
+            finish(c, failure)
+        end
+    end
+    start(ctx)
+end
+
+function Client:delay(ctx, reply, normal)
+    if reply and reply.error then
+        self.failures = math.min(5, self.failures + 1)
+        if reply.retry then return reply.retry * 1000 end
+        if reply.status == 429 then return 60000 end
+        return math.min(120000, normal * (1 << self.failures))
+    end
+    self.failures = 0
+    if elapsed(ctx, self.lastAction) > 120000 then return normal * 3 end
+    return normal
+end
+
+function Client:releaseQR(ctx)
+    if self.qr then self.qr:release() end
+    if self.pair then ctx.device:keep_awake(0) end
+    self.qr, self.pair = nil, nil
+end
+
+function Client:screen(ctx, view, focus, notice)
+    self:stop()
+    if view ~= "pair" then self:releaseQR(ctx) end
+    self.view, self.focus, self.notice = view, focus, notice
+    self.failures = 0
+    self:render(ctx)
+end
+
+function Client:ask(ctx, title, message, accept, yes, no, cancelText)
+    self.dialog = {title = title, message = message, accept = accept,
+        yes = yes, no = no, cancel = cancelText}
+    self:screen(ctx, "confirm", "back")
+end
+
+function Client:answer(ctx, yes)
+    local dlg = self.dialog
+    self.dialog = nil
+    if yes and dlg.yes then dlg.yes(ctx) else dlg.no(ctx) end
+end
+
+function Client:setup(ctx, message)
+    self.account = nil
+    self:screen(ctx, "setup", self.address ~= "" and "connect" or "address", message)
+end
+
+function Client:forgetContent()
+    self.rooms, self.listed, self.drafts, self.messages = {}, {}, {}, {}
+    self.user, self.draft, self.room, self.features, self.dialog = nil, nil, nil, {}, nil
+    self.marked, self.warning = nil, nil
+    self.previews, self.compact, self.browsing = true, false, false
+    self.listPage = 1
+end
+
+function Client:clear(ctx, message)
+    self:closeEditor(ctx, true)
+    self:stop()
+    local ok = Session.forget(ctx)
+    self.remember, self.address = false, ""
+    self:forgetContent()
+    if not ok then message = "Could not erase saved login. Revoke it in Nextcloud Security and check the card." end
+    self:setup(ctx, message)
+end
+
+function Client:logout(ctx)
+    local localOnly = not self.account or not self.account.authorization
+    if localOnly then return self:clear(ctx, "Saved login removed. Check your devices in Nextcloud Security.") end
+    self.title, self.cancel = "Signing out…", false
+    self:screen(ctx, "wait", nil, "Removing this reader from Nextcloud.")
+    -- Erase locally first, including if the user powers off mid-request.
+    local erased = Session.forget(ctx)
+    self:forgetContent()
+    self:fetch(ctx, "logout", {}, function(c, r)
+        local success = not r.error or r.status == 401
+        local msg = success and "Signed out." or "Signed out here. Revoke NextChat under Security in Nextcloud."
+        if not erased then msg = "Check the card and revoke NextChat in Nextcloud Security." end
+        self:clear(c, msg)
+    end)
+end
+
+function Client:connect(ctx)
+    local base = Session.base(self.address)
+    if not base then
+        self.notice = "Enter an HTTPS server name, with an optional port or folder."
+        self.focus = "address"
+        self:render(ctx)
+        return
+    end
+    self.address = base:sub(9)
+    self.account = {base = base}
+    self.title, self.cancel = "Getting a code…", true
+    self:screen(ctx, "wait", "back", self.address)
+    self:fetch(ctx, "login", {}, function(c, r)
+        local pair = Session.pair(base, r.data)
+        if not pair then return self:setup(c, r.error or "Untrusted login links. Check the exact HTTPS server address.") end
+        local side = math.min(c.screen.width * 352 // 480, c.screen.height * 352 // 800)
+        local qr = c.qr:encode(pair.login, {size = side, ecc = "medium"})
+        if not qr then return self:setup(c, "Approval link is too long for a QR code.") end
+        pair.login = nil
+        self.qr, self.pair, self.started, self.minutes = qr, pair, c.clock:millis(), 20
+        c.device:keep_awake(1200000)
+        self:screen(c, "pair", "back")
+        self:poll(c)
+    end)
+end
+
+function Client:poll(ctx)
+    local remaining = 1200000 - elapsed(ctx, self.started)
+    if remaining <= 0 then
+        return self:setup(ctx, "This code expired. Choose Show QR code for a fresh one.")
+    end
+    self:fetch(ctx, "poll", self.pair, function(c, r)
+        if r.waiting or r.error then
+            if r.status and r.status < 500 and not r.waiting and r.status ~= 429 and r.error then
+                return self:setup(c, r.error)
+            end
+            local mins = math.max(1, (1200000 - elapsed(c, self.started) + 59999) // 60000)
+            local notice = r.error and "Waiting for the network. Retrying…" or nil
+            if self.minutes ~= mins or self.notice ~= notice then
+                self.minutes, self.notice = mins, notice
+                self:render(c)
+            end
+            local delay = math.min(self:delay(c, r, 2500), math.max(1, 1200000 - elapsed(c, self.started)))
+            self:later(c, delay, function(cc) self:poll(cc) end)
+            return
+        end
+        local account = Session.credential(c, self.account.base, r.data)
+        if not account then return self:setup(c, "Invalid login response. Verify your Nextcloud installation address.") end
+        self.account = account
+        self:capabilities(c, true)
+    end)
+end
+
+function Client:capabilities(ctx, new)
+    self.user = self.account.name
+    self.title, self.cancel = "Opening chats…", false
+    self:screen(ctx, "wait", nil, self.account.base:sub(9))
+    self:fetch(ctx, "caps", {}, function(c, r)
+        local features = Talk.features(r.data)
+        if not features then
+            self:ask(c, "Talk unavailable", r.error or "This account needs Nextcloud Talk with conversation-v4 and chat-v2 support.",
+                "Try again", function(cc) self:capabilities(cc, new) end,
+                function(cc) self:confirmLogout(cc, function(x) self:capabilities(x, new) end) end, "Sign out")
+            return
+        end
+        self.features = features
+        if new and self.remember and not Session.save(c, self.account) then
+            self.remember = false
+            self.warning = "Login could not be saved. This session only."
+        end
+        self:showList(c, false)
+    end)
+end
+
+function Client:confirmLogout(ctx, back)
+    self:ask(ctx, "Sign out?", "Remove the saved login and all drafts from this reader, then revoke its Nextcloud app password.",
+        "Sign out", function(c) self:logout(c) end, back)
+end
+
+function Client.new(ctx)
+    local a = setmetatable({
+        address = "", remember = false, keys = not ctx.input.pointer,
+        lastAction = ctx.clock:millis(), failures = 0
+    }, Client)
+    a:forgetContent()
+    View.initialize(ctx, a)
+    ctx.net:keep_wifi(90000)
+    a.previews = ctx.state.previews ~= false
+    local account, failed = Session.restore(ctx)
+    if account then
+        a.account, a.remember = account, true
+        a:capabilities(ctx, false)
+    elseif failed then
+        a:ask(ctx, "Login unavailable", "This card's login could not be read on this device. You can remove it and pair again.",
+            "Remove saved login", function(c) a:clear(c, "Use a new QR code to connect.") end,
+            function(c) c:quit() end, "Exit")
+    else
+        a:setup(ctx)
+    end
+    return a
+end
+
+local function currentRooms(a) return a.browsing and a.listed or a.rooms end
+
+function Client:arrangeExpiry(ctx)
+    cancel(self.expiry)
+    self.expiry = nil
+    local now = ctx.clock:now().epoch_sec
+    if not now then return end
+    local soon
+    for _, item in ipairs(self.view == "chat" and self.messages or self.rooms) do
+        if item.expires and item.expires > 0 and (not soon or item.expires < soon) then soon = item.expires end
+    end
+    if not soon then return end
+    self.expiry = ctx:after(math.min(3600, math.max(1, soon - now)) * 1000, function(c)
+        local t = c.clock:now().epoch_sec
+        if not t then return end
+        for i = #self.messages, 1, -1 do
+            local m = self.messages[i]
+            if m.expires and m.expires > 0 and m.expires <= t then
+                table.remove(self.messages, i)
+                if self.pos.row >= i then
+                    if self.pos.row == i then self.pos.byte = 1 end
+                    self.pos.row = math.max(1, self.pos.row - 1)
+                    self.trail = {}
+                end
+            end
+        end
+        for _, room in ipairs(self.rooms) do
+            if room.expires and room.expires <= t then room.preview, room.expires = nil, nil end
+        end
+        self:render(c)
+        self:arrangeExpiry(c)
+    end)
+end
+
+function Client:showList(ctx, browse, keep)
+    self:stop()
+    if not keep then self.listPage = 1 end
+    self.browsing = browse
+    self.room, self.messages, self.draft = nil, {}, nil
+    self.listPage = math.min(self.listPage, math.max(1, (#currentRooms(self) + 4) // 5))
+    if self.keys then self.focus = "room1" end
+    self.view, self.failures, self.notice = "list", 0, nil
+    self:loadList(ctx, true)
+end
+
+local function sameList(a, b)
+    if #a ~= #b then return false end
+    for i, r in ipairs(a) do
+        local s = b[i]
+        if r.token ~= s.token or r.name ~= s.name or r.preview ~= s.preview or r.unread ~= s.unread
+           or r.when ~= s.when or r.readonly ~= s.readonly or r.password ~= s.password then return false end
+    end
+    return true
+end
+
+function Client:loadList(ctx, manual)
+    if self.job then return end
+    cancel(self.wake)
+    local browse = self.browsing
+    local op = browse and "discover" or "rooms"
+    if manual then
+        self.busy, self.notice = true, nil
+        self:render(ctx)
+    end
+    self:fetch(ctx, op, {compact = self.compact or not self.previews}, function(c, r)
+        if r.large and not self.compact and self.previews and not browse then
+            self.compact = true
+            return self:loadList(c, manual)
+        end
+        local notice, old = self.notice, currentRooms(self)
+        local changed = false
+        local rooms
+        if not r.error then
+            local ok
+            ok, rooms = pcall(Talk.rooms, r.data, self.features,
+                self.previews and not browse and not self.compact, c.clock:now().epoch_sec, browse and self.rooms)
+            if not ok or not rooms then
+                r.large, r.error, rooms = true, "Too many chats to display.", nil
+            end
+        end
+        self.busy = false
+        if rooms then
+            changed = not sameList(old, rooms)
+            if browse then
+                for _, room in ipairs(rooms) do room.listed = true end
+                self.listed = rooms
+            else
+                self.rooms = rooms
+                -- A fresh membership list also invalidates inaccessible drafts.
+                local valid = {}
+                for _, room in ipairs(rooms) do valid[room.token] = true end
+                for i = #self.drafts, 1, -1 do
+                    if not valid[self.drafts[i].token] then table.remove(self.drafts, i) end
+                end
+            end
+            self.listPage = math.min(self.listPage, math.max(1, (#rooms + 4) // 5))
+            if self.keys and #old == 0 and #rooms > 0 then self.focus = "room1" end
+            self.notice = self.warning
+            self.warning = nil
+            if self.compact and self.previews and not browse then self.notice = self.notice or "Compact view for large accounts." end
+        else
+            self.notice = r.large and "Room list exceeds reader capacity." or r.error
+        end
+        if changed or manual or notice ~= self.notice then self:render(c) end
+        self:arrangeExpiry(c)
+        if not browse and not r.large then
+            self:later(c, self:delay(c, r, 25000), function(cc) self:loadList(cc, false) end)
+        end
+    end)
+end
+
+function Client:accountPage(ctx, notice)
+    self:screen(ctx, "account", "saveLogin", notice)
+end
+
+function Client:setRemember(ctx)
+    local ok
+    if self.remember then ok = Session.forget(ctx) else ok = Session.save(ctx, self.account) end
+    if ok then self.remember = not self.remember end
+    self:accountPage(ctx, not ok and "Could not update storage. Check your card." or nil)
+end
+
+function Client:chooseGroup(ctx, room)
+    local function back(c) self:showList(c, true, true) end
+    local function join(c, password)
+        self.title, self.cancel = "Joining group…", false
+        self:screen(c, "wait", nil, room.name)
+        self:fetch(c, "join", {room = room.token, password = password}, function(cc, r)
+            if not r.error then
+                local active = Talk.room(r.data, self.features, self.previews, cc.clock:now().epoch_sec)
+                self.listPage = 1
+                if active and active.token == room.token then
+                    return self:openRoom(cc, active)
+                end
+                return self:showList(cc, false)
+            end
+            self:ask(cc, "Could not join", r.status == 403 and "Check the group password and your access." or r.error,
+                nil, nil, back, "Back to groups")
+        end)
+    end
+    self:ask(ctx, "Join this group?", room.name, "Join group", function(c)
+        if not room.password then return join(c) end
+        local _, err = c.input:text({title = "Group password", secret = true, max_bytes = 128}, function(cc, v)
+            if not v then return back(cc) end
+            join(cc, v)
+        end)
+        if err then back(c) end
+    end, back)
+end
+
+function Client:turnList(ctx, direction)
+    local p = self.listPage + direction
+    if p < 1 or (p - 1) * 5 >= #currentRooms(self) then return end
+    self.listPage, self.focus = p, "room1"
+    self:render(ctx)
+end
+
+function Client:draftFor(room)
+    local draft = {token = room.token, text = ""}
+    for i, item in ipairs(self.drafts) do
+        if item.token == room.token then draft = table.remove(self.drafts, i) break end
+    end
+    table.insert(self.drafts, 1, draft)
+    if #self.drafts > 8 then table.remove(self.drafts) end
+    return draft
+end
+
+require("lib.timeline")(Client)
+require("lib.input")(Client)
+return Client

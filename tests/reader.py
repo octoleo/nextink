@@ -1,0 +1,133 @@
+"""Run the real Lua client with deterministic host callbacks, no live network."""
+import base64
+import gzip
+import hashlib
+import json
+import secrets
+from pathlib import Path
+from urllib.parse import urlencode
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.exceptions import InvalidTag
+from lupa.lua55 import LuaRuntime
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def encode(value):
+    if isinstance(value, str):
+        return value.encode()
+    if isinstance(value, (bytes, int, float, bool)) or value is None:
+        return value
+    if isinstance(value, list):
+        return [encode(item) for item in value]
+    return {encode(k): encode(v) for k, v in value.items()}
+
+
+def string_dict(table):
+    return {k.decode(): v.decode() for k, v in table.items()}
+
+
+class Reader:
+    def __init__(self, touch=True):
+        self.lua = LuaRuntime(encoding=None, unpack_returned_tuples=True)
+        self.g = self.lua.globals()
+        self.g.package.path = (str(ROOT) + "/?.lua").encode()
+        self.lua.execute((ROOT / "tests/host.lua.in").read_bytes())
+        host = self.g.host
+        self.files = {}
+        host.json.decode = self.decode
+        host.json.encode = lambda _, v: json.dumps(string_dict(v)).encode()
+        host.base64.encode = lambda _, v: base64.b64encode(v)
+        host.hex.encode = lambda _, v: v.hex().encode()
+        host.hash.sha256 = lambda _, v: hashlib.sha256(v).digest()
+        host.crypto.aes_gcm_encrypt = lambda _, k, n, p, a: AESGCM(k).encrypt(n, p, a)
+        host.crypto.aes_gcm_decrypt = self.decrypt
+        host.random.bytes = lambda _, n: secrets.token_bytes(n)
+        host.zlib.decompress = lambda _, s: gzip.decompress(s)
+        host.url.query = lambda _, d: urlencode(sorted(d.items())).replace("+", "%20").encode()
+        host.storage.read = lambda _, f: self.files.get(f, (None, b"not_found"))
+        host.storage.remove = self.remove
+        host.storage.write = self.write
+        self.g.open(touch)
+
+    def table(self, v):
+        return self.lua.table_from(encode(v), recursive=True)
+
+    def decode(self, _, value):
+        try:
+            return self.table(json.loads(value))
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+            return None, b"invalid_argument"
+
+    @staticmethod
+    def decrypt(_, k, n, p, a):
+        try:
+            return AESGCM(k).decrypt(n, p, a)
+        except InvalidTag:
+            return None, b"auth_failed"
+
+    def write(self, _, name, data):
+        self.files[name] = data
+        return True
+
+    def remove(self, _, name):
+        self.files.pop(name, None)
+        return True
+
+    @property
+    def app(self):
+        return self.g.app
+
+    @property
+    def view(self):
+        return self.g.app.view.decode()
+
+    @property
+    def req(self):
+        return self.g.request
+
+    @property
+    def op(self):
+        return self.app.job.op.decode() if self.app.job else None
+
+    def tap(self, name):
+        self.g.activate(name.encode())
+
+    def key(self, key):
+        return self.g.press(key.encode())
+
+    def enter(self, text):
+        self.g.enter(text.encode())
+
+    def advance(self, ms):
+        self.g.advance(ms)
+
+    def complete(self, status, data=None, *, headers=None, error=None, ocs=True, raw=None):
+        if raw is None:
+            if data is not None and ocs:
+                data = {"ocs": {"meta": {"status": "ok", "statuscode": 200}, "data": data}}
+            raw = json.dumps(data, ensure_ascii=False).encode() if data is not None else b""
+        self.g.complete(self.table({
+            "ok": bool(status), "status": status, "err": error, "headers": headers or {},
+            "body": raw, "bytes": len(raw),
+        }))
+
+    def assert_bounds(self):
+        frame = self.app.frame
+        assert len(frame.ops) < 100
+        rects = list(frame.hits.values())
+        for i, hit in enumerate(rects):
+            assert hit.x >= 0 and hit.x + hit.w <= frame.w
+            assert hit.y >= 0 and hit.y + hit.h <= frame.h
+            assert hit.w >= 44 and hit.h >= 44
+            for b in rects[i + 1:]:
+                assert (hit.x + hit.w <= b.x or b.x + b.w <= hit.x or
+                        hit.y + hit.h <= b.y or b.y + b.h <= hit.y), (hit.id, b.id)
+        for op in frame.ops.values():
+            if op[1] in (b"text_box", b"rect"):
+                x, y, w, h = (op[i] for i in range(2, 6))
+                assert x >= 0 and y >= 0 and x + w <= frame.w and y + h <= frame.h
+            if op[1] == b"text_box":
+                assert len(op[6]) <= 8192
+                op[6].decode()

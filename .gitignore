@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+*.xtapp
+*.xtc
+*.log
+*.env
+.env*
+*.bin
+.DS_Store
+docs/studio.cloud.json
+studio.cloud.json
+.xtapp/
+.vscode/
+.idea/
