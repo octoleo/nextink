@@ -160,10 +160,54 @@ local function roomRow(s, room, id, y, h)
     s:rule(y + h)
 end
 
+local function opening(s, a)
+    local p, x, w, link = s.p, s.x, s.inner, a.connection
+    s:text("Chats", x, p(94), w, p(55), "chat", true)
+    local label = link.online and "Wi-Fi connected" or "Waiting for Wi-Fi"
+    local status
+    if link.hold then
+        status = "Nextcloud asked us to wait. Retrying automatically."
+    elseif not link.online then
+        status = "Trying your saved network. Chats will appear when connected."
+    elseif link.code == "io_error" then
+        status = "Secure connection failed. Retrying automatically."
+    elseif link.failures > 0 then
+        status = "Waiting for Nextcloud to respond. Retrying automatically."
+    else
+        status = "Loading your conversations…"
+    end
+    local cx = s.mid - p(38)
+    for i = 0, 3 do
+        local height = p(18 + 13 * i)
+        s:rect(cx + p(20 * i), p(258) - height, p(14), height, p(3), link.online)
+    end
+    if not link.online then
+        s:line(cx - p(4), p(195), cx + p(79), p(262), p(9), 0)
+        s:line(cx - p(4), p(195), cx + p(79), p(262), p(4))
+    end
+    s:center(label, p(278), p(54), "title", true)
+    s:center(status, p(343), p(86), "meta")
+    if link.failures > 0 then
+        local stage = link.waiting and ("Retry in " .. ((link.pause + 999) // 1000) .. " s")
+            or ("Attempt " .. (link.failures + 1))
+        s:center(stage, p(438), p(39), "small", true)
+    end
+    if not link.hold then
+        s:button("retryConnection", "Try again", x, p(500), w, p(66), true, "body")
+    end
+    if a.remember and link.settings then
+        s:button("wifiSettings", "Wi-Fi settings", x, p(583), w, p(66), false, "body")
+    else
+        s:center("Check Wi-Fi in the reader settings.", p(581), p(70), "small")
+    end
+    s:button("back", "Exit NextChat", x, s.h - p(93), w, p(63), false, "meta")
+end
+
 function pages.list(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     local browse = a.browsing
     s:header(browse and "Find groups" or "NextChat", not browse and "account" or nil, browse)
+    if not browse and a.connection then return opening(s, a) end
     local rooms = browse and a.listed or a.rooms
     local count, start = #rooms, (a.listPage - 1) * 5
     s:text(browse and "Open groups" or "Chats", x, p(92), w - p(157), p(55), "chat", true)
@@ -208,8 +252,13 @@ function pages.chat(s, a)
     local pending = a.newCount > 0
     s:header(a.room.name, "chats")
     local state = a.reconnecting or a.notice or (a.sending and "Sending…") or (a.busy and "Checking…")
-        or (fresh and "Newest first" or "Earlier messages")
-    s:text(state, x, p(83), w - p(143), p(62), "small", a.notice ~= nil, nil, nil, true)
+    if not state and a.otherUnread > 0 then
+        local n = a.otherUnread > 99 and "99+" or tostring(a.otherUnread)
+        s:button("otherChats", n .. " unread in Chats", x, p(88), w - p(146), p(52), true, "small")
+    else
+        s:text(state or (fresh and "Newest first" or "Earlier messages"),
+            x, p(83), w - p(143), p(62), "small", a.notice ~= nil, nil, nil, true)
+    end
     local label = pending and (math.min(a.newCount, 99) .. " new") or (fresh and "Refresh" or "Latest")
     s:button("latest", label, x + w - p(131), p(88), p(131), p(52), pending, "small")
     if #a.messages > 0 then

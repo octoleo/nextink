@@ -2,16 +2,18 @@
 -- unnecessary. A cluster consumes one cell even with a modifier or joiner.
 local map = require("lib.emoji_map")
 local I = {}
-local assets = {"avatars", "emoji1", "emoji2", "mini1", "mini2"}
-
+-- Defer decoding the four large sheets until a visible symbol needs one.
+-- Each key resolves once per session. The host can evict unused images.
 function I.load(ctx)
-    local images = {}
-    for _, key in ipairs(assets) do images[key] = ctx.package:image(key) end
-    return images
+    return {avatars = ctx.package:image("avatars")}
 end
 
 local function cell(s, key, index, side, columns, x, y, size, inverse)
     local image = s.images[key]
+    if image == nil then
+        image = s.resources:image(key)
+        if image then s.images[key] = image end
+    end
     if not image then return false end
     s:add("image", image, x, y, {w = size, h = size, invert = inverse == true,
         src = {x = (index % columns) * side, y = (index // columns) * side, w = side, h = side}})

@@ -21,12 +21,21 @@ return function(Client)
 -- The first normal request wakes a saved network. While reading a static
 -- account or QR screen, reconnect only to the user's own installation.
 function Client:wakeWifi(ctx)
-    ctx.net:keep_wifi(-1)
+    -- Refresh the same finite lease used by the original client. Normal
+    -- polling renews it long before it can lapse. On static pages, a small
+    -- request to this account's server also keeps the connection alive.
+    ctx.net:keep_wifi(90000)
     if self.radioTimer then self.radioTimer:cancel() self.radioTimer = nil end
     if not self.account or not self.account.authorization then return end
+    self.lastNetwork = ctx.clock:millis()
     local function check(c)
-        if not self.job and not self.probe and self.account and self.account.authorization
-           and not c.device:radios().wifi_connected then
+        local online = c.device:radios().wifi_connected
+        if self.job or self.probe then self.lastNetwork = c.clock:millis() end
+        if self.connection and self.view == "list" then
+            self:checkConnection(c, online)
+        elseif not self.job and not self.probe and self.account and self.account.authorization
+           and (not online or ((c.clock:millis() - self.lastNetwork) & 0x7fffffff) >= 60000) then
+            self.lastNetwork = c.clock:millis()
             if self.view == "chat" and self.loaded then
                 self:updates(c)
             elseif self.view == "list" and not self.browsing then
@@ -39,6 +48,66 @@ function Client:wakeWifi(ctx)
         self.radioTimer = c:after(4000, check)
     end
     self.radioTimer = ctx:after(4000, check)
+end
+
+-- This query only counts unread messages in other conversations. It never
+-- loads their histories, marks them read or changes the open room.
+local function unread(count) return math.max(0, math.min(1000, math.tointeger(count) or 0)) end
+
+function Client:startInbox(ctx, current)
+    self.inboxSince, self.inboxPause, self.otherUnread = ctx.clock:millis(), 12000, 0
+    for _, room in ipairs(self.rooms) do
+        if room.token ~= current.token then self.otherUnread = self.otherUnread + unread(room.unread) end
+    end
+end
+
+function Client:checkInbox(ctx)
+    local now = ctx.clock:millis()
+    local interval = self.inboxPause
+    if ((now - self.lastAction) & 0x7fffffff) > 120000 then interval = math.max(24000, interval) end
+    if ((now - self.inboxSince) & 0x7fffffff) < interval
+        or self.edit or self.link or self.picker or self.job or self.sending then return false end
+    -- A paused receipt must not suppress the badge while paging through
+    -- history or waiting for a retry. Prioritize a fresh visible receipt.
+    if not self.window and self.pos.row == 1 and self.pos.byte == 1 then
+        for _, entry in ipairs(self.pendingReads) do
+            if entry.failures == 0 and due(ctx, entry) then return false end
+        end
+    end
+    self.inboxSince = now
+    self:fetch(ctx, "inbox", {compact = true, optional = true}, function(c, reply)
+        if reply.error then
+            self.inboxPause = reply.retry and reply.retry * 1000 or 60000
+            if reply.status == 429 or reply.retry then return self:schedule(c, reply) end
+        else
+            self.inboxPause = 12000
+            local count, changed = 0, false
+            for i = 1, math.min(400, #reply.data) do
+                local item = reply.data[i]
+                if type(item) == "table" and type(item.token) == "string" then
+                    if item.token ~= self.room.token then
+                        count = count + unread(item.unreadMessages)
+                    else
+                        local seen = Talk.id(item.lastReadMessage)
+                        if Talk.after(seen, self.room.lastRead) then
+                            self.room.lastRead, self.marked, changed = seen, seen, true
+                            self:checkReceipts()
+                        end
+                        local common = Talk.id(item.lastCommonReadMessage)
+                        if self.features.readStatus and Talk.after(common, self.room.common) then
+                            self.room.common, changed = common, true
+                        end
+                    end
+                end
+            end
+            if self.otherUnread ~= count or changed then
+                self.otherUnread = count
+                if not self.edit and not self.link and not self.picker then self:render(c) end
+            end
+        end
+        self:schedule(c)
+    end)
+    return true
 end
 
 -- Queue the exact newest message laid out in the foreground. Navigating
@@ -102,7 +171,10 @@ function Client:syncLater(ctx, interval, nextCheck)
                     room.unread = 0
                     changed = self.view == "list"
                 end
-                if self.room == room then self.marked = room.lastRead end
+                if self.room == room then
+                    self.marked = room.lastRead
+                    if not self.edit and not self.picker and not self.link then changed = true end
+                end
                 if self:readStatus(reply, room) and self.room == room then changed = true end
                 if not Talk.after(entry.id, room.lastRead) then remove(self, entry) end
             elseif reply.status == 403 or reply.status == 404 then

@@ -40,6 +40,9 @@ return function(Client)
 function Client:openRoom(ctx, room)
     self:stop()
     self.view, self.browsing, self.room = "chat", false, room
+    self.reaction = nil
+    self:startInbox(ctx, room)
+    if room.accountId then self.user = room.accountId end
     self.focus, self.notice, self.busy = "latest", nil, true
     self.draft, self.failures, self.newCount = self:draftFor(room), 0, 0
     self.messages, self.pos, self.trail, self.windows = {}, top(), {}, {}
@@ -110,7 +113,8 @@ function Client:history(ctx, before, direction, limit, seek)
             elseif not before then
                 self.windows = {}
             end
-            batch.high, batch.low, batch.changes, batch.size = nil, nil, nil, nil
+            Talk.applyReactions(batch, batch.changes)
+            batch.high, batch.low, batch.changes, batch.size, batch.lookup = nil, nil, nil, nil, nil
             self.loaded, self.messages, self.window = true, batch, before
             self:readStatus(r, self.room)
             local last = batch[#batch]
@@ -127,7 +131,9 @@ function Client:history(ctx, before, direction, limit, seek)
         end
         self:render(c)
         self:arrangeExpiry(c)
-        if self.loaded then self:schedule(c, r) end
+        if self.loaded then
+            self:featuresLater(c, function(cc) self:schedule(cc, r) end)
+        end
     end)
 end
 
@@ -180,7 +186,7 @@ function Client:updates(ctx, limit, checkHead)
         end
         local items = parse(c, self, r)
         local old, changed = self.notice, false
-        local more = false
+        local more, lookup = false, nil
         if not items then
             if r.large and limit > 1 then return self:updates(c, math.max(1, limit // 2), checkHead) end
             self.notice = shortError(r)
@@ -188,6 +194,8 @@ function Client:updates(ctx, limit, checkHead)
             self.notice = self.draft.uncertain and "Check history before resending." or nil
             changed = self:readStatus(r, self.room)
             local previous = self.future
+            lookup, items.lookup = items.lookup, nil
+            Talk.applyReactions(items, items.changes)
             if Talk.applyReactions(self.messages, items.changes) then
                 self:refreshPicker()
                 changed = true
@@ -232,7 +240,13 @@ function Client:updates(ctx, limit, checkHead)
             -- The server cursor may have caught up with a displayed local send.
             self:queueRead(self.frame.seen)
         end
-        self:schedule(c, r, more)
+        if lookup and self:lookupReaction(c, lookup) then return end
+        if items and not more and self:checkInbox(c) then return end
+        if items and self.features.pending then
+            self:featuresLater(c, function(cc) self:schedule(cc, r, more) end)
+        else
+            self:schedule(c, r, more)
+        end
     end)
 end
 

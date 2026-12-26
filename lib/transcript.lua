@@ -69,25 +69,45 @@ local function receipt(s, x, y, read)
     end
 end
 
-local function reactions(s, m, y, canReact)
-    local p, x = s.p, s.x
-    local list = m.reactions.list
-    local count = math.min(5, #list)
-    local width = p(75)
+-- Keep a stable footer for every reactable message. The first reaction
+-- shares the button row instead of making the message spill onto a new
+-- page. A long message gets the same footer on each continuation.
+local function reactionBar(s, a, m, y, canReact)
+    local p, x, w = s.p, s.x, s.inner
+    local pending = a.reaction and a.reaction.id == m.id and a.reaction
+    local list = m.reactions and m.reactions.list or {}
     if canReact then
-        local id = "counts" .. m.id
+        w = w - p(98)
+        if #list > 0 then
+            local id = "counts" .. m.id
+            s.actions[id] = {message = m}
+            if s:hit(id, x, y, w, p(44)) then s:rect(x, y, w, p(44), p(9)) end
+        end
+        local id = "react" .. m.id
         s.actions[id] = {message = m}
-        if s:hit(id, s.x, y, s.inner, p(44)) then s:rect(s.x,y,s.inner,p(44),p(9)) end
+        if a.reaction and a.reaction.active then
+            if pending then s:text("Pending", x + w, y, p(98), p(44), "small", false, "right") end
+        else
+            s:button(id, "React", x + w + p(6), y, p(92), p(44), false, "small")
+        end
     end
+    if pending then
+        Icons.symbol(s, pending.icon, x, y + p(7), p(30), false)
+        s:text(pending.status, x + p(36), y, p(148), p(44), "small", true)
+        x, w = x + p(187), w - p(187)
+    end
+    local width = p(76)
+    local count = #list
+    if count * width > w then count = math.max(0, (w - p(41)) // width) end
     for i = 1, count do
         local r = list[i]
-        s:rect(x + p(3), y + p(4), width - p(6), p(36), p(12), r.me)
-        Icons.symbol(s, r.icon, x + p(8), y + p(8), p(28), r.me)
-        s:text(r.count > 99 and "99+" or tostring(r.count), x+p(35), y, width-p(37),
+        s:rect(x + p(2), y + p(3), width - p(6), p(38), p(12), r.me)
+        Icons.symbol(s, r.icon, x + p(7), y + p(8), p(28), r.me)
+        s:text(r.count > 99 and "99+" or tostring(r.count), x+p(35), y, width-p(39),
             p(44), "small", true, "center", r.me and 0 or 15)
         x = x + width
     end
-    if #list > count then s:text("+" .. (#list-count), x+p(4), y, p(50), p(44), "small", true) end
+    if #list > count then s:text("+" .. (#list-count), x, y, p(41), p(44), "small", true) end
 end
 
 function M.draw(s, a)
@@ -98,24 +118,32 @@ function M.draw(s, a)
     while i <= #a.messages do
         local m = a.messages[i]
         local canReact = a.room.canReact and m.reactable
-        local headHeight = canReact and p(50) or p(38)
-        local reserve = m.reactions and p(48) or 0
+        local headHeight = p(38)
+        local reserve = (canReact or m.reactions) and p(49) or 0
         if bottom - y - headHeight - reserve < s.f.chat.line_height then break end
         -- Roll back a partial *second* message instead of splitting it just
         -- above the page controls. Long first messages continue by byte.
         local ops, hits, active = #s.ops, #s.hits, s.active
         local author = m.author .. (start > 1 and "  (cont.)" or "")
-        local stampX = x + w - p(canReact and 204 or 112)
-        s:text(author, x, y, stampX - x - p(6), headHeight, "meta", true)
-        if m.mine and start == 1 and a.features.readStatus then
-            receipt(s, x + p(54), y + headHeight // 2, not Talk.after(m.id, a.room.common))
+        local stampX = x + w - p(112)
+        local status
+        if start == 1 and m.reactable then
+            if m.mine then
+                status = a.features.readStatus and not Talk.after(m.id, a.room.common) and "Read" or "Sent"
+            elseif a.features.read and Talk.after(m.id, a.room.lastRead)
+                and (a.room.lastRead or a.room.unread > 0) then
+                status = "Unread"
+            end
+        end
+        s:text(author, x, y, stampX - x - p(status and 110 or 6), headHeight, "meta", true)
+        if status == "Unread" then
+            s:rect(stampX-p(99), y+p(2), p(92), p(34), p(8), true)
+            s:text(status, stampX-p(99), y, p(92), headHeight, "small", true, "center", 0)
+        elseif status then
+            receipt(s, x + p(54), y + headHeight // 2, status == "Read")
+            s:text(status, x+p(92), y, p(96), headHeight, "small")
         end
         s:text(Talk.stamp(s.now, m.when), stampX, y, p(108), headHeight, "small", false, "right")
-        if canReact then
-            local id = "react" .. m.id
-            s.actions[id] = {message = m}
-            s:button(id, "React", x + w - p(84), y + p(3), p(84), p(44), false, "small")
-        end
         local used, after = drawBody(s, m, y + headHeight, bottom - reserve, start)
         if after == start or (after <= #m.text and i > a.pos.row) then
             for k = #s.ops, ops + 1, -1 do s.ops[k] = nil end
@@ -127,11 +155,11 @@ function M.draw(s, a)
         end
         if i == 1 and start == 1 then s.topId = m.id end
         y = used + p(5)
-        if after <= #m.text then start = after break end
-        if m.reactions then
-            reactions(s, m, y, canReact)
+        if reserve > 0 then
+            reactionBar(s, a, m, y, canReact)
             y = y + p(44)
         end
+        if after <= #m.text then start = after break end
         i, start = i + 1, 1
         y = y + p(9)
         if i <= #a.messages and y < bottom then s:rule(y) end

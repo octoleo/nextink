@@ -136,31 +136,42 @@ local function expired(t, now)
     return now and t and t > 0 and now >= t
 end
 
+function T.configure(room, features)
+    local permissions = room.permissions
+    room.readonly = room.locked or (features.permissions and permissions > 0 and permissions & 128 == 0)
+    room.canReact = features.reactions and not room.locked and (features.reactPermission
+        and (permissions & 256 ~= 0) or not features.reactPermission and not room.readonly)
+    if not features.pending then
+        room.common = features.readStatus and room.common or nil
+    end
+    return room
+end
+
 function T.room(raw, features, previews, now)
     if type(raw) ~= "table" or type(raw.token) ~= "string" or #raw.token > 128
        or not raw.token:match("^[%w_%-]+$") then return nil end
     local name = T.line(raw.displayName)
     if name == "" then name = T.line(raw.name) end
     if name == "" then name = "Conversation" end
-    local permissions = math.tointeger(raw.permissions) or 0
-    local readonly = raw.readOnly == true or tonumber(raw.readOnly) == 1
-        or (features.permissions and permissions > 0 and permissions & 128 == 0)
-    local locked = raw.readOnly == true or tonumber(raw.readOnly) == 1
-    local canReact = features.reactions and not locked and (features.reactPermission
-        and (permissions & 256 ~= 0) or not features.reactPermission and not readonly)
     local last = obj(raw.lastMessage)
     local preview
     local expires = tonumber(last.expirationTimestamp)
     if previews and not expired(expires, now) and last.messageType ~= "comment_deleted"
-       and type(last.message) == "string" then preview = T.line((body(last, 240, true))) end
+       and type(last.message) == "string" then
+        preview = Reactions.summary(last.reactions) .. T.line((body(last, 240, true)))
+    end
     local kind = tonumber(raw.type)
     local badge = kind == 1 and 0 or kind == 6 and 2 or kind == 3 and 3 or 1
-    return {token = raw.token, name = name, group = kind ~= 1, badge = badge,
-        readonly = readonly, canReact = canReact, password = raw.hasPassword == true or raw.hasPassword == 1,
+    return T.configure({token = raw.token, name = name, group = kind ~= 1, badge = badge,
+        locked = raw.readOnly == true or tonumber(raw.readOnly) == 1,
+        permissions = math.tointeger(raw.permissions) or 0,
+        accountId = raw.actorType == "users" and type(raw.actorId) == "string"
+            and raw.actorId ~= "" and #raw.actorId <= 512 and raw.actorId or nil,
+        password = raw.hasPassword == true or raw.hasPassword == 1,
         when = math.tointeger(raw.lastActivity) or 0, preview = preview, expires = expires,
         lastRead = T.id(raw.lastReadMessage), lastId = T.id(last.id),
-        common = features.readStatus and T.id(raw.lastCommonReadMessage) or nil,
-        unread = math.max(0, math.tointeger(raw.unreadMessages) or 0)}
+        common = T.id(raw.lastCommonReadMessage),
+        unread = math.max(0, math.tointeger(raw.unreadMessages) or 0)}, features)
 end
 
 function T.rooms(data, features, previews, now, exclude)
@@ -193,7 +204,8 @@ function T.message(raw, user, now)
     return {id = id, author = author, mine = raw.actorType == "users" and raw.actorId == user,
         text = text, links = links, media = media, when = math.tointeger(raw.timestamp) or 0,
         reactable = not deleted and raw.messageType ~= "system" and raw.messageType ~= "command",
-        reactions = not deleted and Reactions.parse(raw.reactions, raw.reactionsSelf) or nil,
+        reactions = not deleted and Reactions.parse(raw.reactions, raw.reactionsSelf, user) or nil,
+        reactionData = deleted or type(raw.reactions) == "table",
         expires = expires, reference = T.cut(raw.referenceId, 128)}
 end
 
@@ -212,8 +224,14 @@ function T.messages(data, user, now)
                 local parent = obj(raw.parent)
                 local target = T.id(parent.id)
                 if target and not parent.deleted then
-                    items.changes = items.changes or {}
-                    items.changes[target] = Reactions.parse(parent.reactions, parent.reactionsSelf) or false
+                    -- A partial event has no counts. Fetch the original
+                    -- instead of treating omitted counts as an empty map.
+                    if type(parent.reactions) == "table" then
+                        items.changes = items.changes or {}
+                        items.changes[target] = Reactions.parse(parent.reactions, parent.reactionsSelf, user) or false
+                    else
+                        items.lookup = target
+                    end
                 end
             else
                 local msg = T.message(raw, user, now)
@@ -243,6 +261,7 @@ function T.merge(existing, incoming)
     for _, m in ipairs(existing) do ids[m.id] = m end
     for _, m in ipairs(incoming) do
         local old = ids[m.id]
+        if old and not m.reactionData then m.reactions = old.reactions end
         if not old then added = added + 1
         elseif old.text ~= m.text or old.author ~= m.author or old.expires ~= m.expires
             or not Reactions.same(old.reactions, m.reactions) then edited = true end

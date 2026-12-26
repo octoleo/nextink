@@ -17,7 +17,12 @@ end
 
 local ctx = {
     state = {}, budget = {extend = function() return true end},
-    package = {image = function() return {} end},
+    package = {image = function(_, key)
+        decoded[key] = true
+        return {}
+    end},
+    system = {can_open = function(_, target) return target == "settings.wifi" and not noSettings end,
+        open = function(_, target) opened = target end},
     fonts = {size = function(_, n) return font(n) end},
     screen = {width = 480, height = 800, occlusion = {left = 0, right = 0, top = 0, bottom = 0}},
     net = {keep_wifi = function(_, ms) keepWifi = ms end}, input = {},
@@ -103,6 +108,7 @@ function open(touch)
     ctx.input.pointer = touch
     ctx.input.keyboard_h = touch and 340 or 0
     ctx.input.keys = {ok = not touch}
+    decoded = {}
     app = client.new(ctx)
 end
 function activate(id)
@@ -113,6 +119,9 @@ function activate(id)
         end
     end
     error("Missing action " .. id .. " on " .. app.view)
+end
+function swipe(gesture)
+    return app:input(ctx, {type = "pointer", phase = "up", gesture = gesture})
 end
 function press(key)
     return app:input(ctx, {type = "key", key = key, phase = "up"})

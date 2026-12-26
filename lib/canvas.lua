@@ -26,7 +26,7 @@ function C.new(ctx, a)
         inner = w - left - margin - inset.right, mid = w // 2,
         f = a.fonts, now = ctx.clock:now(), ops = {}, hits = {}, focus = a.focus,
         focused = a.keys, pointer = ctx.input.pointer, keyboard = ctx.input.keyboard_h,
-        icon = a.icon, logo = a.logo, images = a.images
+        icon = a.icon, logo = a.logo, images = a.images, resources = ctx.package
     }, C)
 end
 

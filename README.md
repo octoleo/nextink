@@ -27,29 +27,33 @@ NextChat is an independent client. Your account needs Talk enabled and both devi
 | Action | X4 Pro | X4 Classic |
 | --- | --- | --- |
 | Choose a conversation or action | Tap it | Up or Down to focus, then OK |
+| Check for updates | Swipe down at the top of Chats or the newest messages, or tap **Refresh** | Press Left at the top, or focus **Refresh** and press OK |
 | Turn a page | Swipe, tap the paging controls or use the page keys | Left or Right |
 | Return to chats | Tap the top-right menu in a conversation or use Back | Back |
 | Compose a message | Tap the reply field, then **Send**. **Done** keeps a draft. | Select the reply field, confirm the text, then select **Send** |
 | React to a message | Tap **React** or the reaction counts, then choose an emoji | Focus **React**, press OK, choose an emoji and press OK |
 | Open a web link | Tap the underlined link or **QR** and scan it with your phone | Focus the link and press OK |
 | See replies while reading history | Tap the new-message count or **Latest** | Focus that control and press OK |
+| Find unread messages in other chats | Tap **unread in Chats** | Focus the unread count and press OK |
 | Find a new group | **Find groups** on the list or account screen | Focus **Find groups**, then OK |
 | Change settings or sign out | Top-right menu on the chat list | Focus the menu on the chat list, then OK |
 
-The list shows your existing conversations in order of activity. Messages are newest first. Page down to read older ones. Open groups appear only on servers that advertise discovery. Joining requires confirmation. Private groups still need an invitation.
+The list shows your existing conversations in order of activity. Messages are newest first. Page down to read older ones. From an older page, swipe down or press Left to move back one page. Open groups appear only on servers that advertise discovery. Joining requires confirmation. Private groups still need an invitation.
 
 ## Reading and reacting
 
-- **Reactions** appear when Talk supports them and you have permission. Choose from 32 common emoji on two pages. Existing reactions can add more choices. The counts show how many people chose each one. A black tile is yours. Select it again to remove your reaction.
+- **Reactions** appear under the message. A black tile means you reacted with that emoji. An outlined tile shows a reaction from others. Each count includes everyone who chose that emoji. With message previews enabled, the chat list can also show counts for the latest message.
+- **React** lets you choose from 32 common emoji on two pages when Talk allows reactions. Existing reactions can add more choices. Select a black tile in the picker to remove yours. You return to the chat immediately. **Saving…** or **Checking…** appears beside your choice until Talk confirms. **Unconfirmed** means the reader could not verify the result. Refresh before trying again.
 - **Links** open a [QR code](docs/screens/qr.png) on the reader. Check the address on your phone before opening it. Some private file links require a Nextcloud login on the phone. NextChat handles HTTP and HTTPS URLs and adds HTTPS to addresses starting with `www.`. It can offer up to 32 codes per message for URLs of up to 1,024 bytes each.
 - **Attachments** show a label such as `[Audio]`, `[Video]`, `[Image]` or `[File]`, plus the filename and a link when Talk provides one. Calls, recording, playback, uploads and media downloads are outside this text client.
-- **Read receipts** are queued when the latest chat is displayed. Messages arriving behind a QR code or reaction picker wait until you bring them into view. Your unread count updates after Talk accepts the marker. If the server and your privacy settings allow read status, your own messages show one tick for sent and two when the conversation's shared read marker reaches them. In groups the shared marker represents the group, so one participant reading may not produce two ticks.
+- **Unread** marks incoming text ahead of your last read position. NextChat tells Talk when the newest message is visible. Messages arriving behind a QR code or reaction picker wait until you bring them into view. Selecting the unread notice opens the list at an unread chat and leaves it unread until you open it.
+- **Sent** shows one tick on outgoing messages. **Read** shows two when Talk shares read status and the conversation's shared read marker reaches that message. Privacy settings may hide read status. In groups, one participant reading may not advance the shared marker.
 
 ## Staying connected
 
-Configure a Wi-Fi network on the reader. With **Stay signed in** enabled, opening NextChat immediately asks the firmware to reconnect to that network and loads your chats. Without a saved account, the first request starts when you ask for a sign-in code. NextChat keeps Wi-Fi active for the session and checks for a lost connection. This uses more battery. Locking the reader or exiting ends the session and stops all checks. There are no background notifications.
+Configure a Wi-Fi network on the reader. With **Stay signed in** enabled, opening NextChat asks the firmware to reconnect and loads your chats first. If the connection stalls, the Chats screen shows whether Wi-Fi is connected and retries automatically. You can choose **Try again**, open **Wi-Fi settings** where supported, or exit. Without a saved account, the first request starts when you ask for a sign-in code.
 
-While active, NextChat usually checks an open chat every three seconds and the chat list every six seconds, plus network time. After two minutes without input the intervals double. The app also rechecks the latest page periodically for missed changes. **Refresh** requests an immediate update. If a connection drops, the app keeps the current messages visible, retries with increasing delays and observes server rate limits. A lost reaction confirmation triggers a check of the server's current reaction list before the app suggests trying again.
+While active, NextChat usually checks an open chat every three seconds and the chat list every six seconds. While you read a chat, it also checks for unread messages in other conversations about every twelve seconds. Allow for network time. After two minutes without input the intervals double. NextChat periodically reloads the latest messages to catch missed reactions and edits. If a connection drops, the app keeps the current messages visible and retries with increasing delays. Keeping Wi-Fi active uses more battery. Updates and notices stop when the app closes or the reader locks.
 
 ## Privacy and sign-out
 

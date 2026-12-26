@@ -2,7 +2,7 @@
   "api": "2.42",
   "app_id": "nextchat-4e6a4805",
   "display_name": "NextChat",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Llewellyn",
   "description": "Read and send text messages in Nextcloud Talk. Sign in by scanning a QR code on your phone.",
   "entry": "index.lua",

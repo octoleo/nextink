@@ -148,27 +148,36 @@ class Reactions(unittest.TestCase):
         self.assertIsNone(r.app.picker)
         r.assert_bounds()
 
-    def test_dropped_confirmation_is_read_back_once(self):
+    def test_dropped_confirmation_uses_two_read_only_paths(self):
         for applied in (True, False):
             r = chat([msg(5)], features=REACT)
             r.tap("react5")
             r.tap("pick1")
-            self.assertTrue(r.app.picker.saving)
+            self.assertIsNone(r.app.picker)
+            self.assertTrue(r.app.reaction.active)
+            self.assertEqual(r.app.reaction.icon, "👍".encode())
+            self.assertEqual(r.app.reaction.status, "Saving…".encode())
+            self.assertGreater(image_count(r), 0)
             r.complete(None, error="io_error")
             self.assertEqual(r.op, "reactions")
             self.assertEqual(r.req.method, b"GET")
             self.assertIsNone(r.req.body)
             r.complete(None, error="timeout")
-            r.advance(800)
+            self.assertEqual(r.op, "reactionMessage")
             self.assertEqual(r.req.method, b"GET")
-            r.complete(200, {"👍": [ME]} if applied else {})
+            params = query(r)
+            for key, value in (("lastKnownMessageId", "5"), ("includeLastKnown", "1"),
+                               ("limit", "1"), ("setReadMarker", "0"), ("markNotificationsAsRead", "0")):
+                self.assertEqual(params[key], [value])
+            r.complete(200, [msg(5, reactions={"👍": 1} if applied else {},
+                                 reactionsSelf=["👍"] if applied else [])])
             if applied:
                 self.assertIsNone(r.app.picker)
                 self.assertEqual(r.app.messages[1].reactions.list[1].count, 1)
             else:
-                self.assertFalse(r.app.picker.checking)
-                self.assertIn(b"unchanged", r.app.picker.error)
-                r.key("back")
+                self.assertFalse(r.app.reaction.active)
+                self.assertIn(b"Not saved", r.app.reaction.status)
+                self.assertIn("react5", controls(r))
             r.advance(5000)
             self.assertNotIn(r.op, ("react", "unreact"))
 
@@ -189,8 +198,9 @@ class Reactions(unittest.TestCase):
                 r.tap("react12")
                 r.tap("pick3")
                 r.complete(403)
-                self.assertIn(b"not allowed", r.app.picker.error)
-                r.key("back")
+                self.assertIsNone(r.app.picker)
+                self.assertIn(b"Not allowed", r.app.reaction.status)
+                self.assertFalse(r.app.reaction.active)
                 self.assertIsNone(r.app.messages[1].reactions)
 
     def test_incoming_reaction_events_and_picker_refresh(self):
@@ -226,6 +236,8 @@ class Reactions(unittest.TestCase):
             r.advance(3000)
             if i < 5:
                 r.complete(304)
+                if r.op == "inbox":
+                    r.complete(200, [room(1, lastReadMessage=8)])
             else:
                 self.assertEqual(r.op, "history")
                 r.complete(200, [msg(8)])
@@ -240,10 +252,103 @@ class Reactions(unittest.TestCase):
         r.tap("react9")
         r.tap("pick1")
         r.complete(None, error="timeout")
-        self.assertTrue(r.app.picker.checking)
+        self.assertIsNone(r.app.picker)
+        self.assertEqual(r.app.reaction.status, "Checking…".encode())
         r.advance(1000)
         self.assertIsNone(r.app.picker)
         self.assertIsNone(r.req)
         self.assertEqual(len(r.app.messages), 0)
         r.advance(1500)
         self.assertIn(r.op, ("read", "updates"))
+
+    def test_first_reaction_keeps_bottom_message_and_long_messages_visible(self):
+        for length in (1, 63, 122, 155, 311, 350, 407, 431, 457, 500, 650, 1050):
+            with self.subTest(chars=length):
+                r = chat([msg(5, 'A' * length), msg(4), msg(3), msg(2)], features=REACT)
+                before = controls(r, "react")
+                target = before[-1]
+                r.tap(target)
+                r.tap("pick2")
+                self.assertIn("chats", controls(r))
+                self.assertIsNone(r.app.picker)
+                self.assertEqual(image_count(r), 1)
+                r.assert_bounds()
+                r.complete(201, {"❤️": [ME]})
+                self.assertEqual(before, controls(r, "react"))
+                self.assertIn("counts" + target[5:], controls(r))
+                self.assertIsNone(r.app.reaction)
+                self.assertEqual(image_count(r), 1)
+                r.assert_bounds()
+                if length > 500:
+                    r.tap("next")
+                    self.assertIn("counts5", controls(r))
+
+    def test_incoming_reaction_visible_without_opening_picker(self):
+        r = chat([{**msg(12), "actorId": "lea"}], features=REACT, rooms=[room(1, lastReadMessage=12)])
+        self.assertNotIn("counts12", controls(r))
+        r.advance(3000)
+        r.complete(200, [msg(13, messageType="system", systemMessage="reaction",
+                             parent={"id": 12, "reactions": {"❤️": 1}})])
+        self.assertIn("counts12", controls(r))
+        self.assertFalse(r.app.messages[1].reactions.list[1].me)
+        self.assertEqual(image_count(r), 1)
+        r.advance(3000)
+        r.complete(200, [msg(14, messageType="system", systemMessage="reaction", parent={"id": 12})])
+        self.assertIn("counts12", controls(r))
+        self.assertEqual(r.op, "reactionMessage")
+        r.complete(200, [msg(12, reactions={"❤️": 1, "🐝": 1})])
+        self.assertEqual(image_count(r), 2)
+        self.assertEqual(r.app.future, b"14")
+
+    def test_accepted_reaction_status_and_actor_aliases(self):
+        r = chat([msg(11)], rooms=[room(1, actorType='users', actorId='uid-17')], features=REACT)
+        r.tap("react11")
+        r.tap("pick1")
+        r.complete(None, error="io_error")
+        self.assertEqual(r.op, "reactions")
+        r.complete(200, {"👍": [{"actorId":"uid-17", "actorType":"users"}]})
+        self.assertTrue(r.app.messages[1].reactions.list[1].me)
+        self.assertIn("counts11", controls(r))
+        r.tap("counts11")
+        r.tap("pick1")
+        self.assertEqual(r.op, "unreact")
+        r.complete(200, {})
+        self.assertNotIn("counts11", controls(r))
+
+    def test_no_reaction_reply_never_replays_or_blocks_chat(self):
+        r = chat([msg(11)], features=REACT, rooms=[room(1, lastReadMessage=11)])
+        r.tap("react11")
+        r.tap("pick1")
+        self.assertEqual(r.op, "react")
+        r.advance(17000)
+        self.assertEqual(r.op, "reactions")
+        r.advance(10000)
+        self.assertEqual(r.op, "reactionMessage")
+        r.advance(10000)
+        self.assertIsNone(r.app.picker)
+        self.assertFalse(r.app.reaction.active)
+        self.assertEqual(r.app.reaction.status, b"Unconfirmed")
+        self.assertIn("reply", controls(r))
+        r.advance(500)
+        self.assertEqual(r.op, "updates")
+        r.complete(200, [msg(12, systemMessage="reaction",
+                             parent={"id": 11, "reactions": {"👍": 1}, "reactionsSelf": ["👍"]})])
+        self.assertIsNone(r.app.reaction)
+        self.assertIn("counts11", controls(r))
+
+    def test_list_preview_reflects_reactions_even_if_message_id_unchanged(self):
+        preview = msg(4, "Latest")
+        item = room(1, lastMessage=preview)
+        r = connect(rooms=[item])
+        before = image_count(r)
+        preview.update(reactions={"❤️":1, "👍":2})
+        r.advance(6000)
+        r.complete(200, [item])
+        self.assertEqual(image_count(r), before+2)
+        self.assertIn(b'Latest', r.app.rooms[1].preview)
+        self.assertIn("👍 2".encode(), r.app.rooms[1].preview)
+        r.tap("account")
+        r.tap("previews")
+        r.key("back")
+        r.complete(200, [item])
+        self.assertIsNone(r.app.rooms[1].preview)

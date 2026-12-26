@@ -6,6 +6,19 @@ Run the commands in the [README](../README.md). The test harness loads the produ
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
 
+## Version 0.2.1
+
+The 69 automated tests include repeated network failures with a connected radio, missing HTTP callbacks, expired logins, a delayed capabilities check, unread changes in other rooms and both refresh shortcuts. They also check reaction counts on short and multi-page messages, lost confirmations and peer reactions. Timers and failures are simulated.
+
+The release checks used two disposable accounts on an isolated HTTPS server running Nextcloud 32.0.15 and Talk 22.0.9. A test adapter ran the production Lua client and supplied the reader callbacks.
+
+- After an offline start with a saved login, the reader recovered and displayed chats before it refreshed optional capabilities. The sender saw the reader's read marker advance.
+- The test dropped the response to adding a heart and the next reaction lookup. Reading the original message confirmed the heart. The other user's thumbs-up appeared alongside it and survived removal of the heart. The peer's reaction to a message sent from the reader appeared on that message too.
+- A message in a separate group raised the notice in an open direct chat. Selecting the notice opened the list. The group stayed unread until the reader opened it. A downward swipe fetched another message, and Left refreshed the list.
+- The Studio previews used fictional data on X4 Pro and X4 Classic. The button-only check opened a conversation, refreshed it, paged through the picker and selected a reaction. The message showed the pending choice and then both users' confirmed reactions. The production entry was restored and compared with Studio before packaging.
+
+These checks cover the client behavior. They do not establish why a particular physical reader lost its connection. A successful Studio push confirms a download was queued. Verify installation and radio behavior on the reader itself.
+
 ## Version 0.2.0
 
 The new tests exercise Wi-Fi recovery on startup and while reading, dropped HTTP responses, server rate limits, pending read markers across navigation, read privacy, other devices reading ahead, message expiry, reaction permissions, changing reaction counts, URL handling, media labels and long runs of emoji. The read and send tests keep the message cursor separate from local echoes so sending cannot skip an incoming reply.
@@ -42,7 +55,8 @@ To repeat the test, use disposable accounts on a server you control.
 
 - Scan the code in both light and dark modes, including from a dimly lit screen. It must remain black on white.
 - Try a wrong hostname and a server with an untrusted certificate. Check the error and recover without restarting.
-- Test the X4 Pro keyboard and all actions using X4 Classic Up, Down, OK and Back. Left and Right must page without activating a row.
+- Test the X4 Pro keyboard and all actions using X4 Classic Up, Down, OK and Back. Swipe down or press Left on the newest page and verify a refresh. On an older page, the same gesture or button should return one page without opening a row.
+- In a direct chat, send a message to a separate group from a second account. Check the unread notice and select it. The list should show the group as unread until opened.
 - With a saved login and known Wi-Fi network, start with Wi-Fi off. Verify that launching the app reconnects. Interrupt Wi-Fi with both the list and the conversation visible in turn, then restore it. Both should recover without manual refresh.
 - Interrupt Wi-Fi around a send. Verify that the draft remains available and delivery is checked before a retry.
 - Leave the app idle. Check power use and message arrival time. Lock the device, verify that polling ends and confirm the chosen sign-in behavior on return.

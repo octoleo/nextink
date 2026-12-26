@@ -36,12 +36,6 @@ function M.picker(s, box)
     s:header("Reactions", nil, true)
     s:text(box.message.author, x, p(85), w, p(35), "meta", true)
     s:text(Talk.line(box.message.text, 400), x, p(122), w, p(67), "meta", false, nil, nil, true)
-    local status = box.saving and "Saving reaction…" or box.checking and "Checking reaction…"
-    if status then
-        s:center(status, p(300), p(90), "chat", true)
-        if box.checking then controls(s, 1, 1, false) end
-        return
-    end
     local cw, gap = (w - p(30)) // 4, p(10)
     for slot = 0, 15 do
         local index = (box.page-1) * 16 + slot + 1
@@ -58,8 +52,8 @@ function M.picker(s, box)
             s:text(tostring(item.count), xx, yy + p(49), cw, p(28), "small", true, "center", item.me and 0 or 15)
         end
     end
-    s:center(box.error or "Choose an emoji. Select a black tile to remove your reaction.",
-        p(563), p(77), "small", box.error ~= nil)
+    s:center("Choose an emoji. Select a black tile to remove your reaction.",
+        p(563), p(77), "small")
     local pages = (#box.choices + 15) // 16
     controls(s, box.page, pages, box.page < pages)
 end

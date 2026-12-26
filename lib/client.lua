@@ -15,7 +15,10 @@ local function cancel(timer)
 end
 
 function Client:render(ctx)
-    if self.view == "chat" then ctx.budget:extend() end
+    if self.view == "chat" then
+        ctx.budget:extend()
+        self:resolveReaction()
+    end
     local frame = View.build(ctx, self)
     if self.keys and not frame.active and #frame.hits > 0 then
         self.focus = frame.hits[1].id
@@ -37,9 +40,13 @@ function Client:stop()
     cancel(self.expiry)
     self.wake, self.expiry = nil, nil
     if self.job then
+        cancel(self.job.deadline)
         cancel(self.job.retry)
         cancel(self.job.handle)
         self.job = nil
+    end
+    if self.reaction and self.reaction.active then
+        self.reaction.active, self.reaction.status = false, "Unconfirmed"
     end
     self.busy = false
 end
@@ -62,10 +69,15 @@ function Client:fetch(ctx, op, args, done)
     local start
     local function finish(c, reply)
         if self.job ~= job then return end
-        job.handle = nil
+        self.lastNetwork = c.clock:millis()
+        cancel(job.deadline)
+        job.handle, job.deadline, job.attempt = nil, nil, nil
         -- Retry only safe reads. A message POST can have arrived even when
         -- the response was lost. Explicit read receipts have a separate queue.
-        if req.method == "GET" and reply.temporary then
+        -- Startup handles failures on the list. Optional capability checks
+        -- yield immediately. A first-time sign-in gets one automatic retry.
+        if req.method == "GET" and reply.temporary and not args.initial and not args.optional
+           and (op ~= "caps" or job.failures < 1 and not reply.retry and reply.status ~= 429) then
             job.failures = math.min(7, job.failures + 1)
             local pause = math.min(30000, 800 * (1 << (job.failures - 1)))
             if reply.retry then pause = reply.retry * 1000
@@ -73,13 +85,15 @@ function Client:fetch(ctx, op, args, done)
             if reply.code == "io_error" then req.headers["Connection"] = "close" end
             local status
             if reply.status == 429 then status = "Server busy. Retrying…"
-            elseif reply.code == "no_network" then status = "Reconnecting to Wi-Fi…"
+            elseif reply.code == "no_network" then
+                status = c.device:radios().wifi_connected and "Retrying Nextcloud…" or "Reconnecting to Wi-Fi…"
             elseif job.failures >= 2 then status = "Reconnecting…"
             end
             if status and self.reconnecting ~= status then
                 self.reconnecting = status
                 self:render(c)
             end
+            job.rateLimited = reply.retry ~= nil or reply.status == 429
             job.waiting = true
             job.retry = c:after(pause, function(cc)
                 if self.job == job then
@@ -92,7 +106,7 @@ function Client:fetch(ctx, op, args, done)
                         self.job = nil
                         return self:updates(cc, args.limit, true)
                     end
-                    job.since, job.waiting = cc.clock:millis(), false
+                    job.since, job.waiting, job.rateLimited = cc.clock:millis(), false, nil
                     start(cc)
                 end
             end)
@@ -115,11 +129,21 @@ function Client:fetch(ctx, op, args, done)
     end
     start = function(c)
         if self.job ~= job then return end
+        local attempt = {}
+        job.attempt = attempt
         local handle, err = c.net:request(req, function(cc, result)
-            if self.job == job then finish(cc, Api.response(cc, op, result)) end
+            if self.job == job and job.attempt == attempt then finish(cc, Api.response(cc, op, result)) end
         end)
         if handle then
             job.handle = handle
+            -- A missed completion must not hold the reader's only slot.
+            -- For writes, report an uncertain result without replaying it.
+            job.deadline = c:after(req.timeout_ms + 2000, function(cc)
+                if self.job ~= job or job.attempt ~= attempt then return end
+                job.attempt = nil
+                handle:cancel()
+                finish(cc, Api.failure(cc, "timeout"))
+            end)
         elseif err == "busy" and elapsed(c, job.since) < 22000 then
             job.retry = c:after(350, start)
         else
@@ -182,6 +206,8 @@ function Client:forgetContent()
     self.marked, self.warning, self.pendingReads = nil, nil, {}
     self.previews, self.compact, self.browsing = true, false, false
     self.listPage = 1
+    self.listReady, self.connection, self.featureRetry, self.reaction = false, nil, nil, nil
+    self.jumpUnread, self.otherUnread = nil, 0
 end
 
 function Client:clear(ctx, message)
@@ -298,12 +324,16 @@ function Client.new(ctx)
     }, Client)
     a:forgetContent()
     View.initialize(ctx, a)
-    a:wakeWifi(ctx)
     a.previews = ctx.state.previews ~= false
     local account, failed = Session.restore(ctx)
+    if account then a.account = account end
+    a:wakeWifi(ctx)
     if account then
-        a.account, a.remember = account, true
-        a:capabilities(ctx, false)
+        -- A saved session has already passed the Talk compatibility check.
+        -- Show the list immediately and spend the first request on chats.
+        a.remember, a.user = true, account.name
+        a.features = {pending = true, maxChars = 512, permissions = true}
+        a:showList(ctx, false)
     elseif failed then
         a:ask(ctx, "Login unavailable", "This card's login could not be read on this device. You can remove it and pair again.",
             "Remove saved login", function(c) a:clear(c, "Use a new QR code to connect.") end,
@@ -334,8 +364,11 @@ function Client:arrangeExpiry(ctx)
             local m = self.messages[i]
             if m.expires and m.expires > 0 and m.expires <= t then
                 local popup = self.picker or self.link
+                if self.reaction and self.reaction.id == m.id then
+                    if self.reaction.active then self:stop() end
+                    self.reaction, resume = nil, true
+                end
                 if popup and popup.message.id == m.id then
-                    if popup.checking then self:stop() end
                     self:closeOverlay()
                     self.focus, resume = "latest", true
                 end
@@ -360,7 +393,7 @@ function Client:showList(ctx, browse, keep)
     self:stop()
     if not keep then self.listPage = 1 end
     self.browsing = browse
-    self.room, self.messages, self.draft = nil, {}, nil
+    self.room, self.messages, self.draft, self.reaction = nil, {}, nil, nil
     self.listPage = math.min(self.listPage, math.max(1, (#currentRooms(self) + 4) // 5))
     if self.keys then self.focus = "room1" end
     self.view, self.failures, self.notice = "list", 0, nil
@@ -382,11 +415,15 @@ function Client:loadList(ctx, manual)
     cancel(self.wake)
     local browse = self.browsing
     local op = browse and "discover" or "rooms"
-    if manual then
+    local initial = not browse and not self.listReady
+    if initial and not self:beginConnection(ctx) then return end
+    if manual or initial then
         self.busy, self.notice = true, nil
         self:render(ctx)
     end
-    self:fetch(ctx, op, {compact = self.compact or not self.previews}, function(c, r)
+    self:fetch(ctx, op, {compact = self.compact or not self.previews, initial = initial,
+        fresh = initial and self.connection.failures > 0}, function(c, r)
+        if initial and r.temporary then return self:connectionFailed(c, r) end
         if r.large and not self.compact and self.previews and not browse then
             self.compact = true
             return self:loadList(c, manual)
@@ -403,6 +440,10 @@ function Client:loadList(ctx, manual)
             end
         end
         self.busy = false
+        if initial then
+            self.connection = nil
+            self.listReady = rooms ~= nil
+        end
         if rooms then
             changed = not sameList(old, rooms)
             if browse then
@@ -410,6 +451,8 @@ function Client:loadList(ctx, manual)
                 self.listed = rooms
             else
                 self.rooms = rooms
+                -- The Talk actor can differ from the email used to sign in.
+                if rooms[1] and rooms[1].accountId then self.user = rooms[1].accountId end
                 self:checkReceipts()
                 -- A fresh membership list also invalidates inaccessible drafts.
                 local valid = {}
@@ -420,16 +463,29 @@ function Client:loadList(ctx, manual)
             end
             self.listPage = math.min(self.listPage, math.max(1, (#rooms + 4) // 5))
             if self.keys and #old == 0 and #rooms > 0 then self.focus = "room1" end
+            if self.jumpUnread and not browse then
+                for i, item in ipairs(rooms) do
+                    if item.token ~= self.jumpUnread and item.unread > 0 then
+                        self.listPage = (i - 1) // 5 + 1
+                        self.focus = "room" .. ((i - 1) % 5 + 1)
+                        break
+                    end
+                end
+                self.jumpUnread = nil
+            end
             self.notice = self.warning
             self.warning = nil
             if self.compact and self.previews and not browse then self.notice = self.notice or "Compact view for large accounts." end
         else
             self.notice = r.large and "Room list exceeds reader capacity." or r.error
         end
-        if changed or manual or notice ~= self.notice then self:render(c) end
+        if changed or manual or initial or notice ~= self.notice then self:render(c) end
         self:arrangeExpiry(c)
         if not browse and not r.large then
-            self:syncLater(c, self:delay(c, r, 6000), function(cc) self:loadList(cc, false) end)
+            local function schedule(cc)
+                self:syncLater(cc, self:delay(cc, r, 6000), function(x) self:loadList(x, false) end)
+            end
+            if rooms then self:featuresLater(c, schedule) else schedule(c) end
         end
     end)
 end
@@ -490,6 +546,7 @@ function Client:draftFor(room)
     return draft
 end
 
+require("lib.startup")(Client)
 require("lib.sync")(Client)
 require("lib.timeline")(Client)
 require("lib.actions")(Client)

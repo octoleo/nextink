@@ -71,6 +71,9 @@ function Client:back(ctx)
         self:render(ctx)
     elseif self.sending then
         return true
+    elseif self.view == "list" and self.connection then
+        self:stop()
+        ctx:quit()
     elseif self.view == "chat" or self.view == "account" or (self.view == "list" and self.browsing) then
         self:showList(ctx, false, true)
     elseif self.view == "confirm" then
@@ -93,6 +96,34 @@ function Client:page(ctx, dir)
     if self.link or self.picker then return self:overlayPage(ctx, dir) end
     if self.view == "list" then self:turnList(ctx, dir)
     elseif self.view == "chat" then self:turnChat(ctx, dir) end
+end
+
+-- A downward swipe or Previous on the newest page asks for a fresh copy.
+-- From older pages the same action still moves one page toward the top.
+function Client:refresh(ctx)
+    if self.edit or self.picker or self.link or self.sending then return end
+    if self.reaction and self.reaction.active then return end
+    if self.job and self.job.rateLimited then return end
+    if self.view == "list" then
+        if self.connection then return self:retryConnection(ctx) end
+        if self.job then
+            if self.job.op == "rooms" and not self.job.waiting then return end
+            self:stop()
+        end
+        self:loadList(ctx, true)
+    elseif self.view == "chat" and (not self.busy or self.job and self.job.waiting) then
+        self:history(ctx)
+    end
+end
+
+function Client:pull(ctx)
+    if not self.link and not self.edit and not self.picker then
+        if self.view == "list" and self.listPage == 1
+           or self.view == "chat" and not self.window and self.pos.row == 1 and self.pos.byte == 1 then
+            return self:refresh(ctx)
+        end
+    end
+    self:page(ctx, -1)
 end
 
 function Client:act(ctx, id)
@@ -133,8 +164,12 @@ function Client:act(ctx, id)
         self:render(ctx)
     elseif id == "logout" then
         self:confirmLogout(ctx, function(c) self:accountPage(c) end)
-    elseif id == "refresh" then
-        if not self.job then self:loadList(ctx, true) end
+    elseif id == "retryConnection" then self:retryConnection(ctx)
+    elseif id == "wifiSettings" then self:wifiSettings(ctx)
+    elseif id == "refresh" or id == "latest" then self:refresh(ctx)
+    elseif id == "otherChats" then
+        self.jumpUnread = self.room.token
+        self:showList(ctx, false)
     elseif id == "discover" then self:showList(ctx, true)
     elseif id:match("^room%d$") then
         local n = (self.listPage - 1) * 5 + tonumber(id:sub(5))
@@ -142,7 +177,6 @@ function Client:act(ctx, id)
         if room then
             if self.browsing then self:chooseGroup(ctx, room) else self:openRoom(ctx, room) end
         end
-    elseif id == "latest" and not self.busy then self:history(ctx)
     elseif id == "reply" or id == "replyPlus" then self:editField(ctx, "reply")
     elseif id == "send" then self:send(ctx) end
 end
@@ -156,7 +190,7 @@ function Client:input(ctx, ev)
         if key == "back" then return self:back(ctx) end
         if self.edit then return true end
         if key == "left" or key == "right" then
-            self:page(ctx, key == "left" and -1 or 1)
+            if key == "left" then self:pull(ctx) else self:page(ctx, 1) end
         elseif key == "up" or key == "down" then
             local step = key == "up" and -1 or 1
             if ctx.input.keys.ok and #frame.hits > 0 then
@@ -165,7 +199,7 @@ function Client:input(ctx, ev)
                 self.focus = frame.hits[nextIndex].id
                 self:render(ctx)
             else
-                self:page(ctx, step)
+                if step < 0 then self:pull(ctx) else self:page(ctx, step) end
             end
         elseif key == "ok" and frame.active then
             self:act(ctx, frame.hits[frame.active].id)
@@ -179,7 +213,9 @@ function Client:input(ctx, ev)
             self:act(ctx, id)
         elseif ev.gesture == "swipe_up" or ev.gesture == "swipe_left" then
             self:page(ctx, 1)
-        elseif ev.gesture == "swipe_down" or ev.gesture == "swipe_right" then
+        elseif ev.gesture == "swipe_down" then
+            self:pull(ctx)
+        elseif ev.gesture == "swipe_right" then
             self:page(ctx, -1)
         end
         return true

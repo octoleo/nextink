@@ -4,14 +4,14 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "NextChat/0.2.0 (Xteink reader)"
+local USER_AGENT = "NextChat/0.2.1 (Xteink reader)"
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end
     if op == "poll" then return "POST", nil, {token = o.token} end
     if op == "logout" then return "DELETE", "/ocs/v2.php/core/apppassword" end
     if op == "caps" then return "GET", "/ocs/v1.php/cloud/capabilities" end
-    if op == "rooms" then
+    if op == "rooms" or op == "inbox" then
         return "GET", ROOM, {includeLastMessage = o.compact and 0 or 1, noStatusUpdate = 1}
     end
     if op == "discover" then return "GET", TALK .. "/v4/listed-room" end
@@ -22,6 +22,12 @@ local function route(op, o)
         local method = op == "reactions" and "GET" or op == "react" and "POST" or "DELETE"
         local endpoint = TALK .. "/v1/reaction/" .. o.room .. "/" .. o.id
         return method, endpoint, o.emoji and {reaction = o.emoji} or nil
+    end
+    if op == "reactionMessage" then
+        -- Confirm through the chat endpoint when the reaction endpoint
+        -- cannot supply a usable actor list. This is a read-only lookup.
+        return "GET", CHAT .. o.room, {lookIntoFuture = 0, lastKnownMessageId = o.id,
+            includeLastKnown = 1, limit = 1, setReadMarker = 0, markNotificationsAsRead = 0, noStatusUpdate = 1}
     end
     if op == "send" then
         return "POST", CHAT .. o.room, {message = o.text, referenceId = o.reference}
@@ -53,6 +59,18 @@ function M.request(ctx, account, op, o)
     local req = {url = url, headers = headers, method = method, timeout_ms = 20000}
     -- Connecting to a sleeping radio is part of the request deadline.
     if op == "updates" or op == "read" then req.timeout_ms = 15000 end
+    if o.initial then
+        req.timeout_ms = 30000
+        if o.fresh then headers["Connection"] = "close" end
+    elseif o.optional then
+        req.timeout_ms = 8000
+    end
+    if op == "react" or op == "unreact" or op == "reactions" or op == "reactionMessage" then
+        -- A reaction is a small response. Avoid a stale poll connection
+        -- and avoid a second copy of the reply in the decompressor.
+        headers["Accept-Encoding"], headers["Connection"] = "identity", "close"
+        req.timeout_ms = method == "GET" and 8000 or 15000
+    end
     if method == "POST" or (method == "DELETE" and data) then
         headers["Content-Type"] = "application/x-www-form-urlencoded"
         req.body = data and ctx.url:query(data) or ""
@@ -118,10 +136,10 @@ local function decode(ctx, op, r)
     end
     -- The reader has 32-bit Lua integers. Quote long message IDs before
     -- decoding so pagination never rounds a decimal ID through a float.
-    if op == "history" or op == "updates" or op == "send" or op == "rooms" or op == "read" then
+    if op == "history" or op == "updates" or op == "send" or op == "rooms" or op == "read" or op == "reactionMessage" then
         raw = raw:gsub('("id"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])', '%1"%2"%3')
     end
-    if op == "rooms" or op == "read" or op == "join" then
+    if op == "rooms" or op == "inbox" or op == "read" or op == "join" then
         -- Preserve the signed-in user's and the conversation's read cursors too.
         raw = raw:gsub('("last%a-ReadMessage"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])', '%1"%2"%3')
     end
