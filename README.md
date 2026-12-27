@@ -1,18 +1,31 @@
-<img src="docs/store/cover.png" width="720" alt="Nextink. Nextcloud for Xteink readers.">
+<p align="center">
+  <a href="docs/store/cover.png"><img src="docs/store/cover.png" width="100%" alt="Nextink — Nextcloud for Xteink readers"></a>
+</p>
+
+<p align="center">
+  <a href="#getting-started">Get started</a> ·
+  <a href="#devices-and-languages">Devices and languages</a> ·
+  <a href="#artwork">Artwork</a> ·
+  <a href="#build-and-test">Build and test</a>
+</p>
 
 # Nextink
 
-Connect an Xteink reader directly to your Nextcloud server over HTTPS. One QR sign-in gives you **Talk**, **Calendar**, **Tasks**, **Notes**, **Files** and **Mail**. Availability depends on the apps and permissions on your server.
+Read a message, check today’s tasks or save a book for later on your Xteink reader. Sign in once with a QR code to connect directly to your Nextcloud server over HTTPS.
 
-[Pro sign-in](docs/screens/start-pro.png) · [Classic sign-in](docs/screens/start-classic.png) · [Store icon](docs/store/icon.png)
+[Talk](#talk) · [Calendar](#calendar) · [Tasks](#tasks) · [Notes](#notes-and-reading-clips) · [Files](#files) · [Mail](#mail)
+
+Availability depends on the apps and permissions on your server.
 
 ## Devices and languages
 
-Nextink 0.6.0 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licorice) firmware with XTApp API 2.40 or later. Use touch on X4 Pro, NEO and X6. X4 Classic works with direction keys, OK and Back. Desk widgets depend on the reader's Dynamic Desk support.
+Nextink 0.6.1 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licorice) firmware with XTApp API 2.40 or later. Use touch on X4 Pro, NEO and X6. X4 Classic works with direction keys, OK and Back. Desk widgets depend on the reader's Dynamic Desk support.
 
 The interface follows the reader's system language. The package includes English, 简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Русский, Français, Nederlands, Deutsch, 日本語, Español, Italiano and Svenska. Other languages fall back to English. Change the language in the reader settings and reopen Nextink. Open Calendar and Tasks to refresh saved previews. Your account stays paired. Keyboard layouts and fonts depend on the firmware.
 
 The sign-in screen and **Account** show the installed Nextink version in the upper-right corner. You can check a pushed update without signing out.
+
+[X4 Pro sign-in](docs/screens/start-pro.png) · [X4 Classic sign-in](docs/screens/start-classic.png)
 
 ## Getting started
 
@@ -199,9 +212,27 @@ The server must expose [Login Flow v2](https://docs.nextcloud.com/server/stable/
 - The app bundles 1,379 monochrome emoji glyphs. Skin tones and many combined sequences use one base symbol. Country flags appear as letter codes. Some newer emoji use a text fallback.
 - When delivery is uncertain, Nextink keeps the draft and checks incoming messages for a matching reference where available. It never resends automatically.
 
+## Artwork
+
+<p align="center">
+  <a href="docs/store/icon.png"><img src="docs/store/icon.png" width="192" alt="Nextink icon with three linked white octagons on blue"></a>
+</p>
+<p align="center">
+  <a href="docs/cloud.svg">Vector icon</a> ·
+  <a href="docs/store/icon.png">512 × 512 icon</a> ·
+  <a href="docs/store/cover.png">1200 × 675 banner</a> ·
+  <a href="docs/store/cover.svg">Editable banner</a> ·
+  <a href="assets/cloud.png">Reader icon</a> ·
+  <a href="assets/wordmark.png">Sign-in logo</a>
+</p>
+
+The [SVG source](docs/cloud.svg) defines three hollow octagons joined by short bars. The launcher, sign-in screen, chat headers and Live Home all use this mark. To rebuild the PNGs and reader icons, install Inkscape, Noto Sans and ImageMagick and run `python tools/brand.py`.
+
 ## Build and test
 
-Open the folder containing `manifest.json` in XTApp Studio, or use the [international Studio MCP](https://github.com/linchuanXu/xtapp-studio-mcp-intl) with this checkout as the project directory. Select the appropriate device profile and run the preview. Studio packages `index.lua`, `lock.lua`, `lib/`, `widgets/`, the monochrome PNG and XIC images in `assets/` and the font license in `data/`. The [octagon mark](docs/cloud.svg) is shared by both reader icons, the sign-in screen and the store. Rebuild them with `python tools/brand.py` using Inkscape, Noto Sans and ImageMagick.
+Open the folder containing `manifest.json` in [InkApp Studio](https://inkapp.xteink.com/studio). If you use the [Studio MCP](https://github.com/linchuanXu/xtapp-studio-mcp-intl), set `XTAPP_STUDIO_CONTROL_URL=https://inkapp.xteink.com` in the plugin environment and use this checkout as the project directory. Open your session on that same domain, select the reader profile and run the preview. Keep the session URL and your local project binding private.
+
+Studio packages `index.lua`, `lock.lua`, `lib/`, `widgets/`, `lang/`, the monochrome images in `assets/` and the localized guides and font license in `data/`. The screenshots and store artwork in `docs/` stay out of the reader package.
 
 The bitmap sheets and Lua glyph index are checked in. To regenerate them, install Pillow with FreeType and fontTools, download the [monochrome variable Noto Emoji font](https://github.com/google/fonts/tree/main/ofl/notoemoji), and run `python tools/build_icons.py /path/to/NotoEmoji.ttf`. The script checks the font version by SHA-256.
 

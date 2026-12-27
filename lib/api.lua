@@ -5,7 +5,7 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-M.VERSION = "0.6.0"
+M.VERSION = "0.6.1"
 local USER_AGENT = "Nextink/" .. M.VERSION .. " (Xteink reader)"
 
 local function cloud(ctx,account,op,o)
