@@ -655,13 +655,11 @@ file.empty	Tom fil
 file.page	Redigera
 file.more	+ Text
 file.dirty	Osparade ändringar
-file.unknown	Okänt namn
 file.no_size	Okänd storlek
 file.kb	{n} kB
 file.mb	{n} MB
 file.no_card	Det går inte att läsa kortet.
 file.path	Kontrollera mappens sökväg.
-file.init	Skapar mappen Nextink…
 file.denied	Åtkomst till mappen nekad.
 file.unreadable	Kan inte läsa mappen.
 file.saved_nc	Sparat i Nextcloud.
@@ -672,7 +670,6 @@ file.here	På läsplattan
 file.keep_here	Spara på läsplattan
 file.cancel	Avbryt hämtning
 file.copying	Kopierar…
-file.install	Installera
 file.limit	Överskrider gränsen på 128 MB.
 file.saved_books	Sparade böcker
 file.up	Upp
@@ -680,10 +677,20 @@ file.folder	Mapp
 file.saved	Sparad
 file.checking	Kontrollerar filer…
 file.no_books	Inga sparade böcker
-file.unsupported	Inga filer som stöds
 file.books	Böcker
 file.add	+ Ny
 file.available	Tillgängligt på läsplattan
+file.info	Detaljer
+file.all	Alla filer
+file.stars	Favoriter
+file.recent	Senaste
+file.no_stars	Inga favoriter ännu
+file.no_recent	Inga senaste filer
+file.empty_dir	Mappen är tom
+file.preview	Förhandsvisa
+file.document	Dokument
+file.star	Lägg till favorit
+file.unstar	Ta bort favorit
 transfer.cancelled	Hämtningen avbröts.
 transfer.no_card	Inget minneskort tillgängligt.
 transfer.again	Försök installera igen.

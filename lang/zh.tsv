@@ -655,13 +655,11 @@ file.empty	空文件
 file.page	编辑本页
 file.more	+ 文本
 file.dirty	更改尚未保存
-file.unknown	名称未知
 file.no_size	大小未知
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	无法读取存储卡。
 file.path	请检查文件夹路径。
-file.init	正在创建 Nextink 文件夹…
 file.denied	无权访问此文件夹。
 file.unreadable	无法读取此文件夹。
 file.saved_nc	已保存到 Nextcloud 文件。
@@ -672,7 +670,6 @@ file.here	已存入本机
 file.keep_here	保存到本机
 file.cancel	取消下载
 file.copying	正在复制…
-file.install	安装
 file.limit	超过 128 MB 限制。
 file.saved_books	已保存的书籍
 file.up	上级
@@ -680,10 +677,20 @@ file.folder	文件夹
 file.saved	已保存
 file.checking	正在检查文件…
 file.no_books	没有已保存的书籍
-file.unsupported	无支持的文件
 file.books	书籍
 file.add	+ 新建
 file.available	本机可用
+file.info	详细信息
+file.all	全部文件
+file.stars	收藏
+file.recent	最近
+file.no_stars	还没有收藏
+file.no_recent	没有最近的文件
+file.empty_dir	此文件夹为空
+file.preview	预览
+file.document	文档
+file.star	添加到收藏
+file.unstar	取消收藏
 transfer.cancelled	已取消下载。
 transfer.no_card	没有可用的存储卡。
 transfer.again	请重新尝试安装。

@@ -655,13 +655,11 @@ file.empty	空白檔案
 file.page	編輯本頁
 file.more	+ 文字
 file.dirty	變更尚未儲存
-file.unknown	名稱未知
 file.no_size	大小未知
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	無法讀取記憶卡。
 file.path	請檢查資料夾路徑。
-file.init	正在建立 Nextink 資料夾…
 file.denied	無權存取此資料夾。
 file.unreadable	無法讀取此資料夾。
 file.saved_nc	已儲存至 Nextcloud 檔案。
@@ -672,7 +670,6 @@ file.here	已存入本機
 file.keep_here	儲存至本機
 file.cancel	取消下載
 file.copying	正在複製…
-file.install	安裝
 file.limit	超過 128 MB 限制。
 file.saved_books	已儲存的書籍
 file.up	上層
@@ -680,10 +677,20 @@ file.folder	資料夾
 file.saved	已儲存
 file.checking	正在檢查檔案…
 file.no_books	沒有已儲存的書籍
-file.unsupported	沒有支援的檔案
 file.books	書籍
 file.add	+ 新增
 file.available	本機可用
+file.info	詳細資訊
+file.all	所有檔案
+file.stars	我的最愛
+file.recent	最近
+file.no_stars	尚無我的最愛
+file.no_recent	沒有最近的檔案
+file.empty_dir	此資料夾是空的
+file.preview	預覽
+file.document	文件
+file.star	加入我的最愛
+file.unstar	移出我的最愛
 transfer.cancelled	已取消下載。
 transfer.no_card	沒有可用的記憶卡。
 transfer.again	請重新嘗試安裝。

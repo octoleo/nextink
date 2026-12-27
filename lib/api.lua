@@ -5,7 +5,7 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-M.VERSION = "0.5.0"
+M.VERSION = "0.6.0"
 local USER_AGENT = "Nextink/" .. M.VERSION .. " (Xteink reader)"
 
 local function cloud(ctx,account,op,o)
@@ -38,6 +38,7 @@ local function cloud(ctx,account,op,o)
         body=ctx.json:encode({accountId=id,fromEmail=reply.from,subject=reply.subject,
             body=o.text,isHtml=false,to={{email=reply.to}},references=reply.reference})
         if not body or #body>65536 then return end
+    elseif op=="ncRecent" then path="/index.php/apps/files/api/v1/recent/"
     elseif op=="ncUser" then path="/ocs/v2.php/cloud/user"
     else return end
     local headers={["User-Agent"]=USER_AGENT,["Cache-Control"]="no-store",["Accept-Encoding"]="gzip",
@@ -47,6 +48,7 @@ local function cloud(ctx,account,op,o)
         params=params or {}
         params.format="json"
     end
+    if op=="ncRecent" then headers["OCS-APIRequest"]="true" end
     if body then headers["Content-Type"]="application/json" end
     if op=="ncUpdate" then headers["If-Match"]=o.tag end
     local query=params and ctx.url:query(params)
@@ -97,6 +99,9 @@ end
 
 function M.request(ctx, account, op, o)
     if op:sub(1,2)=="nc" then return cloud(ctx,account,op,o) end
+    if op:sub(1,7)=="davFile" or op=="davDownload" or op=="davFolder" then
+        return require("lib.file_dav").request(account,op,o,USER_AGENT)
+    end
     if op:sub(1,3)=="dav" then return require("lib.caldav").request(account,o,USER_AGENT) end
     local method, path, data = route(op, o)
     local url = op == "poll" and o.endpoint or (account.base .. path)
@@ -184,8 +189,8 @@ local function decode(ctx, op, r)
             return {status=status,bytes=r.bytes,headers=headers,saved=true}
         end
         local raw = r.body or ""
-        if op~="davFileRead" and raw:sub(1,2) == "\31\139" then raw = ctx.zlib:decompress(raw) end
-        if not raw or #raw > 131072 then return fail("limit_exceeded") end
+        if op~="davFileRead" and op~="davFilePreview" and raw:sub(1,2) == "\31\139" then raw = ctx.zlib:decompress(raw) end
+        if not raw or #raw > (op=="davFiles" and 524288 or 131072) then return fail("limit_exceeded") end
         return {status=status,headers=headers,data=raw}
     end
     if op == "poll" and status == 404 then return {waiting = true} end
@@ -216,7 +221,7 @@ local function decode(ctx, op, r)
     end
     local payload = ctx.json:decode(raw)
     if type(payload) ~= "table" then return fail("invalid_reply") end
-    if PUBLIC[op] or op=="ncNotes" or op=="ncNote" or op=="ncCreate" or op=="ncUpdate" then
+    if PUBLIC[op] or op=="ncRecent" or op=="ncNotes" or op=="ncNote" or op=="ncCreate" or op=="ncUpdate" then
         return {data=payload,status=status,headers=headers}
     end
     local ocs = payload.ocs

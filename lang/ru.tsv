@@ -655,13 +655,11 @@ file.empty	Пустой файл
 file.page	Править
 file.more	+ Текст
 file.dirty	Есть несохранённые изменения
-file.unknown	Без имени
 file.no_size	Размер неизвестен
 file.kb	{n} КБ
 file.mb	{n} МБ
 file.no_card	Не удалось прочитать карту.
 file.path	Проверьте путь к папке.
-file.init	Создание папки Nextink…
 file.denied	Нет доступа к папке.
 file.unreadable	Не удалось прочитать папку.
 file.saved_nc	Сохранено в Nextcloud.
@@ -672,7 +670,6 @@ file.here	На устройстве
 file.keep_here	Сохранить на устройстве
 file.cancel	Отменить загрузку
 file.copying	Копирование…
-file.install	Установить
 file.limit	Превышен лимит 128 МБ.
 file.saved_books	Сохранённые книги
 file.up	Вверх
@@ -680,10 +677,20 @@ file.folder	Папка
 file.saved	Сохранено
 file.checking	Проверка файлов…
 file.no_books	Нет сохранённых книг
-file.unsupported	Нет подходящих файлов
 file.books	Книги
 file.add	+ Создать
 file.available	На этом устройстве
+file.info	Сведения
+file.all	Все файлы
+file.stars	Избранное
+file.recent	Недавние
+file.no_stars	Избранных файлов нет
+file.no_recent	Нет недавних файлов
+file.empty_dir	Папка пуста
+file.preview	Просмотр
+file.document	Документ
+file.star	В избранное
+file.unstar	Из избранного
 transfer.cancelled	Загрузка отменена.
 transfer.no_card	Нет доступной карты памяти.
 transfer.again	Повторите установку.

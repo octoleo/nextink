@@ -655,13 +655,11 @@ file.empty	Archivo vacío
 file.page	Editar
 file.more	+ Texto
 file.dirty	Cambios sin guardar
-file.unknown	Nombre desconocido
 file.no_size	Tamaño desconocido
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	No se puede leer la tarjeta.
 file.path	Revisa la ruta de la carpeta.
-file.init	Creando la carpeta Nextink…
 file.denied	Sin acceso a esta carpeta.
 file.unreadable	No se puede leer la carpeta.
 file.saved_nc	Guardado en Nextcloud.
@@ -672,7 +670,6 @@ file.here	En este lector
 file.keep_here	Guardar en este lector
 file.cancel	Cancelar descarga
 file.copying	Copiando…
-file.install	Instalar
 file.limit	Supera el límite de 128 MB.
 file.saved_books	Libros guardados
 file.up	Subir
@@ -680,10 +677,20 @@ file.folder	Carpeta
 file.saved	Guardado
 file.checking	Comprobando archivos…
 file.no_books	No hay libros guardados
-file.unsupported	No hay archivos compatibles
 file.books	Libros
 file.add	+ Nuevo
 file.available	Disponible en este lector
+file.info	Detalles
+file.all	Archivos
+file.stars	Favoritos
+file.recent	Recientes
+file.no_stars	Sin favoritos
+file.no_recent	No hay archivos recientes
+file.empty_dir	Esta carpeta está vacía
+file.preview	Vista previa
+file.document	Documento
+file.star	Añadir a favoritos
+file.unstar	Quitar de favoritos
 transfer.cancelled	Descarga cancelada.
 transfer.no_card	No hay tarjeta de memoria disponible.
 transfer.again	Intenta instalar de nuevo.

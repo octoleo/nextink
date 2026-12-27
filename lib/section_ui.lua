@@ -29,14 +29,20 @@ function U.row(s,id,y,h,title,subtitle,selected)
     s:text(subtitle,x+p(6),y+h//2,w-p(14),h//2-p(3),"small",selected)
     s:rule(y+h)
 end
-function U.pages(s,b,n,size,y,more)
+function U.pages(s,b,n,size,y,more,prior,total)
     local p,x,w=s.p,s.x,s.inner
     local count=math.max(1,(n+size-1)//size)
     b.index=math.max(1,math.min(b.index or 1,count))
-    if count>1 or more then
+    prior=prior or 0
+    if count>1 or more or prior>0 then
         s.pages=count
-        if b.index>1 then s:button("prevPage",tr("ui.prev"),x,y,p(126),p(49),false,"small") end
-        s:text(b.index.." / "..count..(more and "+" or ""),x+p(128),y,w-p(256),p(49),"small",false,"center")
+        if b.index>1 or prior>0 then s:button("prevPage",tr("ui.prev"),x,y,p(126),p(49),false,"small") end
+        local label=(prior+b.index).." / "..(total or prior+count)..(more and not total and "+" or "")
+        if total and total>10 then
+            s:button("goPage",label,x+p(133),y,w-p(266),p(49),false,"small")
+        else
+            s:text(label,x+p(128),y,w-p(256),p(49),"small",false,"center")
+        end
         if b.index<count or more then s:button("nextPage",tr("ui.more"),x+w-p(126),y,p(126),p(49),false,"small") end
     end
     return (b.index-1)*size

@@ -655,13 +655,11 @@ file.empty	Leere Datei
 file.page	Bearbeiten
 file.more	+ Text
 file.dirty	Ungespeicherte Änderungen
-file.unknown	Name unbekannt
 file.no_size	Größe unbekannt
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	Karte nicht lesbar.
 file.path	Ordnerpfad prüfen.
-file.init	Ordner Nextink wird erstellt…
 file.denied	Kein Zugriff auf diesen Ordner.
 file.unreadable	Ordner nicht lesbar.
 file.saved_nc	In Nextcloud gespeichert.
@@ -672,7 +670,6 @@ file.here	Auf diesem Gerät
 file.keep_here	Auf diesem Gerät speichern
 file.cancel	Download abbrechen
 file.copying	Kopieren…
-file.install	Installieren
 file.limit	Größer als 128 MB.
 file.saved_books	Gespeicherte Bücher
 file.up	Hoch
@@ -680,10 +677,20 @@ file.folder	Ordner
 file.saved	Gespeichert
 file.checking	Dateien werden geprüft…
 file.no_books	Keine Bücher gespeichert
-file.unsupported	Keine unterstützten Dateien
 file.books	Bücher
 file.add	+ Neu
 file.available	Auf diesem Gerät verfügbar
+file.info	Details
+file.all	Alle Dateien
+file.stars	Favoriten
+file.recent	Zuletzt
+file.no_stars	Keine Favoriten
+file.no_recent	Keine letzten Dateien
+file.empty_dir	Dieser Ordner ist leer
+file.preview	Vorschau
+file.document	Dokument
+file.star	Favorit setzen
+file.unstar	Favorit entfernen
 transfer.cancelled	Download abgebrochen.
 transfer.no_card	Keine Speicherkarte verfügbar.
 transfer.again	Installation erneut versuchen.

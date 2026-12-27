@@ -3,6 +3,7 @@
 local tr = require("lib.locale").t
 local U=require("lib.section_ui")
 local D=require("lib.caldav")
+local Files=require("lib.file_dav")
 local T=require("lib.talk")
 local E={}
 local function announce(a,c,text)
@@ -31,19 +32,22 @@ local function start(a,c,b,text,tag,create)
     local content=text:gsub("\r\n","\n")
     b.text,b.tag,b.dirty,b.create=content,tag,false,create
     b.pos,b.offsets,b.bom,b.crlf=1,{1},bom,content~=text
-    b.readOnly=not create and (not tag or #text>65536 or content:find("\r",1,true)~=nil)
+    b.readOnly=not create and (b.current.edit==false or not tag or #text>65536 or content:find("\r",1,true)~=nil)
     b.pageBytes=b.readOnly and 4096 or c.input.pointer and 480 or 192
     U.page(a,c,"text",b.readOnly and "back" or "editText")
     if create then edit(a,c,b) end
 end
 function E.open(a,c,b)
     local f=b.current
+    if not f.path or f.read==false then return end
     b.loading=true
     announce(a,c,tr("file.opening"))
-    a:fetch(c,"davFileRead",{path=f.path,textFile=true,method="GET",optional=true},function(x,r)
+    a:fetch(c,"davFileRead",{root=b.root,path=f.path,optional=true},function(x,r)
         b.loading=false
-        if r.error then return announce(a,x,r.large and tr("file.over") or tr("help.file.retry")) end
-        if not utf8.len(r.data) or r.data:find("%z") then return announce(a,x,tr("help.file.utf")) end
+        if r.error or r.status~=200 or not utf8.len(r.data) or r.data:find("%z") then
+            local error=r.large and tr("file.over") or (r.error or r.status~=200) and tr("help.file.retry") or tr("help.file.utf")
+            return U.page(a,x,"detail","fileQR",error)
+        end
         start(a,x,b,r.data,D.tag(r.headers.etag),false)
     end)
 end
@@ -57,12 +61,12 @@ local function fileName(a,c,b,folder,copy,reload,segment)
         if not folder and not name:lower():match("%.md$") and not name:lower():match("%.txt$") then name=name..".md" end
         local part=segment(name)
         if not part then a.notice=tr("file.simple") return end
-        local path=b.path..part..(folder and "/" or "")
-        if not D.safe(path) or #a.account.base+#path>1024 then a.notice=tr("file.shorter") return end
+        local path=(copy and Files.parent(b.current.path) or b.path)..part..(folder and "/" or "")
+        if not Files.valid(a.account.base,b.root,path) then a.notice=tr("file.shorter") return end
         if folder then
             b.writing=true
             announce(a,x,tr("file.creating"))
-            return a:fetch(x,"davFolder",{path=path,method="MKCOL",shelf=true,optional=true},function(y,r)
+            return a:fetch(x,"davFolder",{root=b.root,path=path,optional=true},function(y,r)
                 b.writing=false
                 if r.status==201 then return reload(a,y,b,path) end
                 announce(a,y,(r.status==405 or r.status==412) and tr("file.used") or tr("help.file.check"))
@@ -86,15 +90,15 @@ local function save(a,c,b,reload)
     if #body>65536 then return announce(a,c,tr("file.shorten")) end
     b.writing=true
     announce(a,c,tr("ui.saving"))
-    a:fetch(c,"davFileSave",{path=b.current.path,textFile=true,tag=b.tag,create=b.create,
-        body=body,method="PUT",optional=true},function(x,r)
+    a:fetch(c,"davFileSave",{root=b.root,path=b.current.path,tag=b.tag,create=b.create,
+        body=body,optional=true},function(x,r)
         b.writing=false
         if not r.error and (r.status==200 or r.status==201 or r.status==204) then
-            local saved=b.current.name
+            local saved,folder=b.current.name,Files.parent(b.current.path)
             clear(b)
             b.current,b.fromFile=nil,nil
             b.savedName=saved
-            return reload(a,x,b,b.path)
+            return reload(a,x,b,folder)
         end
         if r.status==412 or r.status==409 or r.status==404 then
             return U.page(a,x,"fileConflict","back",tr("help.file.conflict"))
@@ -121,7 +125,7 @@ end
 function E.act(a,c,b,id,reload,segment)
     if id=="makeText" or id=="makeFolder" or id=="copyFile" then
         fileName(a,c,b,id=="makeFolder",id=="copyFile",reload,segment)
-    elseif id=="editText" or id=="addText" then edit(a,c,b,id=="addText")
+    elseif (id=="editText" or id=="addText") and not b.readOnly then edit(a,c,b,id=="addText")
     elseif id=="prevPage" or id=="nextPage" then U.read(a,c,id)
     elseif id=="saveFile" then save(a,c,b,reload)
     elseif id=="dropText" then E.back(a,c,b,true) end
@@ -132,9 +136,11 @@ function E.draw(s,a,b)
     if b.page=="new" then
         s:header(tr("file.new_in"),nil,true)
         s:text(tr("file.into",{folder=b.caption}),x,p(116),w,p(74),"meta",true,nil,nil,true)
-        s:button("makeText",tr("file.new_text"),x,p(230),w,p(76),true,"body")
-        s:center(tr("help.file.markdown"),p(316),p(115),"meta")
-        s:button("makeFolder",tr("file.new_folder"),x,p(474),w,p(76),false,"body")
+        if b.folder.create~=false then
+            s:button("makeText",tr("file.new_text"),x,p(230),w,p(76),true,"body")
+            s:center(tr("help.file.markdown"),p(316),p(115),"meta")
+        end
+        if b.folder.mkdir~=false then s:button("makeFolder",tr("file.new_folder"),x,p(474),w,p(76),false,"body") end
         U.footer(s,{{"back",tr("file.back")}},nil,a.notice)
     elseif b.page=="fileConflict" then
         s:header(tr("app.files"),nil,true)
@@ -152,8 +158,10 @@ function E.draw(s,a,b)
         U.content(s,b,b.text,p(177),p(410))
         if b.text=="" then s:center(tr("file.empty"),p(323),p(67),"body",true) end
         local buttons={{"editText",tr("file.page"),"small"},{"addText",tr("file.more"),"small"}}
-        if b.create or b.dirty then buttons[3]={"saveFile",tr("ui.save"),"small"} end
-        U.footer(s,b.readOnly and {{"back",tr("ui.back")}} or buttons,"saveFile",a.notice or
+        if b.readOnly then buttons={{"back",tr("ui.back")}} end
+        if b.create or b.dirty then buttons[3]={"saveFile",tr("ui.save"),"small"}
+        else buttons[#buttons+1]={"fileInfo",tr("file.info"),"small"} end
+        U.footer(s,buttons,"saveFile",a.notice or
             b.readOnly and tr("ui.readhere") or b.dirty and tr("file.dirty") or tr("help.file.edits"))
     end
 end

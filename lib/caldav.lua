@@ -83,25 +83,9 @@ function M.request(account, args, agent)
     local headers = {["User-Agent"]=agent, Authorization=account.authorization,
         ["Cache-Control"]="no-store", ["Accept-Encoding"]=xml and "gzip" or "identity",
         Accept=xml and "application/xml, text/xml" or "text/calendar, */*"}
-    local shelf=path:match("^/remote%.php/dav/files/[^/]+/Nextink/")
-    if args.textFile then
-        if not shelf or not (path:lower():match("%.md$") or path:lower():match("%.txt$")) then return end
-        headers.Accept="text/plain, text/markdown, */*"
-        if method=="PUT" then
-            if not args.body or #args.body>65536 then return end
-            headers["Content-Type"]=path:lower():match("%.md$") and "text/markdown; charset=utf-8" or "text/plain; charset=utf-8"
-            if args.create then headers["If-None-Match"]="*"
-            elseif M.tag(args.tag) then headers["If-Match"]=args.tag
-            else return end
-        elseif method~="GET" then return end
-        return {url=account.base..path,method=method,headers=headers,body=args.body,timeout_ms=16000}
-    end
+    if starts(path,M.root.."files/") then return end
     if xml then
-        if method=="MKCOL" and args.shelf then
-            if not shelf or path:sub(-1)~="/" then return nil end
-            headers["If-None-Match"]="*"
-            return {url=account.base..path,method=method,headers=headers,timeout_ms=16000}
-        elseif method=="MKCOL" then
+        if method=="MKCOL" then
             if not starts(path,CR) or not path:match("/nextink%-%x+/$") then return nil end
             headers["If-None-Match"]="*"
         else headers.Depth = args.depth end
@@ -119,56 +103,11 @@ function M.request(account, args, agent)
     -- The deadline also covers association and DHCP. Give a cold radio
     -- longer than an already-connected collection check. Writes stay at 20s.
     local deadline=xml and (method=="REPORT" and 10000 or 6500) or 20000
-    if args.download then
-        if method~="GET" or not shelf or not require("lib.transfer").destination(path) then return end
-        headers.Accept="application/octet-stream, */*"
-        if args.range then headers.Range=args.range end
-        if M.tag(args.tag) then headers["If-Match"]=args.tag end
-        return {url=account.base..path,method=method,headers=headers,timeout_ms=60000,
-            save={to="files",name=args.download}}
-    end
     return {url=account.base .. path, method=method, headers=headers, body=args.body, timeout_ms=deadline}
 end
 
--- No external entities, DTDs or general-purpose document tree. Extract one
--- DAV response at a time. Only 2xx propstats can grant write privileges.
-local entities = {amp="&",lt="<",gt=">",quot='"',apos="'"}
-local function unescape(s)
-    if not s then return nil end
-    return (s:gsub("&([#%w]+);",function(entity)
-        local n = tonumber(entity:match("^#(%d+)$") or "") or tonumber(entity:match("^#[xX](%x+)$") or "",16)
-        if n and n>0 and n<=0x10ffff and (n<0xd800 or n>0xdfff) then return utf8.char(n) end
-        return entities[entity] or "?"
-    end))
-end
-local function inside(xml,name)
-    return xml:match("<"..name.."%s*[^>]*>(.-)</"..name.."%s*>")
-end
-local function has(xml,name)
-    return xml:find("<"..name.."[%s/>]") ~= nil
-end
-local function text(xml,name)
-    return unescape(inside(xml,name))
-end
-local function document(body)
-    if type(body)~="string" or #body>131072 then return nil end
-    if body:find("<!",1,true) then
-        body = body:gsub("<!%[CDATA%[(.-)%]%]>",function(s)
-            return (s:gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;"))
-        end):gsub("<!%-%-.-%-%->","")
-        if body:find("<!",1,true) then return nil end
-    end
-    local xml = body:gsub("(<%/?)[%w_%.%-]+:", "%1")
-    if not has(xml,"multistatus") or not (xml:find("</multistatus>%s*$") or xml:find("<multistatus[^>]*/>%s*$")) then return nil end
-    return xml
-end
-local function good(response)
-    local found = {}
-    for group in response:gmatch("<propstat[%s>](.-)</propstat>") do
-        if (text(group,"status") or ""):find(" 2%d%d") then found[#found+1] = group end
-    end
-    return table.concat(found)
-end
+local XML=require("lib.dav_xml")
+local inside,has,text,document,good,unescape=XML.inside,XML.has,XML.text,XML.document,XML.good,XML.unescape
 function M.getPrincipal(base, body)
     local p = inside(good(document(body) or ""),"current%-user%-principal") or ""
     return M.href(base,text(p,"href"),PR,true)
@@ -228,18 +167,6 @@ function M.getList(base, home, body)
     table.sort(result,order)
     table.sort(lists,order)
     return result,limited,lists,listsLimited
-end
--- WebDAV file listings share the same origin and XML checks.
-function M.files(base,parent,body,visit)
-    local xml=document(body)
-    if not xml then return nil end
-    for response in xml:gmatch("<response[%s>](.-)</response>") do
-        local p=good(response)
-        local folder=has(inside(p,"resourcetype") or "","collection")
-        local url=M.href(base,text(response,"href"),parent,folder)
-        if url and p~="" and visit(url,folder,tonumber(text(p,"getcontentlength")),M.tag(text(p,"getetag")))==false then return false end
-    end
-    return true
 end
 function M.each(base,path,body,visit,pathsOnly)
     local xml = document(body)

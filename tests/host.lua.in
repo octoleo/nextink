@@ -16,7 +16,7 @@ local function font(size)
 end
 
 local ctx = {
-    gc = {collect=function() collectgarbage("collect") end},
+    gc = {collect=function() collectgarbage("collect") end, count=function() return math.floor(collectgarbage("count")*1024) end},
     state = {}, save_state = function() return true end, budget = {extend = function() return true end},
     package = {image = function(_, key)
         decoded[key] = true

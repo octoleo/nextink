@@ -655,13 +655,11 @@ file.empty	Empty file
 file.page	Edit page
 file.more	+ Text
 file.dirty	Unsaved changes
-file.unknown	Unknown name
 file.no_size	Size unknown
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	Could not read the card.
 file.path	Check the folder path.
-file.init	Creating the Nextink folder…
 file.denied	No access to this folder.
 file.unreadable	Could not read this folder.
 file.saved_nc	Saved to Nextcloud Files.
@@ -672,7 +670,6 @@ file.here	On this reader
 file.keep_here	Save to this reader
 file.cancel	Cancel download
 file.copying	Copying…
-file.install	Install
 file.limit	Over the 128 MB limit.
 file.saved_books	Saved books
 file.up	Up
@@ -680,10 +677,20 @@ file.folder	Folder
 file.saved	Saved
 file.checking	Checking files…
 file.no_books	No books saved
-file.unsupported	No supported files
 file.books	Books
 file.add	+ New
 file.available	Available on this reader
+file.info	Details
+file.all	All files
+file.stars	Favourites
+file.recent	Recent
+file.no_stars	No favourites yet
+file.no_recent	No recent files
+file.empty_dir	This folder is empty
+file.preview	Preview
+file.document	Document
+file.star	Add to favourites
+file.unstar	Unfavourite
 transfer.cancelled	Download cancelled.
 transfer.no_card	No storage card available.
 transfer.again	Try installing again.

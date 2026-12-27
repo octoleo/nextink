@@ -1,4 +1,4 @@
-"""A single WebDAV root, conditional text edits and explicit device copies."""
+"""Full WebDAV navigation, conditional text edits and explicit device copies."""
 import unittest
 from urllib.parse import quote
 
@@ -7,10 +7,10 @@ from test_client import BASE
 from test_startup import hits, labels
 from test_tasks import buttons, launch
 
-SHELF = "/nc/remote.php/dav/files/lea/Nextink/"
+ROOT = "/nc/remote.php/dav/files/lea/"
 
 
-def entry(name, size=42, parent=SHELF, tag="rev"):
+def entry(name, size=42, parent=ROOT, tag="rev"):
     kind = "<d:collection/>" if name.endswith("/") else ""
     props = (f"<d:resourcetype>{kind}</d:resourcetype><d:getcontentlength>{size}</d:getcontentlength>"
              + (f"<d:getetag>&quot;{tag}&quot;</d:getetag>" if tag else ""))
@@ -27,7 +27,7 @@ def start(classic=False, uid="lea"):
     assert r.op == "ncUser"
     r.complete(200, {"id": uid})
     assert r.op == "davFiles" and r.req.headers.Depth == b"1"
-    assert r.req.url.decode() == BASE + "/remote.php/dav/files/" + quote(uid) + "/Nextink/"
+    assert r.req.url.decode() == BASE + "/remote.php/dav/files/" + quote(uid) + "/"
     return r
 
 
@@ -47,22 +47,24 @@ def download(r, body, status=200, headers=None):
 
 
 class Folders(unittest.TestCase):
-    def test_create_root_only_on_404_and_reuse_by_name_after_race(self):
-        r = start()
-        target = r.req.url
+    def test_root_is_never_created_and_old_folder_is_ordinary(self):
+        r = listed(entry("Nextink/"), entry("Albums/"), entry("Tape.webm"))
+        self.assertEqual([f.name for f in r.app.frame.entries.values()],
+                         [b"Albums", b"Nextink", b"Tape.webm"])
+        r.tap("row2")
+        self.assertEqual(r.req.method, b"PROPFIND")
+        self.assertTrue(r.req.url.endswith(b"/lea/Nextink/"))
         r.complete(404)
-        self.assertEqual((r.req.method, r.req.url), (b"MKCOL", target))
-        self.assertEqual(r.req.headers[b"If-None-Match"], b"*")
-        r.complete(405)
-        self.assertEqual((r.req.method, r.req.url), (b"PROPFIND", target))
-        r.complete(207, raw=xml(entry("Back issues/")))
-        r.tap("apps")
-        r.tap("files")
-        self.assertEqual((r.req.method, r.req.url), (b"PROPFIND", target))
-        r.complete(207, raw=xml(entry("New volume/")))
-        self.assertIn("New volume", labels(r))
-        self.assertNotIn("Back issues", labels(r))
-        for status in [401, 403, 302]:
+        self.assertIsNone(r.req)
+        r.key("back")
+        # A denied/missing resource invalidates cached directory contents.
+        self.assertEqual(r.req.method, b"PROPFIND")
+        self.assertTrue(r.req.url.endswith(b"/lea/"))
+        r.complete(207, raw=xml(entry("Other folder/")))
+        self.assertNotIn("Nextink", labels(r))
+        self.assertIn("Other folder", labels(r))
+        self.assertIsNone(r.req)
+        for status in [401, 403, 404, 302]:
             r = start()
             r.complete(status, headers={"location": "https://other.invalid/other/"})
             self.assertIsNone(r.req)
@@ -70,16 +72,16 @@ class Folders(unittest.TestCase):
 
     def test_variants_of_escaped_username_and_no_cross_account_reads(self):
         r = start(uid="lea@example.org")
-        alt = SHELF.replace("/lea/", "/lea@example.org/")
+        alt = ROOT.replace("/lea/", "/lea@example.org/")
         r.complete(207, raw=xml(entry("Alt.txt", parent=alt), entry("Other.txt"),
                                 entry("Tree.txt", parent="https://other.invalid" + alt),
                                 entry("More.txt", parent=alt + "sub/"), entry("Escaped.txt", parent=alt + "%2e%2e/"),
                                 entry("Unsafe.txt", parent=alt + "%2f"), entry("Nested.md", parent=alt + "../"),
                                 entry("Font.unknown", parent=alt)))
-        self.assertEqual(len(r.app.frame.entries), 1)
+        self.assertEqual(len(r.app.frame.entries), 2)
         r.tap("row1")
         r.tap("readText")
-        self.assertEqual(r.req.url.decode(), BASE + "/remote.php/dav/files/lea%40example.org/Nextink/Alt.txt")
+        self.assertEqual(r.req.url.decode(), BASE + "/remote.php/dav/files/lea%40example.org/Alt.txt")
 
     def test_new_folder_then_markdown_with_classic_keys(self):
         r = listed(classic=True)
@@ -87,7 +89,7 @@ class Folders(unittest.TestCase):
         buttons(r, "makeFolder")
         r.enter("Study group")
         self.assertEqual(r.req.method, b"MKCOL")
-        self.assertTrue(r.req.url.endswith(b"Nextink/Study%20group/"))
+        self.assertTrue(r.req.url.endswith(b"/lea/Study%20group/"))
         r.complete(201)
         r.complete(207, raw=xml())
         buttons(r, "new")
@@ -102,10 +104,10 @@ class Folders(unittest.TestCase):
         self.assertTrue(r.req.headers[b"Content-Type"].startswith(b"text/markdown"))
         self.assertEqual(r.req.body, b"# River\nRain")
         r.complete(201)
-        r.complete(207, raw=xml(entry("Lecture notes.md", parent=SHELF + "Study%20group/")))
+        r.complete(207, raw=xml(entry("Lecture notes.md", parent=ROOT + "Study%20group/")))
         self.assertIn("Lecture notes.md", labels(r))
         buttons(r, "up")
-        self.assertTrue(r.req.url.endswith(b"/Nextink/"))
+        self.assertTrue(r.req.url.endswith(b"/lea/"))
 
     def test_long_multibyte_edit_by_page_conflict_save_as(self):
         data = b"\xef\xbb\xbf" + ("Rivière 水\r\n" * 179).encode()

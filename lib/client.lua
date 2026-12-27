@@ -35,6 +35,10 @@ end
 -- Each request owns its callback and retry timer. Moving away invalidates
 -- both. A submitted POST is never replayed to recover a network failure.
 function Client:stop()
+    if self.panel and self.panel.picture then
+        self.panel.picture:release()
+        self.panel.picture=nil
+    end
     cancel(self.calFeedback)
     cancel(self.calParse)
     self.calFeedback,self.calParse=nil,nil

@@ -655,13 +655,11 @@ file.empty	空のファイル
 file.page	ページ編集
 file.more	+ 文字
 file.dirty	未保存の変更があります
-file.unknown	名前不明
 file.no_size	サイズ不明
 file.kb	{n} KB
 file.mb	{n} MB
 file.no_card	カードを読み取れません。
 file.path	フォルダーのパスを確認してください。
-file.init	Nextink フォルダーを作成中…
 file.denied	このフォルダーにアクセスできません。
 file.unreadable	フォルダーを読み取れません。
 file.saved_nc	Nextcloud に保存しました。
@@ -672,7 +670,6 @@ file.here	この端末に保存済み
 file.keep_here	この端末に保存
 file.cancel	ダウンロードを中止
 file.copying	コピー中…
-file.install	インストール
 file.limit	上限の 128 MB を超えています。
 file.saved_books	保存した本
 file.up	上へ
@@ -680,10 +677,20 @@ file.folder	フォルダー
 file.saved	保存済み
 file.checking	ファイルを確認中…
 file.no_books	保存した本はありません
-file.unsupported	対応するファイルがありません
 file.books	本
 file.add	+ 新規
 file.available	この端末で利用できます
+file.info	詳細
+file.all	すべて
+file.stars	お気に入り
+file.recent	最近
+file.no_stars	お気に入りはありません
+file.no_recent	最近のファイルはありません
+file.empty_dir	空のフォルダーです
+file.preview	プレビュー
+file.document	文書
+file.star	お気に入りに追加
+file.unstar	お気に入りを解除
 transfer.cancelled	ダウンロードを中止しました。
 transfer.no_card	メモリーカードを使用できません。
 transfer.again	もう一度インストールしてください。

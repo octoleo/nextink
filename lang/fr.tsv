@@ -655,13 +655,11 @@ file.empty	Fichier vide
 file.page	Modifier
 file.more	+ Texte
 file.dirty	Modifications non enregistrées
-file.unknown	Nom inconnu
 file.no_size	Taille inconnue
 file.kb	{n} Ko
 file.mb	{n} Mo
 file.no_card	Impossible de lire la carte.
 file.path	Vérifiez le chemin du dossier.
-file.init	Création du dossier Nextink…
 file.denied	Accès au dossier refusé.
 file.unreadable	Impossible de lire le dossier.
 file.saved_nc	Enregistré dans Nextcloud.
@@ -672,7 +670,6 @@ file.here	Sur cette liseuse
 file.keep_here	Enregistrer sur cette liseuse
 file.cancel	Annuler le téléchargement
 file.copying	Copie…
-file.install	Installer
 file.limit	Limite de 128 Mo dépassée.
 file.saved_books	Livres enregistrés
 file.up	Haut
@@ -680,10 +677,20 @@ file.folder	Dossier
 file.saved	Enregistré
 file.checking	Vérification des fichiers…
 file.no_books	Aucun livre enregistré
-file.unsupported	Aucun fichier compatible
 file.books	Livres
 file.add	+ Créer
 file.available	Disponible sur cette liseuse
+file.info	Détails
+file.all	Fichiers
+file.stars	Favoris
+file.recent	Récents
+file.no_stars	Aucun favori
+file.no_recent	Aucun fichier récent
+file.empty_dir	Ce dossier est vide
+file.preview	Aperçu
+file.document	Document
+file.star	Ajouter aux favoris
+file.unstar	Retirer des favoris
 transfer.cancelled	Téléchargement annulé.
 transfer.no_card	Aucune carte mémoire disponible.
 transfer.again	Réessayez l’installation.

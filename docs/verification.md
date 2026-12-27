@@ -6,6 +6,25 @@ Run the commands in the [README](../README.md). The test harness loads the produ
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
 
+## Version 0.6.0
+
+The file browser tests exercise the production controllers, request builders, display lists and input handlers. The tests include all 11 locales and four reader profiles. They cover path validation, cross-account responses, conditional writes, star updates, Recent, cache eviction, page jumps, compact listings, QR links and cancellation. The host adapter keeps large card files outside the 2 MiB script heap. An image stub checks decoder arguments and release of runtime images.
+
+A separate integration run used an isolated Nextcloud 32.0.15 instance over HTTPS. It used real server responses and a simulated reader with a 2 MiB Lua limit. The following checks passed.
+
+- Touch and Classic button navigation both opened the account root, browsed nested folders, added and removed a favourite, read Recent, created a folder and edited Markdown. Paths included Unicode, spaces, an ampersand and a number sign.
+- A second account opened a read-only share without getting creation or edit controls. A concurrent change returned HTTP 412 and **Save as…** preserved both drafts.
+- Listings of 124 and 850 files paged forward without duplicates and back to the start. With the 850-file folder open, jumping from page 1 to 170 required one more request. Returning to the cached first page required none.
+- The default server provided a PNG and an OpenDocument spreadsheet preview. An unavailable PDF preview left the browser link accessible. With PDF and Office providers enabled on the disposable server, a PDF, DOCX, XLSX and PPTX each returned a decodable PNG. The host adapter verified the image bytes and dimensions. Physical contrast and refresh speed still need a reader check.
+- An EPUB reached the simulated shelf. A 9,600,000-byte text file matched the original after three byte ranges. Cancelling after one range left no staged file or partial book. The offline book list showed the completed copy.
+
+### Reader checks
+
+1. Install over the existing app and verify **0.6.0** on **Account**. Confirm a remembered login survives. Browse the root, a shared folder and an existing folder named `Nextink` if present.
+2. Use the keys on Classic and touch on Pro. Check page jumps, Back, Up and Refresh. Compare Favourites and Recent with Nextcloud in a browser.
+3. Preview a photograph and a PDF. Check the QR code on a phone. Verify the phone must have access, and opening a preview leaves the card unchanged.
+4. Save one book and one picture, then verify the original stays on Nextcloud and the copy appears in the intended reader folder. Check offline reading, sleep image selection and transfer cancellation.
+
 ## Version 0.5.0
 
 The localization tests run the production Lua with 11 reader languages at all four target profiles. They compare the version on sign-in and Account against the package manifest. They check QR sign-in, touch and direction-key navigation, the Apps menu, Notes, task entry, the date picker and untranslated user content. Calendar tests check localized actions, desktop timelines and a private event appearing as a translated busy slot on the sleep screen. Separate checks enforce the 32 KiB language file limit, equal key sets and placeholders, input and reader action byte limits, language fallback, plural forms and date labels.

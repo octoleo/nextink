@@ -12,10 +12,11 @@ function M.destination(path)
     return formats[path:lower():match("%.([%w]+)$")]
 end
 function M.decorate(c,a,f)
+    if f.folder or not f.path then return end
     f.ext=f.name:lower():match("%.([%w]+)$")
     f.text=f.ext=="md" or f.ext=="txt"
     f.dest=formats[f.ext]
-    if f.dest then
+    if f.dest and not f.copy and f.read~=false then
         local raw=a.account.base.."\0"..f.path.."\0"..(f.tag or tostring(f.bytes))
         local id=c.hex:encode(c.hash:sha256(raw)):sub(1,14)
         local title=f.name:sub(1,-#f.ext-2):gsub('[%c/\\:*?"<>|~]'," "):gsub("%s+"," "):gsub("^[. ]+","")
@@ -29,7 +30,6 @@ function M.decorate(c,a,f)
             if not f.bytes or folder:size(f.copy)==f.bytes then f.installed=true break end
         end
     end
-    return f.text or f.dest
 end
 local function valid(ext,h)
     if not h or #h==0 then return false end
@@ -76,7 +76,7 @@ function M.install(a,c,b)
     local f=b.current
     local dir=f.dest and c.files:folder(f.dest)
     local function fail(msg) a.notice=msg a:render(c) end
-    if not f.path or not f.copy or not dir then return fail(tr("transfer.no_card")) end
+    if not f.path or f.read==false or not f.copy or not dir then return fail(tr("transfer.no_card")) end
     if dir:exists(f.copy) then return fail(tr("help.transfer.exists")) end
     local bytes=f.bytes
     if bytes and (bytes<=0 or bytes>max) then return fail(tr("help.transfer.max")) end
@@ -136,7 +136,7 @@ function M.install(a,c,b)
         local stop=split and math.min(start+part,bytes)-1
         local span=split and start.."-"..stop
         local target=temp(t,i)
-        a:fetch(x,"davDownload",{method="GET",path=f.path,tag=f.tag,download=target,
+        a:fetch(x,"davDownload",{root=b.root,path=f.path,tag=f.tag,download=target,
             optional=true,range=span and "bytes="..span or nil},function(y,r)
             if r.error then
                 return done(a,y,b,r.status==412 and tr("help.transfer.changed") or

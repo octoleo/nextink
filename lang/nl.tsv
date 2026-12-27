@@ -655,13 +655,11 @@ file.empty	Leeg bestand
 file.page	Bewerken
 file.more	+ Tekst
 file.dirty	Niet-opgeslagen wijzigingen
-file.unknown	Onbekende naam
 file.no_size	Grootte onbekend
 file.kb	{n} kB
 file.mb	{n} MB
 file.no_card	Kan de kaart niet lezen.
 file.path	Controleer het pad naar de map.
-file.init	Map Nextink aanmaken…
 file.denied	Geen toegang tot deze map.
 file.unreadable	Kan deze map niet lezen.
 file.saved_nc	Opgeslagen in Nextcloud.
@@ -672,7 +670,6 @@ file.here	Op deze e-reader
 file.keep_here	Opslaan op deze e-reader
 file.cancel	Download annuleren
 file.copying	Kopiëren…
-file.install	Installeren
 file.limit	Groter dan de limiet van 128 MB.
 file.saved_books	Opgeslagen boeken
 file.up	Hoger
@@ -680,10 +677,20 @@ file.folder	Map
 file.saved	Opgeslagen
 file.checking	Bestanden controleren…
 file.no_books	Geen opgeslagen boeken
-file.unsupported	Geen ondersteunde bestanden
 file.books	Boeken
 file.add	+ Nieuw
 file.available	Beschikbaar op deze e-reader
+file.info	Details
+file.all	Alles
+file.stars	Favorieten
+file.recent	Recent
+file.no_stars	Nog geen favorieten
+file.no_recent	Geen recente bestanden
+file.empty_dir	Deze map is leeg
+file.preview	Voorbeeld
+file.document	Document
+file.star	Favoriet maken
+file.unstar	Uit favorieten
 transfer.cancelled	Download geannuleerd.
 transfer.no_card	Geen geheugenkaart beschikbaar.
 transfer.again	Probeer opnieuw te installeren.

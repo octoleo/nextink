@@ -8,7 +8,7 @@ Connect an Xteink reader directly to your Nextcloud server over HTTPS. One QR si
 
 ## Devices and languages
 
-Nextink 0.5.0 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licorice) firmware with XTApp API 2.40 or later. Use touch on X4 Pro, NEO and X6. X4 Classic works with direction keys, OK and Back. Desk widgets depend on the reader's Dynamic Desk support.
+Nextink 0.6.0 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licorice) firmware with XTApp API 2.40 or later. Use touch on X4 Pro, NEO and X6. X4 Classic works with direction keys, OK and Back. Desk widgets depend on the reader's Dynamic Desk support.
 
 The interface follows the reader's system language. The package includes English, 简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Русский, Français, Nederlands, Deutsch, 日本語, Español, Italiano and Svenska. Other languages fall back to English. Change the language in the reader settings and reopen Nextink. Open Calendar and Tasks to refresh saved previews. Your account stays paired. Keyboard layouts and fonts depend on the firmware.
 
@@ -45,11 +45,18 @@ In the Xteink reader, select a word or passage and choose **Clip for Nextink Not
 
 ## Files
 
-**Files** looks for a single folder named `Nextink` in your Nextcloud home. It creates the folder when the server reports that it is missing. Replacing the folder with a new one of the same name works on the next refresh. You can navigate and create subfolders inside it. Nextink does not list your entire home.
+**Files** opens at the root of your Nextcloud account. Browse folders, incoming shares and external storage mounted in Files. Your server controls what you can see and change. If a folder named `Nextink` already exists, it behaves like any other folder. The app leaves it untouched and never creates one automatically.
+
+- **All files** returns to the root. **Up** opens the parent folder. **Back** takes you to the previous view and restores your place. Swipe left or right, use the page controls or press Left and Right on Classic. For lists over ten pages, select the page number to jump directly to a page.
+- **Favourites** lists starred files and folders across your account. Open **Details** to add or remove a favourite when the server supplies that setting. **Recent** shows up to 100 recently changed items from Nextcloud.
+- **Refresh** or a downward swipe reloads the listing. Nextink fetches one folder at a time. It keeps up to three batches of metadata in memory for 45 seconds while Files is open. Leaving Files clears that history.
+- **Preview** asks Nextcloud for a reduced image. A reader with image decoding shows four shades of gray where available and black and white on other panels. A small compatible picture can also be previewed directly in memory. Previewing never places a copy on the card.
+- PDF, Word, spreadsheet, presentation and OpenDocument previews depend on the server’s [preview providers](https://docs.nextcloud.com/server/stable/admin_manual/configuration_files/previews_configuration.html). A provider may return only the first page. **Show QR code** opens the file in Nextcloud on a phone. Sign in there with an account that has access. The link contains no app password and creates no public share.
+- Unrecognized files remain visible. Open one to see the reader limitation and its QR code. To create a folder, choose **+ New → New folder** in a writable directory.
 
 Choose **+ New → New text file**. Enter a name for a Markdown file, or use a `.txt` extension for plain text. **Edit page** changes only the displayed part. **+ Text** appends to the end. Select **Save** to upload. A new name must be unused. An existing file must match the server version you opened. If versions differ, **Save as…** keeps both.
 
-Select a file and confirm **Install** or **Save** to copy a specific version from Nextcloud to the card. The original stays on the server. Nextink uses a short identifier in the card filename to distinguish versions.
+Select a supported file and confirm **Save** to copy that version from Nextcloud to the card. The original stays on the server. Nextink uses a short identifier in the card filename to distinguish versions.
 
 | Type | Card folder | Next step |
 | --- | --- | --- |
@@ -182,7 +189,8 @@ Install compatible firmware before testing. The reader needs a valid clock and a
 The server must expose [Login Flow v2](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2). Calendar uses [CalDAV](https://www.rfc-editor.org/rfc/rfc4791) at the installation’s `remote.php/dav/`. For chat, enable the Talk capabilities [`conversation-v4` and `chat-v2`](https://github.com/nextcloud/spreed/blob/stable35/docs/capabilities.md). The API is named `spreed`. See the official [conversation](https://github.com/nextcloud/spreed/blob/stable35/docs/conversation.md), [chat](https://github.com/nextcloud/spreed/blob/stable35/docs/chat.md) and [participant](https://github.com/nextcloud/spreed/blob/stable35/docs/participant.md) references.
 
 - Tasks uses CalDAV VTODO. The [Notes app](https://github.com/nextcloud/notes) must support the v1 API. Mail needs the OCS account, mailbox and message APIs, tested with Mail 5.9.3. No IMAP or SMTP credentials are entered on the reader. Files uses WebDAV under the authenticated user ID.
-- Files shows up to 192 supported entries per folder. UTF-8 Markdown and text are editable up to 64 KiB. Notes allow up to 24 KiB of editable content. Files over 8 MiB need HTTP byte ranges and a strong ETag, with a 128 MiB maximum. Mail lists at most 120 messages per inbox. A message or note that exceeds response limits may need to be opened in Nextcloud.
+- Files uses Nextcloud’s WebDAV pagination in batches of 50 entries with five visible rows. Sorting is local to each batch. Servers without pagination may exceed the response limit even after the compact listing retry. Very long paths are subject to the reader’s 1,024-byte URL limit. Oversized or unsafe paths can result in a partial listing.
+- UTF-8 Markdown and plain text can be read up to 128 KiB and edited up to 64 KiB. Notes allow up to 24 KiB of editable content. Files over 8 MiB need HTTP byte ranges and a strong ETag, with a 128 MiB maximum. Mail lists at most 120 messages per inbox. A message or note that exceeds response limits may need to be opened in Nextcloud.
 - Calendar displays timed events using the reader's current UTC offset. Nextcloud expands recurring events. All-day dates stay fixed. Check times across daylight-saving transitions and after travel. The reader does not have a database of future local time-zone rules.
 - The reader can list up to 32 calendars and handle up to 320 expanded events per calendar window, subject to memory and size limits. Oversized reports split into smaller ranges. Select fewer calendars if you see partial results. The external preview keeps up to 96 events around the current week with summary counts for the month. Very busy schedules show a limited view. Desk timelines expire when their available data runs out.
 - The host accepts one request at a time and keeps at most 128 KiB per HTTP response. Nextink requests gzip, retries large lists without previews where supported, and shrinks oversized history pages. Servers that still exceed the response or memory limits, and accounts with over 400 rooms, can exceed reader capacity.
