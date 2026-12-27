@@ -1,5 +1,5 @@
 {"frame":true,"nodes":[
-  {"type":"text","x":18,"y":6,"w":287,"h":46,"value":"Today's tasks","style":"title","valign":"middle"},
+  {"type":"text","x":18,"y":6,"w":287,"h":46,"field":"title","style":"title","valign":"middle"},
   {"type":"text","x":300,"y":8,"w":120,"h":44,"field":"count","align":"right","style":"caption","valign":"middle"},
   {"type":"line","x":18,"y":55,"w":404,"h":2},
   {"type":"text","x":24,"y":66,"w":392,"h":134,"field":"empty","align":"center","valign":"middle","lines":3,"style":"label"},

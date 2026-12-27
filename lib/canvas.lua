@@ -1,5 +1,6 @@
 -- Construct a small, immutable display list outside on_draw. Hit targets use
 -- exactly the same rectangles as the drawn controls.
+local tr = require("lib.locale").t
 local Icons = require("lib.icons")
 local C = {}
 C.__index = C
@@ -8,7 +9,7 @@ function C.fonts(ctx)
     ctx.budget:extend()
     local scale = math.min(ctx.screen.width * 100 // 480, ctx.screen.height * 100 // 800)
     local f = {}
-    for name, size in pairs({small = 20, meta = 22, body = 25, chat = 27, title = 33, brand = 50}) do
+    for name, size in pairs({compact = 17, small = 20, meta = 22, body = 25, chat = 27, title = 33, brand = 50}) do
         f[name] = ctx.fonts:size((size * scale + 50) // 100)
     end
     return f
@@ -24,7 +25,7 @@ function C.new(ctx, a)
     return setmetatable({
         w = w, h = h - inset.bottom, top = inset.top, p = p, x = left,
         inner = w - left - margin - inset.right, mid = w // 2,
-        f = a.fonts, now = ctx.clock:now(), ops = {}, hits = {}, focus = a.focus,
+        fitLabels = ctx.i18n.locale ~= "en", f = a.fonts, now = ctx.clock:now(), ops = {}, hits = {}, focus = a.focus,
         focused = a.keys, pointer = ctx.input.pointer, keyboard = ctx.input.keyboard_h,
         icon = a.icon, logo = a.logo, images = a.images, resources = ctx.package
     }, C)
@@ -47,13 +48,34 @@ function C:rule(y, thick)
     self:line(self.x, y, self.x + self.inner - 1, y, thick)
 end
 
+-- Fit translated controls during layout, before on_draw. Use only sizes
+-- already opened for this screen. Long user content keeps its reading size.
+local smaller = {brand="title", title="chat", chat="body", body="meta", meta="small", small="compact"}
+local function fit(s, name, text, w, h, bold, multiline)
+    local f = s.f[name]
+    if not s.fitLabels or #text > 512 or #text * f.line_height < w then return f end
+    local opts = {bold = bold or false, wrap = "word", line_gap = s.p(3)}
+    while smaller[name] and s.f[smaller[name]] do
+        if multiline then
+            local _, _, bytes = f:layout(text, w, h, opts)
+            if not bytes or bytes >= #text then break end
+        else
+            local width = f:measure(text, {bold = opts.bold})
+            if not width or width <= w then break end
+        end
+        name = smaller[name]
+        f = s.f[name]
+    end
+    return f
+end
+
 function C:text(text, x, y, w, h, font, bold, align, color, multiline)
     if not text or text == "" or h < 1 or w < 1 then return end
     if (not align or align == "left") and Icons.has(text) then
         return Icons.flow(self, text, x, y, w, h, font or "body", bold or false, color or 15, self.p(3), not multiline)
     end
     self:add("text_box", x, y, w, h, text, {
-        font = self.f[font or "body"], bold = bold or false, color = color or 15,
+        font = fit(self, font or "body", text, w, h, bold, multiline), bold = bold or false, color = color or 15,
         align = align or "left", valign = "middle", wrap = multiline and "word" or "none",
         overflow = "ellipsis", line_gap = self.p(3)
     })
@@ -135,7 +157,7 @@ function C:draw(ctx, g)
             local _, err = g:text_box(table.unpack(op, 2))
             if err then
                 -- The host rejects right-to-left strings on current firmware.
-                g:text_box(op[2], op[3], op[4], op[5], "[Unsupported text]", op[7])
+                g:text_box(op[2], op[3], op[4], op[5], tr("ui.unsupported"), op[7])
             end
         else
             g[op[1]](g, table.unpack(op, 2))

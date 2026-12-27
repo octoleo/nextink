@@ -1,5 +1,6 @@
 -- The calendar projection contains no chat text, credentials or descriptions.
 -- Saved only for readers with a saved login. Hidden titles never reach a face.
+local tr = require("lib.locale").t
 local D = require("lib.dates")
 local I = require("lib.ical")
 local Art = require("lib.calendar_art")
@@ -39,6 +40,7 @@ function F.read(ctx)
     local sheet=ctx.json:decode(content)
     if type(sheet)~="table" or type(sheet.events)~="table" or type(sheet.first)~="number"
         or type(sheet.titles)~="boolean" or sheet.titles~=(ctx.state.faceTitles==true) then return end
+    if (sheet.locale or "en")~=ctx.i18n.locale then return end
     if sheet.offset~=ctx.clock:now().offset_minutes or sheet.filter~=selection(ctx) then return end
     return sheet
 end
@@ -105,7 +107,7 @@ function F.unchanged(ctx,old,book)
 end
 
 local function display(ctx,e)
-    return ctx.state.faceTitles and not e.private and I.cut(e.title:gsub("%s+"," "),96) or "Busy"
+    return ctx.state.faceTitles and not e.private and I.cut(e.title:gsub("%s+"," "),96) or tr("face.busy")
 end
 -- Reserve space for the first items of every day, then favor upcoming
 -- events. A full week of past meetings must not displace today's reminder.
@@ -145,7 +147,7 @@ function F.project(ctx,data,old)
     local first,last=D.window(day)
     if data.first>first or data.last<last then return end
     local t=D.now(clock)
-    local sheet={day=day,minute=t,checked=data.checked or t,revision=data.revision,first=data.first,last=data.last,
+    local sheet={day=day,locale=ctx.i18n.locale,minute=t,checked=data.checked or t,revision=data.revision,first=data.first,last=data.last,
         offset=data.offset,discovered=data.discovered,filter=selection(ctx),counts={},events={},invitations=0,
         changes={},known={},titles=ctx.state.faceTitles==true}
     if old and (old.titles~=sheet.titles or old.offset~=sheet.offset or old.filter~=sheet.filter or
@@ -227,7 +229,7 @@ function F.project(ctx,data,old)
                 if entry.id and entry.finish>t and not sheet.known[entry.id] then
                     -- The event may have become private, been removed or
                     -- moved out of view. Never repeat its former title.
-                    change(entry.id,"Removed","Event no longer listed",entry.start)
+                    change(entry.id,"Removed",tr("face.gone"),entry.start)
                 end
             end
         end
@@ -310,15 +312,16 @@ function F.alerts(ctx,list)
     end
     return out
 end
+local changes={Added="face.add",Removed="face.remove",Changed="face.change"}
 function F.stream(sheet,clock)
     local rows={}
     if not sheet then return rows end
     local t=D.now(clock)
     local used={}
-    local function add(label,title,time,id)
+    local function add(label,title,time,id,kind)
         if #rows>=12 or id and used[id] then return end
         if id then used[id]=true end
-        rows[#rows+1]={label=label,title=title,time=time}
+        rows[#rows+1]={label=label,title=title,time=time,kind=kind}
     end
     for _,a in ipairs(sheet.alerts or {}) do
         if t-a.at<=180 then
@@ -328,26 +331,28 @@ function F.stream(sheet,clock)
                     if e.alarm==a.alarm and e.finish>t then match=e break end
                 end
             end
-            if match then add("Reminder",match.title,D.when(match,t//1440,clock),match.id)
-            elseif not a.alarm then add("Reminder","Calendar notification",D.time(a.at,clock)) end
+            if match then add(tr("cal.remind"),match.title,D.when(match,t//1440,clock),match.id,"reminder")
+            elseif not a.alarm then add(tr("cal.remind"),tr("face.alert"),D.time(a.at,clock),nil,"reminder") end
         end
     end
     for _,e in ipairs(sheet.events) do
         if not e.all and e.finish>t and e.start<=t+15 then
-            add(e.start<=t and "Now" or "In "..(e.start-t).." min",e.title,D.time(e.start,clock),e.id)
+            local active=e.start<=t
+            add(active and tr("time.now") or tr("face.in",{n=e.start-t}),
+                e.title,D.time(e.start,clock),e.id,active and "now" or "soon")
         end
     end
     for _,e in ipairs(sheet.events) do
         if e.invited and e.finish>t then
-            add("Invitation",e.title,D.label(e.start//1440),e.id)
+            add(tr("cal.invitation"),e.title,D.label(e.start//1440),e.id,"invitation")
         end
     end
     for _,e in ipairs(sheet.changes) do
-        if t-e.at<=120 then add(e.kind,e.title,D.label(e.start//1440),e.id) end
+        if t-e.at<=120 and changes[e.kind] then add(tr(changes[e.kind]),e.title,D.label(e.start//1440),e.id) end
     end
     for _,e in ipairs(sheet.events) do
         if not e.invited and (e.all and e.finish>t or e.start>t+15) then
-            add(e.start//1440<=t//1440 and "Today" or D.label(e.start//1440),e.title,D.when(e,t//1440,clock),e.id)
+            add(e.start//1440<=t//1440 and tr("time.today") or D.label(e.start//1440),e.title,D.when(e,t//1440,clock),e.id)
         end
     end
     return rows
@@ -370,7 +375,7 @@ function F.schedule(a,ctx,sheet,owner)
         if not account or a.account~=account or c.state.noWidgets
             or sheet.titles~=(c.state.faceTitles==true) or sheet.filter~=selection(c) then return end
         if F.publish(c,sheet) then a.published=sheet
-        else owner.faceProblem="Could not update all widgets." end
+        else owner.faceProblem=tr("face.partial") end
     end)
 end
 

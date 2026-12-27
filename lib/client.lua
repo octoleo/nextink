@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local Session = require("lib.session")
 local Api = require("lib.api")
 local Talk = require("lib.talk")
@@ -51,7 +52,7 @@ function Client:stop()
         self.job = nil
     end
     if self.reaction and self.reaction.active then
-        self.reaction.active, self.reaction.status = false, "Unconfirmed"
+        self.reaction.active, self.reaction.status = false, tr("ui.unconfirmed")
     end
     self.busy = false
 end
@@ -112,10 +113,10 @@ function Client:fetch(ctx, op, args, done)
             elseif reply.status == 429 then pause = 60000 end
             if reply.code == "io_error" then req.headers["Connection"] = "close" end
             local status
-            if reply.status == 429 then status = "Server busy. Retrying…"
+            if reply.status == 429 then status = tr("net.retry")
             elseif reply.code == "no_network" then
-                status = c.device:radios().wifi_connected and "Retrying Nextcloud…" or "Reconnecting to Wi-Fi…"
-            elseif job.failures >= 2 then status = "Reconnecting…"
+                status = c.device:radios().wifi_connected and tr("net.cloud") or tr("net.rejoin")
+            elseif job.failures >= 2 then status = tr("net.connect")
             end
             if status and self.reconnecting ~= status then
                 self.reconnecting = status
@@ -144,7 +145,7 @@ function Client:fetch(ctx, op, args, done)
         self.job, self.reconnecting = nil, nil
         if op:sub(1,3) ~= "dav" and op:sub(1,2) ~= "nc" and op ~= "reminders" and op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
             self.sending = false
-            self:clear(c, "Login expired. Scan a new code to reconnect.")
+            self:clear(c, tr("auth.expired"))
             return
         end
         if op:sub(1,3) ~= "dav" and reply.headers and self.account and self.account.authorization then
@@ -292,23 +293,23 @@ function Client:clear(ctx, message)
     if not require("lib.faces").clear(ctx) then ok=false end
     self.remember, self.address = false, ""
     self:forgetContent()
-    if not ok then message = "Could not erase saved login. Revoke it in Nextcloud Security and check the card." end
+    if not ok then message = tr("auth.revoke") end
     self:setup(ctx, message)
 end
 
 function Client:logout(ctx)
     local localOnly = not self.account or not self.account.authorization
-    if localOnly then return self:clear(ctx, "Saved login removed. Check your devices in Nextcloud Security.") end
-    self.title, self.cancel = "Signing out…", false
-    self:screen(ctx, "wait", nil, "Removing this reader from Nextcloud.")
+    if localOnly then return self:clear(ctx, tr("auth.removed")) end
+    self.title, self.cancel = tr("auth.leaving"), false
+    self:screen(ctx, "wait", nil, tr("auth.detach"))
     -- Erase locally first, including if the user powers off mid-request.
     local erased = Session.forget(ctx)
     if not require("lib.faces").clear(ctx) then erased=false end
     self:forgetContent()
     self:fetch(ctx, "logout", {}, function(c, r)
         local success = not r.error or r.status == 401
-        local msg = success and "Signed out." or "Signed out here. Revoke Nextink under Security in Nextcloud."
-        if not erased then msg = "Check the card and revoke Nextink in Nextcloud Security." end
+        local msg = success and tr("auth.done") or tr("auth.here")
+        if not erased then msg = tr("auth.check") end
         self:clear(c, msg)
     end)
 end
@@ -316,21 +317,21 @@ end
 function Client:connect(ctx)
     local base = Session.base(self.address)
     if not base then
-        self.notice = "Check the domain, port or folder. Try a name like cloud.example.com."
+        self.notice = tr("auth.invalid")
         self.focus = "address"
         self:render(ctx)
         return
     end
     self.address = base:sub(9)
     self.account = {base = base}
-    self.title, self.cancel = "Getting a code…", true
+    self.title, self.cancel = tr("auth.fetch"), true
     self:screen(ctx, "wait", "back", self.address)
     self:fetch(ctx, "login", {}, function(c, r)
         local pair = Session.pair(base, r.data)
-        if not pair then return self:setup(c, r.error or "Untrusted login links. Check the exact HTTPS server address.") end
+        if not pair then return self:setup(c, r.error or tr("auth.unsafe")) end
         local side = math.min(c.screen.width * 352 // 480, c.screen.height * 352 // 800)
         local qr = c.qr:encode(pair.login, {size = side, ecc = "medium"})
-        if not qr then return self:setup(c, "Approval link is too long for a QR code.") end
+        if not qr then return self:setup(c, tr("auth.long")) end
         pair.login = nil
         self.qr, self.pair, self.started, self.minutes = qr, pair, c.clock:millis(), 20
         c.device:keep_awake(1200000)
@@ -342,7 +343,7 @@ end
 function Client:poll(ctx)
     local remaining = 1200000 - elapsed(ctx, self.started)
     if remaining <= 0 then
-        return self:setup(ctx, "This code expired. Choose Show QR code for a fresh one.")
+        return self:setup(ctx, tr("auth.old"))
     end
     self:fetch(ctx, "poll", self.pair, function(c, r)
         if r.waiting or r.error then
@@ -350,7 +351,7 @@ function Client:poll(ctx)
                 return self:setup(c, r.error)
             end
             local mins = math.max(1, (1200000 - elapsed(c, self.started) + 59999) // 60000)
-            local notice = r.error and "Waiting for the network. Retrying…" or nil
+            local notice = r.error and tr("auth.network") or nil
             if self.minutes ~= mins or self.notice ~= notice then
                 self.minutes, self.notice = mins, notice
                 self:render(c)
@@ -360,7 +361,7 @@ function Client:poll(ctx)
             return
         end
         local account = Session.credential(c, self.account.base, r.data)
-        if not account then return self:setup(c, "Invalid login response. Verify your Nextcloud installation address.") end
+        if not account then return self:setup(c, tr("auth.bad")) end
         self.account = account
         self:capabilities(c, true)
     end)
@@ -369,7 +370,7 @@ end
 function Client:capabilities(ctx, new)
     self:wakeWifi(ctx)
     self.user = self.account.name
-    self.title, self.cancel = "Opening chats…", false
+    self.title, self.cancel = tr("auth.open"), false
     self:screen(ctx, "wait", nil, self.account.base:sub(9))
     self:fetch(ctx, "caps", {}, function(c, r)
         local features = Talk.features(r.data)
@@ -381,26 +382,27 @@ function Client:capabilities(ctx, new)
             return self:openCalendar(c)
         end
         if not features then
-            self:ask(c, "Talk unavailable", r.error or "This account needs Nextcloud Talk with conversation-v4 and chat-v2 support.",
-                "Try again", function(cc) self:capabilities(cc, new) end,
-                function(cc) self:confirmLogout(cc, function(x) self:capabilities(x, new) end) end, "Sign out")
+            self:ask(c, tr("auth.no_talk"), r.error or tr("auth.talk"),
+                tr("ui.retry"), function(cc) self:capabilities(cc, new) end,
+                function(cc) self:confirmLogout(cc, function(x) self:capabilities(x, new) end) end, tr("auth.out"))
             return
         end
         self.features = features
         if new and self.remember and not Session.save(c, self.account) then
             self.remember = false
-            self.warning = "Login could not be saved. This session only."
+            self.warning = tr("auth.temp")
         end
         self:showList(c, false)
     end)
 end
 
 function Client:confirmLogout(ctx, back)
-    self:ask(ctx, "Sign out?", "Remove the login, caches and drafts, then revoke the app password. Files you copied stay on the card.",
-        "Sign out", function(c) self:logout(c) end, back)
+    self:ask(ctx, tr("auth.confirm"), tr("auth.erase"),
+        tr("auth.out"), function(c) self:logout(c) end, back)
 end
 
 function Client.new(ctx)
+    require("lib.locale").init(ctx)
     local a = setmetatable({
         address = "", remember = false, keys = not ctx.input.pointer,
         lastAction = ctx.clock:millis(), failures = 0
@@ -444,9 +446,9 @@ function Client:startSession(ctx)
             a:showList(ctx, false)
         end
     elseif failed then
-        a:ask(ctx, "Login unavailable", "This card's login could not be read on this device. You can remove it and pair again.",
-            "Remove saved login", function(c) a:clear(c, "Use a new QR code to connect.") end,
-            function(c) c:quit() end, "Exit")
+        a:ask(ctx, tr("auth.failed"), tr("auth.card"),
+            tr("auth.remove"), function(c) a:clear(c, tr("auth.pair")) end,
+            function(c) c:quit() end, tr("ui.exit"))
     else
         a:setup(ctx)
     end
@@ -551,7 +553,7 @@ function Client:loadList(ctx, manual)
             ok, rooms = pcall(Talk.rooms, r.data, self.features,
                 self.previews and not browse and not self.compact, c.clock:now().epoch_sec, browse and self.rooms)
             if not ok or not rooms then
-                r.large, r.error, rooms = true, "Too many chats to display.", nil
+                r.large, r.error, rooms = true, tr("chat.too_many"), nil
             end
         end
         self.busy = false
@@ -591,9 +593,9 @@ function Client:loadList(ctx, manual)
             end
             self.notice = self.warning
             self.warning = nil
-            if self.compact and self.previews and not browse then self.notice = self.notice or "Compact view for large accounts." end
+            if self.compact and self.previews and not browse then self.notice = self.notice or tr("help.chat.compact") end
         else
-            self.notice = r.large and "Room list exceeds reader capacity." or r.error
+            self.notice = r.large and tr("help.chat.room_cap") or r.error
         end
         if changed or manual or initial or notice ~= self.notice then self:render(c) end
         self:arrangeExpiry(c)
@@ -641,13 +643,13 @@ function Client:setRemember(ctx)
             if not require("lib.faces").clear(ctx) then ok=false end
         elseif self.calOnly then ctx.state.calendarOnly=true end
     end
-    self:accountPage(ctx, not ok and "Could not update storage. Check your card." or nil)
+    self:accountPage(ctx, not ok and tr("card.update") or nil)
 end
 
 function Client:chooseGroup(ctx, room)
     local function back(c) self:showList(c, true, true) end
     local function join(c, password)
-        self.title, self.cancel = "Joining group…", false
+        self.title, self.cancel = tr("group.wait"), false
         self:screen(c, "wait", nil, room.name)
         self:fetch(c, "join", {room = room.token, password = password}, function(cc, r)
             if not r.error then
@@ -658,13 +660,13 @@ function Client:chooseGroup(ctx, room)
                 end
                 return self:showList(cc, false)
             end
-            self:ask(cc, "Could not join", r.status == 403 and "Check the group password and your access." or r.error,
-                nil, nil, back, "Back to groups")
+            self:ask(cc, tr("group.error"), r.status == 403 and tr("help.group.check") or r.error,
+                nil, nil, back, tr("group.back"))
         end)
     end
-    self:ask(ctx, "Join this group?", room.name, "Join group", function(c)
+    self:ask(ctx, tr("group.ask"), room.name, tr("group.join"), function(c)
         if not room.password then return join(c) end
-        local _, err = c.input:text({title = "Group password", secret = true, max_bytes = 128}, function(cc, v)
+        local _, err = c.input:text({title = tr("group.pass"), secret = true, max_bytes = 128}, function(cc, v)
             if not v then return back(cc) end
             join(cc, v)
         end)

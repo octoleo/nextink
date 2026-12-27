@@ -1,5 +1,6 @@
 -- Move a specifically chosen version into a native card folder. Download
 -- first to unique temporary names, never directly over a user's file.
+local tr = require("lib.locale").t
 local T=require("lib.talk")
 local M={}
 local formats={epub="Pushed Books",txt="Pushed Books",xtc="Pushed Books",xtch="Pushed Books",
@@ -62,40 +63,40 @@ end
 local function done(a,c,b,msg)
     b.writing,b.downloading,b.progress=false,false,nil
     c.device:keep_awake(0)
-    if not M.cleanup(c) then msg="Check the card for temporary files." end
+    if not M.cleanup(c) then msg=tr("help.transfer.temp") end
     a.notice=msg
     a:render(c)
 end
 function M.cancel(a,c,b)
     if not b.downloading then return end
     a:stop()
-    done(a,c,b,"Download cancelled.")
+    done(a,c,b,tr("transfer.cancelled"))
 end
 function M.install(a,c,b)
     local f=b.current
     local dir=f.dest and c.files:folder(f.dest)
     local function fail(msg) a.notice=msg a:render(c) end
-    if not f.path or not f.copy or not dir then return fail("No storage card available.") end
-    if dir:exists(f.copy) then return fail("File already exists. Check the card.") end
+    if not f.path or not f.copy or not dir then return fail(tr("transfer.no_card")) end
+    if dir:exists(f.copy) then return fail(tr("help.transfer.exists")) end
     local bytes=f.bytes
-    if bytes and (bytes<=0 or bytes>max) then return fail("Choose a file of up to 128 MB.") end
+    if bytes and (bytes<=0 or bytes>max) then return fail(tr("help.transfer.max")) end
     local split=bytes and bytes>8388608
-    if split and not f.tag then return fail("This server cannot verify large downloads.") end
+    if split and not f.tag then return fail(tr("help.transfer.verify")) end
     local nonce=c.random:bytes(12)
-    if not nonce or not M.cleanup(c) then return fail("Check the storage card.") end
+    if not nonce or not M.cleanup(c) then return fail(tr("card.check")) end
     local t={id=c.hex:encode(nonce),n=split and (bytes+part-1)//part or 1}
     for i=1,t.n do
-        if c.files:exists(temp(t,i)) then return fail("Try installing again.") end
+        if c.files:exists(temp(t,i)) then return fail(tr("transfer.again")) end
     end
     c.state.transfer=t
-    if not c:save_state() then c.state.transfer=nil return fail("Check the storage card.") end
+    if not c:save_state() then c.state.transfer=nil return fail(tr("card.check")) end
     b.writing,b.downloading,a.focus=true,true,"back"
     local function progress(x,s)
         if a.notice==s then return end
         a.notice=s
         a:render(x)
     end
-    local function problem(x) done(a,x,b,"Copy interrupted. Check the storage card.") end
+    local function problem(x) done(a,x,b,tr("help.transfer.interrupted")) end
     -- Each callback copies at most 128 KB, releasing the heap and
     -- allowing the display to update between blocks.
     local pos=0
@@ -123,14 +124,14 @@ function M.install(a,c,b)
             if dir:size(f.copy)~=bytes then return problem(x) end
             f.installed=true
             a.focus="openFile"
-            return done(a,x,b,f.ext=="xtapp" and "Saved. Install it from Downloads." or "Saved to "..f.dest..".")
+            return done(a,x,b,f.ext=="xtapp" and tr("help.transfer.install") or tr("transfer.saved",{folder=f.dest}))
         end
-        progress(x,"Copying  "..math.floor(pos*10.0/bytes)*10 .."%")
+        progress(x,tr("transfer.copy",{n=math.floor(pos*10.0/bytes)*10}))
         a:later(x,1,copy)
     end
     local function fetch(x,i)
         x.device:keep_awake(120000)
-        progress(x,split and "Downloading  "..i.." / "..t.n or "Downloading…")
+        progress(x,split and tr("transfer.progress",{part=i,total=t.n}) or tr("transfer.downloading"))
         local start=(i-1)*part
         local stop=split and math.min(start+part,bytes)-1
         local span=split and start.."-"..stop
@@ -138,22 +139,22 @@ function M.install(a,c,b)
         a:fetch(x,"davDownload",{method="GET",path=f.path,tag=f.tag,download=target,
             optional=true,range=span and "bytes="..span or nil},function(y,r)
             if r.error then
-                return done(a,y,b,r.status==412 and "File changed. Refresh first." or
-                    r.large and "Check range support and storage." or "Download failed. Check Wi-Fi and storage.")
+                return done(a,y,b,r.status==412 and tr("help.transfer.changed") or
+                    r.large and tr("help.transfer.ranges") or tr("help.transfer.failed"))
             end
             if split and (r.status~=206 or r.headers["content-range"]~="bytes "..span.."/"..bytes)
                 or not split and r.status~=200 then
-                return done(a,y,b,"This server did not return the right range.")
+                return done(a,y,b,tr("help.transfer.wrong"))
             end
             bytes=bytes or r.bytes
             if not bytes or y.files:size(target)~=(split and stop-start+1 or bytes)
                 or i==1 and not valid(f.ext,y.files:read(target,0,512)) then
-                return done(a,y,b,"Check the file type and size in Nextcloud.")
+                return done(a,y,b,tr("help.transfer.check"))
             end
             if i<t.n then return fetch(y,i+1) end
             if y.gc then y.gc:collect() end
             b.downloading=false
-            progress(y,"Copying to "..f.dest.."…")
+            progress(y,tr("transfer.destination",{folder=f.dest}))
             a:later(y,1,copy)
         end)
     end
@@ -161,14 +162,14 @@ function M.install(a,c,b)
 end
 local function launch(a,c,b,target,opts)
     if not c.system:can_open(target,opts) then
-        a.notice="Open "..b.current.dest.." from the reader."
+        a.notice=tr("transfer.open",{folder=b.current.dest})
         return a:render(c)
     end
     if a.remember then c.state.reopenFiles=true c:save_state() end
     local _,err=c.system:open(target,opts)
     if err then
         c.state.reopenFiles=nil
-        a.notice="Could not open the system page."
+        a.notice=tr("help.transfer.page")
         a:render(c)
     end
 end

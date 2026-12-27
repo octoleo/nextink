@@ -1,14 +1,15 @@
 -- Nextcloud Notes v1. List metadata only, then load the requested body.
 -- Keep every draft and fetched note in RAM, behind the optional entry lock.
+local tr = require("lib.locale").t
 local U=require("lib.section_ui")
 local Text=require("lib.talk")
 local N={}
 local function set(a,c,p,focus,msg) U.page(a,c,p,focus,msg) end
 local function errorText(r)
-    if r.status==404 then return "Enable Nextcloud Notes on your server." end
-    if r.status==401 or r.status==403 then return "This login cannot access Notes." end
-    if r.large then return "Note or list too large for the reader." end
-    return "Notes unavailable. Try Refresh."
+    if r.status==404 then return tr("help.note.enable") end
+    if r.status==401 or r.status==403 then return tr("note.denied") end
+    if r.large then return tr("note.large") end
+    return tr("help.note.retry")
 end
 local function note(t)
     if type(t)~="table" or not Text.id(t.id) or type(t.title)~="string" then return end
@@ -77,13 +78,13 @@ end
 local function open(a,c,b,item)
     if a.job then return end
     b.loading=true
-    a.notice="Opening note…"
+    a.notice=tr("note.open")
     a:render(c)
     a:fetch(c,"ncNote",{optional=true,id=item.id},function(x,r)
         b.loading=false
         local n=not r.error and note(r.data)
         if not n or n.id~=item.id or type(r.data.content)~="string" then
-            a.notice=r.status==404 and "Note removed. Refresh the list." or errorText(r)
+            a.notice=r.status==404 and tr("help.note.gone") or errorText(r)
             return a:render(x)
         end
         merge(b,n)
@@ -102,7 +103,7 @@ local function body(a,c,b,append)
         if append and v:find("%S") then
             v=d.content..(d.content~="" and "\n\n" or "")..v
         elseif append then return end
-        if #v>24576 then a.notice="The reader can edit up to 24 KB." return end
+        if #v>24576 then a.notice=tr("note.limit") return end
         d.content=v
         if d.auto then d.title=Text.line(v:match("[^\n]+") or "",100):gsub("[/\\]","-") end
         a.notice=nil
@@ -110,10 +111,10 @@ local function body(a,c,b,append)
     end
     local current=append and "" or d.content
     if not U.editable(c,current) then
-        a.notice="Use Add text for a longer note."
+        a.notice=tr("help.note.extend")
         return a:render(c)
     end
-    U.compose(a,c,b,append and "Add text" or "Note text",current,apply)
+    U.compose(a,c,b,append and tr("file.append") or tr("note.text"),current,apply)
 end
 local function form(a,c,b,n)
     a:stop()
@@ -130,7 +131,7 @@ local function clipping(a,c,b)
     local items=c.inbox:list(1)
     local item=items and items[1]
     if not item or item.action~="clip" then
-        a.notice="Cannot read this clip."
+        a.notice=tr("note.bad")
         return a:render(c)
     end
     local book=Text.line(item.book_title,200)
@@ -151,25 +152,25 @@ local function acknowledge(c,b)
 end
 local function save(a,c,b)
     local d,old=b.draft,b.selected
-    if not d.content:find("%S") then a.notice="Write some text first." return a:render(c) end
-    if not d.title:find("%S") then a.notice="Give the note a title." return a:render(c) end
-    if old and (not old.tag or old.readonly) then a.notice="Read only" return a:render(c) end
+    if not d.content:find("%S") then a.notice=tr("note.need_text") return a:render(c) end
+    if not d.title:find("%S") then a.notice=tr("note.need_title") return a:render(c) end
+    if old and (not old.tag or old.readonly) then a.notice=tr("ui.readonly") return a:render(c) end
     local fields={content=d.content}
     if not old or old.title~=d.title then fields.title=d.title end
     if not old or old.category~=d.category then fields.category=d.category end
-    b.writing,a.notice=true,"Saving…"
+    b.writing,a.notice=true,tr("ui.saving")
     a:render(c)
     a:fetch(c,old and "ncUpdate" or "ncCreate",{optional=true,note=fields,id=old and old.id,tag=old and old.tag},function(x,r)
         b.writing=false
         local n=not r.error and note(r.data)
         if not n or old and n.id~=old.id then
             if r.status==412 or r.status==409 or old and r.status==404 then
-                return set(a,x,"conflict","back","The note changed on Nextcloud.")
+                return set(a,x,"conflict","back",tr("note.server"))
             end
             if not r.notStarted and (not r.status or r.status>=500 or r.status<300) then
                 return set(a,x,"uncertain","checkNotes")
             end
-            a.notice="Not saved. Check access and title."
+            a.notice=tr("help.note.failed")
             return a:render(x)
         end
         if #b.entries>=384 and not old then table.remove(b.entries) b.limited=true end
@@ -179,7 +180,7 @@ local function save(a,c,b)
         b.selected,b.draft,b.query=n,nil,nil
         for i,entry in ipairs(b.entries) do if entry.id==n.id then b.index=(i+4)//5 break end end
         local ack=acknowledge(x,b)
-        set(a,x,"read","editNote",ack and "Saved to Nextcloud." or "Saved, but the clip is still on the reader.")
+        set(a,x,"read","editNote",ack and tr("note.saved") or tr("help.note.remains"))
     end)
 end
 local function leaveForm(a,c,b)
@@ -217,16 +218,16 @@ function N.act(a,c,b,id)
     elseif id=="newNote" then form(a,c,b)
     elseif id=="clips" then clipping(a,c,b)
     elseif id=="useClip" then
-        b.draft={title=b.clip.title,category="Reading",content=b.clip.content}
-        set(a,c,"form","saveNote","Save this clip to "..Text.line(a.account.name,72).."?")
+        b.draft={title=b.clip.title,category=tr("note.reading"),content=b.clip.content}
+        set(a,c,"form","saveNote",tr("note.ask",{name=Text.line(a.account.name,72)}))
     elseif id=="deleteClip" then set(a,c,"deleteClip","back")
     elseif id=="confirmDelete" then
         local ok=acknowledge(c,b)
         b.offsets=nil
-        set(a,c,"list",b.clips>0 and "clips" or "newNote",ok and "Clip removed." or "Could not remove this clip.")
+        set(a,c,"list",b.clips>0 and "clips" or "newNote",ok and tr("note.removed") or tr("note.held"))
     elseif id=="search" then
         if b.loading then return end
-        U.keyboard(a,c,"Find a note or category",b.query,112,function(_,text)
+        U.keyboard(a,c,tr("note.query"),b.query,112,function(_,text)
             local term=Text.line(text)
             b.query,b.index=term~="" and term or nil,1
             a.focus="row1"
@@ -239,10 +240,10 @@ function N.act(a,c,b,id)
     elseif id=="body" or id=="append" then body(a,c,b,id=="append")
     elseif id=="title" or id=="category" then
         local d=b.draft
-        U.keyboard(a,c,id=="title" and "Note title" or "Category",d[id],256,function(_,value)
+        U.keyboard(a,c,id=="title" and tr("note.title") or tr("note.category"),d[id],256,function(_,value)
             value=Text.line(value,256)
             if value:find("[/\\]") and id=="title" or id=="category" and ("/"..value.."/"):find("/%.%./") then
-                a.notice="Use a simple name."
+                a.notice=tr("note.simple")
             else
                 d[id]=value
                 if id=="title" then d.auto=false end
@@ -254,8 +255,8 @@ function N.act(a,c,b,id)
     elseif id=="discard" then leaveForm(a,c,b)
     elseif id=="saveCopy" then
         b.selected=nil
-        b.draft.title=Text.cut(b.draft.title,222).." (copy)"
-        set(a,c,"form","saveNote","Save this as a separate note.")
+        b.draft.title=Text.cut(b.draft.title,222).." "..tr("note.copy")
+        set(a,c,"form","saveNote",tr("note.other"))
     elseif id=="checkNotes" then
         b.draft,b.selected,b.text,b.query,b.clip=nil,nil,nil,nil,nil
         set(a,c,"list","refresh")

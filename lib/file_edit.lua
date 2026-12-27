@@ -1,5 +1,6 @@
 -- Small UTF-8 Markdown and plain-text resources in Files. For long text,
 -- edit the visible page, preserving the prefix and suffix byte for byte.
+local tr = require("lib.locale").t
 local U=require("lib.section_ui")
 local D=require("lib.caldav")
 local T=require("lib.talk")
@@ -12,11 +13,11 @@ local function edit(a,c,b,append)
     local first=b.offsets[b.pos] or 1
     local last=(b.offsets[b.pos+1] or #b.text+1)-1
     if append then first,last=#b.text+1,#b.text end
-    U.compose(a,c,b,append and "Add text" or "Edit text",b.text:sub(first,last),function(_,v)
+    U.compose(a,c,b,append and tr("file.append") or tr("file.edit"),b.text:sub(first,last),function(_,v)
         if append and v=="" then return end
         if append and first>1 and b.text:sub(-1)~="\n" then v="\n"..v end
         local value=b.text:sub(1,first-1)..v..b.text:sub(last+1)
-        if #value>65536 then a.notice="The file would exceed 64 KB." return end
+        if #value>65536 then a.notice=tr("file.large") return end
         if value~=b.text then
             b.text,b.dirty=value,true
             if first>#value and b.pos>1 then b.pos=b.pos-1 end
@@ -38,40 +39,40 @@ end
 function E.open(a,c,b)
     local f=b.current
     b.loading=true
-    announce(a,c,"Opening file…")
+    announce(a,c,tr("file.opening"))
     a:fetch(c,"davFileRead",{path=f.path,textFile=true,method="GET",optional=true},function(x,r)
         b.loading=false
-        if r.error then return announce(a,x,r.large and "Text exceeds 128 KB." or "Cannot open file. Try Refresh.") end
-        if not utf8.len(r.data) or r.data:find("%z") then return announce(a,x,"Use a UTF-8 text file.") end
+        if r.error then return announce(a,x,r.large and tr("file.over") or tr("help.file.retry")) end
+        if not utf8.len(r.data) or r.data:find("%z") then return announce(a,x,tr("help.file.utf")) end
         start(a,x,b,r.data,D.tag(r.headers.etag),false)
     end)
 end
 local function fileName(a,c,b,folder,copy,reload,segment)
-    U.keyboard(a,c,folder and "Folder name" or "File name (.md by default)","",120,function(x,name)
+    U.keyboard(a,c,folder and tr("file.folder_name") or tr("file.name"),"",120,function(x,name)
         name=name:match("^%s*(.-)%s*$")
         if name=="" or name:find('[/\\:*?"<>|%c]') or name:find("^%.") or name:find("%.$") then
-            a.notice="Use a simple name without slashes."
+            a.notice=tr("help.file.slash")
             return
         end
         if not folder and not name:lower():match("%.md$") and not name:lower():match("%.txt$") then name=name..".md" end
         local part=segment(name)
-        if not part then a.notice="Use a simpler name." return end
+        if not part then a.notice=tr("file.simple") return end
         local path=b.path..part..(folder and "/" or "")
-        if not D.safe(path) or #a.account.base+#path>1024 then a.notice="Choose a shorter name." return end
+        if not D.safe(path) or #a.account.base+#path>1024 then a.notice=tr("file.shorter") return end
         if folder then
             b.writing=true
-            announce(a,x,"Creating folder…")
+            announce(a,x,tr("file.creating"))
             return a:fetch(x,"davFolder",{path=path,method="MKCOL",shelf=true,optional=true},function(y,r)
                 b.writing=false
                 if r.status==201 then return reload(a,y,b,path) end
-                announce(a,y,(r.status==405 or r.status==412) and "Name already in use." or "Check Files before retrying.")
+                announce(a,y,(r.status==405 or r.status==412) and tr("file.used") or tr("help.file.check"))
             end)
         end
         b.current={name=name,path=path,text=true}
         b.fromFile=nil
         if copy then
             b.create,b.tag=true,nil
-            U.page(a,x,"text","saveFile","Save as a separate file.")
+            U.page(a,x,"text","saveFile",tr("file.separate"))
         else start(a,x,b,"",nil,true) end
     end)
 end
@@ -82,9 +83,9 @@ local function save(a,c,b,reload)
     if b.readOnly or not (b.dirty or b.create) then return end
     local body=b.crlf and b.text:gsub("\n","\r\n") or b.text
     if b.bom then body="\239\187\191"..body end
-    if #body>65536 then return announce(a,c,"Shorten the file to 64 KB.") end
+    if #body>65536 then return announce(a,c,tr("file.shorten")) end
     b.writing=true
-    announce(a,c,"Saving…")
+    announce(a,c,tr("ui.saving"))
     a:fetch(c,"davFileSave",{path=b.current.path,textFile=true,tag=b.tag,create=b.create,
         body=body,method="PUT",optional=true},function(x,r)
         b.writing=false
@@ -96,12 +97,12 @@ local function save(a,c,b,reload)
             return reload(a,x,b,b.path)
         end
         if r.status==412 or r.status==409 or r.status==404 then
-            return U.page(a,x,"fileConflict","back","Name in use or file changed elsewhere.")
+            return U.page(a,x,"fileConflict","back",tr("help.file.conflict"))
         end
         if not r.notStarted and (not r.status or r.status>=500 or r.status<300) then
-            return U.page(a,x,"fileConflict","back","Save unconfirmed. Check Nextcloud.")
+            return U.page(a,x,"fileConflict","back",tr("help.file.unsure"))
         end
-        announce(a,x,"Could not save. Check your access.")
+        announce(a,x,tr("help.file.access"))
     end)
 end
 function E.back(a,c,b,discard)
@@ -129,31 +130,31 @@ function E.draw(s,a,b)
     if b.typing then return U.editor(s,b) end
     local p,x,w=s.p,s.x,s.inner
     if b.page=="new" then
-        s:header("New in Files",nil,true)
-        s:text("Create in "..b.caption,x,p(116),w,p(74),"meta",true,nil,nil,true)
-        s:button("makeText","New text file",x,p(230),w,p(76),true,"body")
-        s:center("Markdown by default. End the name in .txt for plain text.",p(316),p(115),"meta")
-        s:button("makeFolder","New folder",x,p(474),w,p(76),false,"body")
-        U.footer(s,{{"back","Back to Files"}},nil,a.notice)
+        s:header(tr("file.new_in"),nil,true)
+        s:text(tr("file.into",{folder=b.caption}),x,p(116),w,p(74),"meta",true,nil,nil,true)
+        s:button("makeText",tr("file.new_text"),x,p(230),w,p(76),true,"body")
+        s:center(tr("help.file.markdown"),p(316),p(115),"meta")
+        s:button("makeFolder",tr("file.new_folder"),x,p(474),w,p(76),false,"body")
+        U.footer(s,{{"back",tr("file.back")}},nil,a.notice)
     elseif b.page=="fileConflict" then
-        s:header("Files",nil,true)
-        s:center("Keep both versions?",p(230),p(86),"chat",true)
-        s:center("Give your draft another name to save a separate copy.",p(341),p(125),"meta")
-        U.footer(s,{{"back","Keep editing"},{"copyFile","Save as…"}},"back",a.notice)
+        s:header(tr("app.files"),nil,true)
+        s:center(tr("file.keep"),p(230),p(86),"chat",true)
+        s:center(tr("help.file.rename"),p(341),p(125),"meta")
+        U.footer(s,{{"back",tr("ui.editing")},{"copyFile",tr("file.save_as")}},"back",a.notice)
     elseif b.page=="dropText" then
-        s:header("Files",nil,true)
-        s:center("Discard unsaved text?",p(251),p(132),"chat",true)
-        U.footer(s,{{"back","Keep editing"},{"dropText","Discard"}},"back")
+        s:header(tr("app.files"),nil,true)
+        s:center(tr("file.drop"),p(251),p(132),"chat",true)
+        U.footer(s,{{"back",tr("ui.editing")},{"dropText",tr("ui.discard")}},"back")
     else
-        s:header(b.create and "New file" or "Text file",nil,true)
+        s:header(b.create and tr("file.new") or tr("file.text"),nil,true)
         s:text(b.current.name,x,p(92),w,p(53),"body",true)
         s:rule(p(156))
         U.content(s,b,b.text,p(177),p(410))
-        if b.text=="" then s:center("Empty file",p(323),p(67),"body",true) end
-        local buttons={{"editText","Edit page","small"},{"addText","+ Text","small"}}
-        if b.create or b.dirty then buttons[3]={"saveFile","Save","small"} end
-        U.footer(s,b.readOnly and {{"back","Back"}} or buttons,"saveFile",a.notice or
-            b.readOnly and "Read only on this reader" or b.dirty and "Unsaved changes" or "Edits are saved to Nextcloud Files.")
+        if b.text=="" then s:center(tr("file.empty"),p(323),p(67),"body",true) end
+        local buttons={{"editText",tr("file.page"),"small"},{"addText",tr("file.more"),"small"}}
+        if b.create or b.dirty then buttons[3]={"saveFile",tr("ui.save"),"small"} end
+        U.footer(s,b.readOnly and {{"back",tr("ui.back")}} or buttons,"saveFile",a.notice or
+            b.readOnly and tr("ui.readhere") or b.dirty and tr("file.dirty") or tr("help.file.edits"))
     end
 end
 return E

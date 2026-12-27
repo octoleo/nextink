@@ -1,5 +1,6 @@
 -- 1-bit Noto Emoji cells. Font installation, color and image_decode are
 -- unnecessary. A cluster consumes one cell even with a modifier or joiner.
+local tr = require("lib.locale").t
 local map = require("lib.emoji_map")
 local I = {}
 -- Defer decoding the four large sheets until a visible symbol needs one.
@@ -75,7 +76,7 @@ local function cluster(text, i, cp)
             else break end
         else break end
     end
-    return code, label or "[Emoji]", j
+    return code, label or tr("chat.icon"), j
 end
 
 local function draw(s, index, x, y, size, inverse)
@@ -88,7 +89,7 @@ end
 function I.symbol(s, text, x, y, size, inverse)
     local index, label = cluster(text, 1, utf8.codepoint(text, 1))
     if not draw(s, index, x, y, size, inverse) then
-        s:text(label == "[Emoji]" and "?" or label, x, y, size, size, "small", true, "center", inverse and 0 or 15)
+        s:text(label == tr("chat.icon") and "?" or label, x, y, size, size, "small", true, "center", inverse and 0 or 15)
     end
 end
 
@@ -130,7 +131,7 @@ function I.flow(s, text, x, y, w, h, font, bold, ink, gap, single)
             local run = text:sub(i, last)
             local span = f:measure(run, {bold = bold})
             local fallback = not span
-            if fallback then run, span = "[Unsupported text]", width end
+            if fallback then run, span = tr("ui.unsupported"), width end
             local n = #run
             if span > width then
                 local _, _, take = f:layout(run, width, line, {wrap = "word", bold = bold})

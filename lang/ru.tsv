@@ -1,0 +1,703 @@
+app.tasks	Задачи
+app.cal	Календарь
+app.notes	Заметки
+app.files	Файлы
+app.mail	Почта
+app.talk	Чат
+app.menu	Приложения
+app.all	Приложения Nextink
+app.account	Аккаунт
+app.chats	Чаты
+app.widgets	Виджеты и сон
+app.lock	Аккаунт и блокировка
+ui.back	Назад
+ui.prev	Назад
+ui.next	Далее
+ui.more	Ещё
+ui.page	Стр. {n}
+ui.refresh	Обновить
+ui.retry	Повторить
+ui.cancel	Отмена
+ui.apply	Применить
+ui.save	Сохранить
+ui.editing	Продолжить
+ui.edit	Изменить
+ui.delete	Удалить
+ui.discard	Отменить
+ui.remove	Убрать
+ui.title	Название
+ui.text	Текст
+ui.keep	Оставить текст
+ui.exit	Выйти
+ui.readonly	Только чтение
+ui.readhere	Здесь только чтение
+ui.keyboard	Клавиатура недоступна.
+ui.unsupported	[Текст не поддерживается]
+ui.check	Проверка…
+ui.removing	Удаление…
+ui.saving	Сохранение…
+ui.sending	Отправка…
+ui.unconfirmed	Не подтверждено
+ui.kept	Не удалено
+ui.unsaved	Не сохранено
+ui.denied	Запрещено
+ui.na	Недоступно
+ui.slow	Лимит запросов
+ui.updating	Обновление…
+ui.pending	Ожидание
+ui.reply	Ответить
+ui.send	Отправить
+auth.domain	Введите домен Nextcloud
+auth.https	HTTPS добавится автоматически.
+auth.address	Адрес Nextcloud
+auth.intro	Подключите Xteink к Nextcloud
+auth.example	Пример   cloud.example.com/nextcloud
+auth.stay	Оставаться в системе
+auth.kept	Сохранит доступ к Nextcloud.
+auth.once	После блокировки или выхода войдите снова.
+auth.qr	Показать QR
+auth.code	Показать QR-код
+auth.tip	Сканируйте код телефоном и дайте доступ в браузере. Пароль на ридер не попадёт.
+auth.scan	Сканируйте телефоном
+auth.approve	Войдите в Nextcloud в браузере и разрешите доступ Nextink.
+auth.wait	Ждём разрешения · ещё {n} мин
+auth.new	Новый код
+auth.remember	Не выходить
+auth.locked	Блокировка включена. Настройте видимость в «Виджеты и сон».
+auth.anyone	Любой с этим ридером может открыть аккаунт.
+auth.local	Выход или блокировка завершит сеанс.
+auth.previews	Показывать текст сообщений
+auth.lost	Потеряли ридер? Отзовите доступ в разделе «Безопасность» Nextcloud.
+auth.out	Выйти
+auth.confirm	Выйти из аккаунта?
+auth.erase	Будут удалены вход, кэш и черновики, а пароль приложения отозван. Файлы на карте останутся.
+auth.failed	Вход недоступен
+auth.card	Не удалось прочитать данные входа с карты. Удалите их и привяжите ридер заново.
+auth.remove	Удалить данные входа
+auth.pair	Войдите с новым QR-кодом.
+auth.expired	Сеанс истёк. Сканируйте новый код.
+auth.revoke	Вход не удалён. Отзовите доступ в Nextcloud и проверьте карту.
+auth.removed	Данные удалены. Проверьте устройства в настройках безопасности Nextcloud.
+auth.leaving	Выход…
+auth.detach	Отключаем ридер от Nextcloud.
+auth.done	Вы вышли.
+auth.here	Выход на ридере. Отзовите Nextink в разделе «Безопасность» Nextcloud.
+auth.check	Проверьте карту. Отзовите Nextink в настройках безопасности Nextcloud.
+auth.invalid	Проверьте домен, порт и папку. Пример cloud.example.com.
+auth.fetch	Получение кода…
+auth.unsafe	Ссылка ненадёжна. Проверьте HTTPS-адрес.
+auth.long	Ссылка слишком длинна для QR-кода.
+auth.old	Код истёк. Выберите «Показать QR-код».
+auth.network	Ожидание сети. Повтор…
+auth.bad	Неверный ответ. Проверьте адрес Nextcloud.
+auth.open	Открытие чатов…
+auth.no_talk	Talk недоступен
+auth.talk	Нужен Nextcloud Talk с conversation-v4 и chat-v2.
+auth.temp	Вход не сохранён. Только этот сеанс.
+cache.ask	Очистить кэш?
+cache.info	Кэш чатов, календаря, задач и виджетов будет удалён. Вход и загрузки сохранятся.
+cache.clear	Очистить кэш
+cache.done	Кэш очищен.
+card.check	Проверьте карту памяти.
+file.read	Читать
+file.fonts	Шрифты
+cal.updates	Обновления
+cal.month	Месяц
+cal.week	Неделя
+cal.day	День
+net.wifi	Проверьте Wi-Fi ридера.
+net.tls	Проверьте адрес, Wi-Fi и сертификат HTTPS.
+net.timeout	Сервер не ответил. Проверьте Wi-Fi.
+net.busy	Сеть занята. Повторите.
+net.host	Проверьте адрес и повторите.
+net.ram	Недостаточно памяти для ответа.
+net.big	Слишком много данных.
+net.reject	Сервер отклонил запрос.
+net.expired	Сеанс недействителен.
+net.denied	Доступ запрещён.
+net.path	Проверьте адрес и папку установки.
+net.chat	Сервер не поддерживает этот чат.
+net.other	Другой сеанс активен. Повторите позже.
+net.lobby	Чат в зале ожидания.
+net.short	Сократите сообщение и повторите.
+net.version	Нужна новая версия приложения.
+net.wait	Много запросов. Повторите позже.
+net.down	Сервер недоступен или на обслуживании.
+net.clock	Обновите часы для HTTPS.
+net.redirect	Перенаправление запрещено. Введите конечный HTTPS-адрес.
+net.http	Ответ сервера HTTP {code}.
+net.invalid	Неожиданный ответ. Проверьте адрес Nextcloud.
+net.retry	Сервер занят. Повтор…
+net.cloud	Повтор входа в Nextcloud…
+net.rejoin	Повторное подключение к Wi-Fi…
+net.connect	Повторное подключение…
+net.ready	Wi-Fi подключён
+net.waiting	Ожидание Wi-Fi
+net.hold	Nextcloud просит подождать. Повторим автоматически.
+net.saved	Подключаемся к знакомой сети. Затем появятся чаты.
+net.secure	Сбой защищённого соединения. Повторим автоматически.
+net.reply	Ждём ответа Nextcloud. Повторим автоматически.
+net.loading	Загрузка чатов…
+net.delay	Повтор через {n} с
+net.attempt	Попытка {n}
+net.settings	Настройки Wi-Fi
+net.check	Проверьте Wi-Fi в настройках.
+net.join	Подключение к Wi-Fi…
+net.start	Подключение…
+net.sync	Синхр.
+chat.too_many	Слишком много чатов.
+card.update	Ошибка записи. Проверьте карту.
+group.wait	Вход в группу…
+group.error	Войти не удалось
+group.back	К группам
+group.ask	Вступить в группу?
+group.join	Вступить
+group.pass	Пароль группы
+group.label	Группа
+group.dm	Личное сообщение
+group.need	Нужен пароль группы
+group.find	Поиск групп
+group.public	Открытые группы
+group.empty	Нет открытых групп
+chat.empty	Чатов пока нет
+chat.hint	Здесь появятся ваши чаты Talk.
+chat.total.one	{n} чат
+chat.total.other	{n} чатов
+chat.apps	Меню
+chat.tab	Чаты
+chat.saved	Сохранённые чаты · проверка
+chat.offline	Сохранённые чаты · ждём сеть
+chat.check	Сохранено · проверка
+chat.unread	В чатах не прочитано {n}
+chat.first	Сначала новые
+chat.earlier	Ранние сообщения
+chat.new	Новых {n}
+chat.latest	Новые
+chat.wait	Ждём сообщения…
+chat.load	Загрузка сообщений…
+chat.none	Сообщений пока нет
+chat.newer	Новее
+chat.cont	Далее
+chat.older	Старее
+chat.start	Начало чата
+chat.readonly	Чат только для чтения
+chat.sending	Отправка сообщения…
+chat.write	Написать ответ
+chat.draft	Написать ответ…
+chat.compose	Написать сообщение
+chat.keep	В черновики
+chat.long	Слишком длинный текст.
+chat.denied	Чтение запрещено.
+chat.na	Чат недоступен
+chat.back	К списку чатов
+chat.begin	Более ранних сообщений нет.
+chat.review	Перед повтором проверьте чат.
+chat.ok	Доставлено.
+chat.ask	Отправить снова?
+chat.resend	Отправить снова
+chat.verify	Проверить чат
+chat.no_post	Отправка запрещена.
+chat.close	В чат
+chat.phone	Открыть на телефоне
+chat.no_qr	Не создать QR-код.
+chat.reactions	Реакции
+media.audio	Аудио
+media.video	Видео
+media.image	Фото
+media.file	Файл
+chat.deleted	[Сообщение удалено]
+chat.call	[Звонок]
+chat.item	[Объект]
+chat.change	[Чат обновлён]
+chat.other	[Вложение]
+chat.room	Чат
+chat.me	Вы
+chat.who	Участник
+chat.omit	[Текст не поддерживается]
+chat.react	Реакция
+chat.read	Прочитано
+chat.sent	Отправлено
+chat.unseen	Новое
+chat.icon	[Эмодзи]
+chat.tail	(прод.)
+lock.retry	Повторите через {n} с.
+lock.reset	Сбой блокировки. Сбросьте и войдите заново.
+lock.enter	Введите PIN или пароль
+lock.wait	Ошибка. Ждите {n} с.
+lock.wrong	Неверный PIN или пароль.
+lock.fail	Сбой чтения блокировки.
+lock.new	Новый PIN или пароль (от 6 знаков)
+lock.short	Нужно хотя бы 6 знаков.
+lock.repeat	Повторите PIN или пароль
+lock.mismatch	Не совпадает. Повторите.
+lock.enabled	Блокировка включена.
+lock.save	Блокировка не сохранена.
+lock.ask	Сбросить блокировку?
+lock.info	Вход, кэш и превью удалятся. Данные Nextcloud и копии на карте останутся.
+lock.out	Сбросить и выйти
+lock.card	Сбой сброса. Проверьте карту.
+lock.done	Сброшено. Отзовите старый доступ в настройках безопасности Nextcloud.
+lock.off	Блокировка снята. Кэш очищен.
+lock.disk	Блокировка снята. Проверьте память.
+lock.change	Сбой смены блокировки.
+lock.locked	Вход заблокирован
+lock.tip	Введите PIN или пароль Nextink.
+lock.open	Разблокировать
+lock.forgot	Забыли PIN или пароль?
+app.exit	Закрыть Nextink
+lock.title	Блокировка
+lock.on	Блокировка включена
+lock.disabled	Блокировка выключена
+lock.rule	При запуске Nextink запрашивать PIN или пароль от 6 знаков.
+lock.edit	Изменить PIN или пароль
+lock.set	Задать PIN или пароль
+lock.stop	Снять блокировку
+lock.now	Заблокировать
+lock.sleep	Заблокировать и уснуть
+lock.privacy	У виджетов и сна отдельные настройки приватности.
+mon.1	Январь
+mon.2	Февраль
+mon.3	Март
+mon.4	Апрель
+mon.5	Май
+mon.6	Июнь
+mon.7	Июль
+mon.8	Август
+mon.9	Сентябрь
+mon.10	Октябрь
+mon.11	Ноябрь
+mon.12	Декабрь
+abbr.1	янв
+abbr.2	фев
+abbr.3	мар
+abbr.4	апр
+abbr.5	мая
+abbr.6	июн
+abbr.7	июл
+abbr.8	авг
+abbr.9	сен
+abbr.10	окт
+abbr.11	ноя
+abbr.12	дек
+week.1	Пн
+week.2	Вт
+week.3	Ср
+week.4	Чт
+week.5	Пт
+week.6	Сб
+week.7	Вс
+date.title	{m} {y}
+date.short	{d} {m}
+date.name	{w}, {date}
+date.year	{date} {y}
+date.range	{d}–{last} {m}
+time.am	AM
+time.pm	PM
+time.format	{time} {period}
+time.ongoing	Идёт
+time.all	Весь день
+time.night	До утра
+time.now	Сейчас
+time.today	Сегодня
+time.tomorrow	Завтра
+time.minus	− 1 мин
+time.plus	+ 1 мин
+time.five	5 мин
+time.quarter	15 мин
+time.hour	1 час
+time.week	Эта неделя
+time.month	Этот месяц
+time.clock	Сверьте часы
+time.sync	Сначала сверьте часы.
+cal.denied	Нет доступа. Проверьте аккаунт.
+cal.dav	CalDAV здесь недоступен.
+cal.large	Календарь слишком велик.
+net.later	Сервер занят. Повторим позже.
+net.offline	Нет Wi-Fi. Повтор…
+cal.retry	Календарь недоступен. Повтор…
+cal.invalid	Ответ календаря не читается.
+cal.missing	Нет календарей событий.
+cal.show	Выберите календарь для показа.
+cal.partial	Загружены не все календари.
+face.save	Превью не сохранено.
+cal.fewer	Не всё видно. Выберите меньше календарей.
+cal.one	Выберите хотя бы один календарь.
+face.disk	Проверьте память и обновите превью.
+cal.remind	Напоминание
+cal.invitation	Приглашение
+cal.current	Всё актуально
+cal.free	На этой неделе планов нет
+ui.extra	Ещё {n}
+cal.none	Нет событий
+cal.empty	Сегодня нет событий
+cal.count	Событий сегодня · {n}
+task.open	Для синхронизации откройте «Задачи»
+cal.open	Для синхронизации откройте календарь
+sync.last	Обновлено {time}
+sync.at	Обновлено {time}
+sync.limit	Частично
+cal.yes	Участвую
+cal.no	Отказ
+cal.maybe	Возможно
+cal.needed	Нужен ответ
+cal.load	Загрузка событий…
+cal.na	Календарь недоступен
+cal.add_hint	Нажмите «+ Событие».
+sync.saved	Сохранено {time}
+cal.refresh	Обновление календаря…
+sync.check	Проверка
+cal.invite.one	{n} приглашение  ·  Ответить
+cal.invite.other	{n} приглашений  ·  Ответить
+cal.select	Выберите дату
+cal.add	+ Событие
+cal.lists	Списки
+cal.menu	Меню календаря
+cal.choose	Выбор календарей
+cal.back	К календарю
+cal.invites	Приглашения
+cal.await	Ожидают ответа
+cal.clear	Нет новых приглашений
+cal.alert	Напоминание получено
+cal.upcoming	Ближайшие события
+cal.no_next	Нет ближайших событий
+event.title	Название события
+event.place	Место
+event.name	Введите название.
+event.choose	Выберите календарь.
+event.year	Интервал до года.
+event.denied	Нет прав на изменение.
+event.gone	Событие удалено.
+event.replied	Ответ сохранён.
+event.saved	Событие сохранено.
+event.read	Календарь только для чтения.
+event.reply_nc	Ответьте в Nextcloud.
+event.edit_nc	Измените в Nextcloud.
+event.occ	Изменить один раз
+event.edit	Изменить событие
+event.new	Новое событие
+event.hint	Название события
+event.start	Начало
+event.until	Включительно
+event.end	Конец
+event.time	Время
+event.where	Добавить место
+event.notes	Добавить заметки
+event.incl	Включая последний день
+event.zone	Время ридера
+event.refresh	Обновить календарь
+event.save	Сохранить событие
+event.from	Время начала
+event.to	Время окончания
+event.hour	Часы · 24 ч
+event.min	Минуты
+event.use	Выбрать {time}
+event.type	Событие
+event.blank	Без названия
+event.repeat	Повтор
+event.host	От {name}
+event.answer	Ваш ответ
+event.earlier	Ранее
+event.rsvp	Ответить
+event.update	Изменить ответ
+event.series	Ответ на всю серию.
+event.single	Изменится только эта дата.
+event.manage	Управление в Nextcloud.
+event.ro	Только чтение
+event.deleting	Удаление…
+event.sending	Отправка ответа…
+event.saving	Сохранение…
+event.first	Дата начала
+event.last	Дата окончания
+event.today	Сегодня
+event.calendar	В календарь
+event.accept	Принять
+event.decline	Отклонить
+event.all	Ответ на всю серию.
+event.owner	Ответ получит организатор.
+event.drop	Отменить изменения?
+event.unsaved	Изменения не сохранены.
+event.discard	Отменить изменения
+event.send	Отправить ответ?
+event.delete_one	Удалить эту дату?
+event.delete	Удалить событие?
+event.organizer	организатор
+event.confirm	Отправить «{reply}»? Получатель — {name}.
+event.confirm_all	Отправить «{reply}» на всю серию? Получатель — {name}.
+event.only	Из «{cal}» исчезнет только эта дата.
+event.everywhere	Событие удалится из «{cal}» на всех устройствах.
+event.send_now	Отправить ответ
+mail.from	От {name}
+mail.to	Кому {name}
+home.off	Нет сети
+task.tip	Отметьте готовое
+face.login	Сначала включите «Не выходить».
+face.partial	Не все виджеты обновлены.
+face.updated	Календарь обновлён.
+face.retry	Проверьте память и повторите.
+face.error	Сбой. Обновите календарь.
+face.first	Обновите календарь.
+face.sync	Обновление задач…
+face.tasks	Превью задач обновлено.
+face.open	Откройте «Задачи» для обновления.
+home.same	Главный экран не изменён.
+home.na	Главный экран недоступен.
+face.restore	Прежняя заставка восстановлена.
+face.local	Только сохранённые данные.
+face.power	Частые проверки тратят заряд.
+face.old	Проверьте память. Удалите старые превью.
+face.stuck	Не удалить старые превью.
+face.clear	Виджеты очищены.
+face.remain	Очищены не все виджеты.
+face.back	К заставкам
+face.sleep	Заставки
+face.lock	Показывать при блокировке
+face.wifi	Проверка Nextcloud по Wi-Fi
+face.off	Выкл.
+face.timer	Проверка по таймеру при наличии Wi-Fi и заряда. Частые проверки тратят заряд.
+face.preview	Просмотр
+face.reset	Вернуть прежнюю заставку
+face.set	Сделать заставкой
+face.desk	Виджеты на рабочем столе
+face.events	Названия событий вне приложения
+face.titles	Названия задач вне приложения
+face.private	Видно без PIN. Приватные названия скрыты.
+face.refresh	Обновить превью
+face.stay	Включите «Не выходить» для обновлений после закрытия.
+home.live	Живой экран
+home.restore	Вернуть главный экран
+home.set	Сделать главным экраном
+home.back	«Назад» вернёт к календарю.
+face.busy	Занято
+face.change	Изменено
+face.add	Добавлено
+face.remove	Удалено
+face.gone	Событие исчезло
+face.alert	Уведомление календаря
+face.in	Через {n} мин
+home.updates	Обновления календаря
+home.check	Проверка календаря…
+home.open	Откройте Nextink для входа
+home.clock	Проверьте часы
+home.done	Главный экран восстановлен.
+home.retry	Нет сети. Повторим позже.
+home.cloud	Проверка Nextcloud…
+home.login	Оставайтесь в системе для обновлений.
+home.shelf	Книги
+tile.next	Следующее событие
+tile.free	Свободно
+tile.empty	Нет планов
+tile.done	Больше событий нет
+tile.soon	Скоро
+tile.now	Актуально
+tile.tasks	Задачи на сегодня
+tile.left	Осталось {n}
+app.clip	В заметки Nextink
+task.private	Личная задача
+task.total.one	Осталась {n} задача
+task.total.other	Осталось {n} задач
+task.range	К сроку или уже начаты
+task.all_late	Все просрочены
+task.late	Просрочено {n}
+task.done	На сегодня всё
+task.check	Проверка задач…
+task.wait	Нет задач
+task.show	Названия в «Задачах».
+task.more	Ещё {n} в «Задачах»
+task.denied	Нет доступа к задачам.
+task.large	Список слишком велик.
+task.retry	Ошибка загрузки. Обновите.
+task.invalid	Сбой чтения задач.
+task.all	Все открытые
+task.lists	Все списки
+task.empty	Нет открытых задач
+task.na	Задачи недоступны
+task.first	Создайте первый список.
+task.hint	Выберите «+ Задача».
+task.undo	Отменить
+task.add_list	+ Список
+task.add	+ Задача
+task.new	Новая задача
+task.name	Задача
+task.title	Введите название
+task.due	Срок
+task.pick	Выбрать
+task.list	Список задач
+task.create	Добавить
+task.choose	Выбор списка
+task.back	К задаче
+task.when	Срок  {date}
+task.begins	Начало  {date}
+task.no_date	Без срока
+task.finish	Выполнить
+task.drop	Отменить задачу?
+task.ask	Создать список?
+task.make_list	Создать список
+task.partial	Не всё видно. См. Nextcloud.
+task.no_list	Не создать список.
+task.ro	Задача только для чтения.
+task.cannot	Не создать задачу.
+task.sync	Сохранено. Синхронизация…
+task.complete	Выполнено.
+task.added	Задача добавлена.
+task.reopen	Задача открыта.
+task.edit_nc	Измените в Nextcloud.
+task.conflict	Задача изменена. Обновление…
+task.list_ro	Список только для чтения.
+task.failed	Задача не сохранена.
+task.again	Сбой. Повторите.
+task.gone	Задача удалена.
+task.load	Не открыть задачу. Повторите.
+task.finish_nc	Завершите в Nextcloud.
+task.key	Название задачи
+task.blank	Без названия
+task.local	Местное {time}
+task.over	Просрочено · {date}
+task.start	Начало · {date}
+note.find	Поиск · {q}
+note.search	Найти заметку
+note.clips	Цитаты · {n}
+note.star	Избранное
+note.none	Без названия
+note.loading	Загрузка заметок…
+note.empty	Нет совпадений
+note.no_notes	Заметок пока нет
+note.more	«Ещё» для поиска дальше.
+note.clear	«Назад» сбросит поиск.
+note.hint	Нажмите «+ Заметка».
+note.check	Проверка заметок…
+note.partial	Показана часть заметок.
+note.back	«Назад» к прошлым заметкам
+note.total.one	{n} заметка
+note.total.other	{n} заметок
+note.add	+ Заметка
+note.excerpts	Цитаты из книг
+note.here	С этого ридера
+note.cut	Цитата сокращена.
+note.remove	Удалить цитату?
+note.keep	Оставить
+note.blank	(Пусто)
+note.edit	Изменить заметку
+note.new	Новая заметка
+note.first	Первая строка
+note.write	Напишите заметку…
+note.append	+ Дописать
+note.cat	Категория · {cat}
+note.select	Выбор категории
+note.save	Сохранить
+note.changed	Заметка изменена
+note.unclear	Запись не подтверждена
+note.make	Создать копию
+note.list	Проверить список
+note.denied	Нет доступа к заметкам.
+note.large	Слишком много данных.
+note.open	Открытие заметки…
+note.limit	Правка до 24 КБ.
+note.text	Текст заметки
+note.bad	Не прочитать цитату.
+note.need_text	Введите текст.
+note.need_title	Укажите заголовок.
+note.server	Изменено в Nextcloud.
+note.saved	Сохранено в Nextcloud.
+note.reading	Чтение
+note.ask	Сохранить цитату в {name}?
+note.removed	Цитата удалена.
+note.held	Цитата не удалена.
+note.query	Заметка или категория
+note.title	Заголовок
+note.category	Категория
+note.simple	Упростите имя.
+note.other	Сохраните отдельно.
+note.copy	(копия)
+mail.unknown	Неизвестный отправитель
+mail.denied	Нет доступа к почте.
+mail.blank	(Без темы)
+mail.read	Открытие письма…
+mail.no_text	Нет текста для чтения.
+mail.reply_nc	Ответьте в Nextcloud Mail.
+mail.accounts	Почтовые аккаунты
+mail.back	К входящим
+mail.inbox	Входящие
+mail.loading	Проверка почты…
+mail.empty	Входящих нет
+mail.plain	Текст · Без внешних картинок
+mail.sent	Ответ отправлен.
+mail.later	Повторите позже.
+mail.drop	Удалить ответ?
+mail.pending	Доставка не подтверждена
+mail.return	К письму
+mail.review	Проверка ответа
+mail.write	Написать
+mail.single	Один получатель · Текст
+file.append	Добавить текст
+file.edit	Изменить текст
+file.large	Файл превысит 64 КБ.
+file.opening	Открытие файла…
+file.over	Текст больше 128 КБ.
+file.folder_name	Имя папки
+file.name	Имя файла (по умолчанию .md)
+file.simple	Выберите имя попроще.
+file.shorter	Выберите имя покороче.
+file.creating	Создание папки…
+file.used	Имя уже занято.
+file.separate	Сохраните в отдельном файле.
+file.shorten	Сократите файл до 64 КБ.
+file.new_in	Создать в файлах
+file.into	Создать в папке «{folder}»
+file.new_text	Новый текстовый файл
+file.new_folder	Новая папка
+file.back	К файлам
+file.keep	Сохранить обе версии?
+file.save_as	Сохранить как…
+file.drop	Удалить несохранённый текст?
+file.new	Новый файл
+file.text	Текстовый файл
+file.empty	Пустой файл
+file.page	Править
+file.more	+ Текст
+file.dirty	Есть несохранённые изменения
+file.unknown	Без имени
+file.no_size	Размер неизвестен
+file.kb	{n} КБ
+file.mb	{n} МБ
+file.no_card	Не удалось прочитать карту.
+file.path	Проверьте путь к папке.
+file.init	Создание папки Nextink…
+file.denied	Нет доступа к папке.
+file.unreadable	Не удалось прочитать папку.
+file.saved_nc	Сохранено в Nextcloud.
+file.no_files	Файлы в Nextcloud не найдены.
+file.book	Книга
+file.font	Шрифт
+file.here	На устройстве
+file.keep_here	Сохранить на устройстве
+file.cancel	Отменить загрузку
+file.copying	Копирование…
+file.install	Установить
+file.limit	Превышен лимит 128 МБ.
+file.saved_books	Сохранённые книги
+file.up	Вверх
+file.folder	Папка
+file.saved	Сохранено
+file.checking	Проверка файлов…
+file.no_books	Нет сохранённых книг
+file.unsupported	Нет подходящих файлов
+file.books	Книги
+file.add	+ Создать
+file.available	На этом устройстве
+transfer.cancelled	Загрузка отменена.
+transfer.no_card	Нет доступной карты памяти.
+transfer.again	Повторите установку.
+transfer.saved	Сохранено в {folder}.
+transfer.copy	Копирование  {n}%
+transfer.progress	Загрузка  {part} / {total}
+transfer.downloading	Загрузка…
+transfer.destination	Копирование в {folder}…
+transfer.open	Откройте {folder} на устройстве.
+chat.total.few	{n} чата
+chat.total.many	{n} чатов
+task.total.few	Осталось {n} задачи
+task.total.many	Осталось {n} задач
+note.total.few	{n} заметки
+note.total.many	{n} заметок
+cal.invite.few	{n} приглашения  ·  Ответить
+cal.invite.many	{n} приглашений  ·  Ответить

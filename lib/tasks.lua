@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local D=require("lib.dates")
 local T=require("lib.todo")
 local Sync=require("lib.task_sync")
@@ -12,7 +13,7 @@ local function publish(a,c,b)
     if not a.remember then return end
     local sheet=Face.project(c,b.data)
     if sheet then
-        if not Face.store(c,a.account,sheet,b.sheet) then a.notice="Check storage for the task preview." end
+        if not Face.store(c,a.account,sheet,b.sheet) then a.notice=tr("help.task.disk") end
         b.sheet=sheet
     elseif b.data and b.data.limited then
         Face.clear(c)
@@ -43,10 +44,10 @@ local function lists(c,b,book)
 end
 function M.refresh(a,c,b,quiet)
     if b.loading or b.writing or b.page~="list" then return end
-    if not D.today(c.clock:now()) then a.notice="Sync the reader clock." return a:render(c) end
+    if not D.today(c.clock:now()) then a.notice=tr("time.sync") return a:render(c) end
     local wait=remaining(a,c)
     if wait>0 then
-        a.notice="Server busy. Retrying later."
+        a.notice=tr("net.later")
         schedule(a,c,b,wait)
         return a:render(c)
     end
@@ -64,7 +65,7 @@ function M.refresh(a,c,b,quiet)
             if data then
                 b.data,b.failures,b.error,b.saved=data,nil,nil,nil
                 Cache.save(a,x,"tasks",data,book)
-                if data.limited then b.error="Partial results. Check Nextcloud." end
+                if data.limited then b.error=tr("task.partial") end
                 if a.remember then x.state.tasksOn=true end
                 if a.focus=="refresh" and not b.initial then
                     a.focus=#data.items>0 and "tick1" or "addTask"
@@ -121,7 +122,7 @@ begin=function(a,c,b)
     stop(a,b)
     if #b.writable==0 then return set(a,c,"makeList","createList") end
     local day=D.today(c.clock:now())
-    if not day then return openList(a,c,b,"Sync your reader clock.") end
+    if not day then return openList(a,c,b,tr("time.sync")) end
     local last=a.lastTaskList or c.state.taskList
     local chosen=b.writable[1]
     for _,v in ipairs(b.writable) do
@@ -131,15 +132,15 @@ begin=function(a,c,b)
     b.draft={list=chosen,day=day,title=b.seed or ""}
     b.seed=nil
     if b.draft.title~="" then
-        return set(a,c,"form","saveTask","Check the task title and list before saving.")
+        return set(a,c,"form","saveTask",tr("help.task.review"))
     end
     set(a,c,"form","title")
     M.act(a,c,b,"title")
 end
 local function createList(a,c,b)
-    if remaining(a,c)>0 then a.notice="Server busy. Try again shortly." return a:render(c) end
+    if remaining(a,c)>0 then a.notice=tr("help.event.busy") return a:render(c) end
     local id=random(c)
-    if not id then return set(a,c,"makeList","back","Cannot create a list right now.") end
+    if not id then return set(a,c,"makeList","back",tr("task.no_list")) end
     b.writing=true
     a:render(c)
     a:fetch(c,"davMakeList",T.list(b.book.home,id),function(x,r)
@@ -148,9 +149,9 @@ local function createList(a,c,b)
         if r.status==201 or r.status==200 or not r.status and not r.notStarted then
             openList(a,x,b)
             M.refresh(a,x,b)
-            a.notice=r.error and "Check for a new list before retrying." or "List ready. Choose + Task."
+            a.notice=r.error and tr("help.task.recheck") or tr("help.task.ready")
             a:render(x)
-        else set(a,x,"makeList","back","Create a list in Nextcloud Tasks first.") end
+        else set(a,x,"makeList","back",tr("help.task.create_nc")) end
     end)
 end
 local function changed(a,c,b,notice)
@@ -164,17 +165,17 @@ local function changed(a,c,b,notice)
     a:render(c)
 end
 local function update(a,c,b,task,operation)
-    if remaining(a,c)>0 then a.notice="Server busy. Try again shortly." return a:render(c) end
-    if not D.now(c.clock:now()) then a.notice="Sync your reader clock." return a:render(c) end
+    if remaining(a,c)>0 then a.notice=tr("help.event.busy") return a:render(c) end
+    if not D.now(c.clock:now()) then a.notice=tr("time.sync") return a:render(c) end
     if operation=="finish" and (task.series or not task.list.edit or not task.tag) then
-        a.notice=task.series and "Complete recurring tasks in Nextcloud." or "This task is read only."
+        a.notice=task.series and tr("help.task.series") or tr("task.ro")
         return a:render(c)
     end
     stop(a,b)
     local new=operation=="create"
     if new then
         local id=task.uid or random(c)
-        if not id then a.notice="Cannot create a task right now." return a:render(c) end
+        if not id then a.notice=tr("task.cannot") return a:render(c) end
         task.uid=id
         task.path=task.list.path..id..".ics"
     end
@@ -188,14 +189,14 @@ local function update(a,c,b,task,operation)
     end
     local function applied(x,tag,original)
         local data=b.data
-        if not data or (operation~="finish" and #data.items>=192) then return changed(a,x,b,"Saved. Syncing tasks…") end
+        if not data or (operation~="finish" and #data.items>=192) then return changed(a,x,b,tr("task.sync")) end
         local message
         if operation=="finish" then
             for i,t in ipairs(data.items) do
                 if t.path==task.path then table.remove(data.items,i) break end
             end
             b.undo=tag and original and {path=task.path,tag=tag,body=original,task=task,uid=task.uid}
-            message="Task completed."
+            message=tr("task.complete")
         else
             local item=operation=="undo" and task.task or {title=task.title,uid=task.uid,path=task.path,
                 list=task.list,due=task.day*1440,all=true}
@@ -215,7 +216,7 @@ local function update(a,c,b,task,operation)
             end
             b.index=math.max(1,(row+4)//5)
             b.lastFocus="tick"..((row-1)%5+1)
-            message=new and "Task added." or "Task reopened."
+            message=new and tr("task.added") or tr("task.reopen")
         end
         data.tags,data.revision=nil,nil
         data.minute=D.now(x.clock:now())
@@ -227,14 +228,14 @@ local function update(a,c,b,task,operation)
         schedule(a,x,b,6000)
     end
     local function save(x,body,original)
-        if not body or #body>65536 then return fail(x,"Use Nextcloud to update this task.") end
+        if not body or #body>65536 then return fail(x,tr("task.edit_nc")) end
         a:fetch(x,"davTaskSave",{method="PUT",path=task.path,create=new,tag=task.tag,body=body},function(y,r)
             local tag=r.headers and DAV.tag(r.headers.etag)
             if not r.error and (r.status==200 or r.status==201 or r.status==204) and tag then return applied(y,tag,original) end
-            if r.status==409 or r.status==412 or r.status==404 then return changed(a,y,b,"Task changed elsewhere. Refreshing…") end
-            if waitFor(a,y,r) then return fail(y,"Server busy. Try later.") end
+            if r.status==409 or r.status==412 or r.status==404 then return changed(a,y,b,tr("task.conflict")) end
+            if waitFor(a,y,r) then return fail(y,tr("help.event.busy")) end
             if r.notStarted or r.status and r.status>=300 and r.status<500 then
-                return fail(y,r.status==403 and "This list is read only." or "Task was not saved.")
+                return fail(y,r.status==403 and tr("task.list_ro") or tr("task.failed"))
             end
             -- Do not replay an uncertain PUT. Verify its unique resource.
             a:fetch(y,"davTaskCheck",{method="GET",path=task.path,optional=true},function(z,check)
@@ -245,19 +246,19 @@ local function update(a,c,b,task,operation)
                     -- Do not enable Undo against an unconfirmed version.
                     return applied(z,DAV.tag(check.headers.etag),nil)
                 end
-                if new and check.status==404 then return fail(z,"Not saved. Try again.") end
-                changed(a,z,b,"Save unconfirmed. Check the list.")
+                if new and check.status==404 then return fail(z,tr("task.again")) end
+                changed(a,z,b,tr("help.task.verify"))
             end)
         end)
     end
     if new then return save(c,T.create(task.uid,task.title,task.day,c.clock:now())) end
     if operation=="undo" then return save(c,task.body) end
     a:fetch(c,"davTaskGet",{method="GET",path=task.path,optional=true},function(x,r)
-        if r.status==404 then return changed(a,x,b,"Task removed elsewhere.") end
-        if r.error then waitFor(a,x,r) return fail(x,"Could not open task. Try again.") end
-        if DAV.tag(r.headers.etag)~=task.tag then return changed(a,x,b,"Task changed elsewhere. Refreshing…") end
+        if r.status==404 then return changed(a,x,b,tr("task.gone")) end
+        if r.error then waitFor(a,x,r) return fail(x,tr("task.load")) end
+        if DAV.tag(r.headers.etag)~=task.tag then return changed(a,x,b,tr("task.conflict")) end
         local ok,body=pcall(T.complete,r.data,task.uid,x.clock:now())
-        if not ok or not body then return fail(x,"Complete this task in Nextcloud.") end
+        if not ok or not body then return fail(x,tr("task.finish_nc")) end
         save(x,body,r.data)
     end)
 end
@@ -296,7 +297,7 @@ function M.act(a,c,b,id)
     elseif b.page=="form" then
         local d=b.draft
         if id=="title" then
-            U.keyboard(a,c,"Task title",d.title,256,function(_,value)
+            U.keyboard(a,c,tr("task.key"),d.title,256,function(_,value)
                 d.title=value:gsub("%c"," "):match("^%s*(.-)%s*$")
                 a.focus,a.notice="saveTask",nil
             end)
@@ -305,7 +306,7 @@ function M.act(a,c,b,id)
             set(a,c,"lists","list1")
         elseif id=="today" or id=="tomorrow" then
             local day=D.today(c.clock:now())
-            if not day then a.notice="Sync your reader clock." return a:render(c) end
+            if not day then a.notice=tr("time.sync") return a:render(c) end
             d.day=day+(id=="today" and 0 or 1)
             set(a,c,"form","saveTask")
         elseif id=="pickDay" then b.pick=d.day set(a,c,"pick","date"..d.day)

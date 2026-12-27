@@ -1,9 +1,10 @@
 -- A section owns its pending request and timers, including any keyboard
 -- callback. Switching sections drops private content and invalidates work.
+local tr = require("lib.locale").t
 local U=require("lib.section_ui")
 local modules={tasks="lib.tasks",notes="lib.notes",files="lib.files",mail="lib.mail"}
-local labels={{"chats","Talk"},{"calendar","Calendar"},{"tasks","Tasks"},{"notes","Notes"},
-    {"files","Files"},{"mail","Mail"}}
+local labels={{"chats","app.talk"},{"calendar","app.cal"},{"tasks","app.tasks"},{"notes","app.notes"},
+    {"files","app.files"},{"mail","app.mail"}}
 local S={}
 local function leave(a,c)
     local from=a.panel.from
@@ -151,13 +152,13 @@ function S.draw(s,a,c)
     if b.controller then return b.controller.draw(s,a,b,c) end
     local p,x,w=s.p,s.x,s.inner
     s:header("Nextink",not a.calOnly and "account" or nil,true)
-    s:text("Apps",x,p(90),p(83),p(54),"chat",true)
-    s:text(a.account.base:sub(9),x+p(87),p(90),w-p(87),p(54),"small",false,"right")
+    s:text(tr("app.menu"),x,p(90),w//2,p(54),"chat",true)
+    s:text(a.account.base:sub(9),x+w//2,p(90),w-w//2,p(54),"small",false,"right")
     local gap=p(14)
     local width=(w-gap)//2
     for i,v in ipairs(labels) do
-        local id,name=v[1],v[2]
-        if id=="chats" and a.calOnly then id,name="account","Account" end
+        local id,name=v[1],tr(v[2])
+        if id=="chats" and a.calOnly then id,name="account",tr("app.account") end
         local xx=x+(i-1)%2*(width+gap)
         local y=p(158+(i-1)//2*151)
         local focused=s:hit(id,xx,y,width,p(136))
@@ -165,7 +166,7 @@ function S.draw(s,a,c)
         icon(s,id,xx+width//2-p(26),y+p(19),focused and 0 or 15)
         s:text(name,xx,y+p(79),width,p(44),"body",true,"center",focused and 0 or 15)
     end
-    s:button("settings","Widgets and sleep",x,p(623),w,p(64),false,"meta")
-    s:button("closeApps",b.from=="calendar" and "Back to Calendar" or "Back",x,s.h-p(88),w,p(66),true,"meta")
+    s:button("settings",tr("app.widgets"),x,p(623),w,p(64),false,"meta")
+    s:button("closeApps",b.from=="calendar" and tr("cal.back") or tr("ui.back"),x,s.h-p(88),w,p(66),true,"meta")
 end
 return S

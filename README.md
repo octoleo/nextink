@@ -6,6 +6,12 @@ Connect an Xteink reader directly to your Nextcloud server over HTTPS. One QR si
 
 [Pro sign-in](docs/screens/start-pro.png) · [Classic sign-in](docs/screens/start-classic.png) · [Store icon](docs/store/icon.png)
 
+## Devices and languages
+
+Nextink 0.5.0 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licorice) firmware with XTApp API 2.40 or later. Use touch on X4 Pro, NEO and X6. X4 Classic works with direction keys, OK and Back. Desk widgets depend on the reader's Dynamic Desk support.
+
+The interface follows the reader's system language. The package includes English, 简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Русский, Français, Nederlands, Deutsch, 日本語, Español, Italiano and Svenska. Other languages fall back to English. Change the language in the reader settings and reopen Nextink. Open Calendar and Tasks to refresh saved previews. Your account stays paired. Keyboard layouts and fonts depend on the firmware.
+
 ## Getting started
 
 1. Open **Nextink** on a reader with Wi-Fi configured. Upgrading from NextChat keeps the same XTApp identity and saved-login format. Install over the existing app to keep your settings. Uninstalling it deletes its private storage.
@@ -13,7 +19,7 @@ Connect an Xteink reader directly to your Nextcloud server over HTTPS. One QR si
 3. For a personal reader, enable **Stay signed in** to reopen recent data offline and enable Home and sleep updates. You can also enable it later in Account. Leave it unchecked on a shared reader.
 4. Choose **Show QR code** and scan it with your phone camera. Check the domain and client name in the browser, sign in and approve. Keep the code private. If the link expires, choose **New code**.
 5. Choose **Apps** on the chat list or **Calendar → ☰ → Nextink apps** to switch sections. Accounts without Talk start in Calendar. **Tasks** also has a shortcut on Calendar.
-6. On a Pro, tap buttons and swipe to turn pages. On a Classic, use Up or Down to focus, OK to select, Left or Right to turn pages and Back to return. In the new list screens you can also select **Refresh** or pull down.
+6. On a touch reader, tap buttons and swipe to turn pages. On a Classic, use Up or Down to focus, OK to select, Left or Right to turn pages and Back to return. In the new list screens you can also select **Refresh** or pull down.
 
 Nextink is an independent client. Both devices need to reach the Nextcloud server. No additional service, OAuth registration or mobile app is required for sign-in.
 
@@ -115,7 +121,7 @@ From **Chats → ☰ → App lock** or **Calendar → ☰ → Account and app lo
   <img src="docs/screens/picker.png" width="30%" alt="A heart selected on the first page of reactions">
 </p>
 
-| Action | X4 Pro | X4 Classic |
+| Action | X4 Pro, NEO and X6 | X4 Classic |
 | --- | --- | --- |
 | Choose a conversation or action | Tap it | Up or Down to focus, then OK |
 | Check for updates | Swipe down at the top of Chats or the newest messages, or tap **Refresh** | Press Left at the top, or focus **Refresh** and press OK |
@@ -169,7 +175,7 @@ With **Stay signed in**, Nextink can display the last saved data while Wi-Fi con
 
 ## Compatibility and limits
 
-This release targets XTApp Lua API **2.42** on compatible Gancao (Licorice) firmware. The first targets are X4 Pro and X4 Classic. Install a current compatible firmware before testing. The reader needs a valid clock and a trusted TLS certificate. Network policies, client restrictions, custom redirect rules and unsupported certificates can prevent sign-in.
+Install compatible firmware before testing. The reader needs a valid clock and a trusted TLS certificate. Network policies, client restrictions, custom redirect rules and unsupported certificates can prevent sign-in.
 
 The server must expose [Login Flow v2](https://docs.nextcloud.com/server/stable/developer_manual/client_apis/LoginFlow/index.html#login-flow-v2). Calendar uses [CalDAV](https://www.rfc-editor.org/rfc/rfc4791) at the installation’s `remote.php/dav/`. For chat, enable the Talk capabilities [`conversation-v4` and `chat-v2`](https://github.com/nextcloud/spreed/blob/stable35/docs/capabilities.md). The API is named `spreed`. See the official [conversation](https://github.com/nextcloud/spreed/blob/stable35/docs/conversation.md), [chat](https://github.com/nextcloud/spreed/blob/stable35/docs/chat.md) and [participant](https://github.com/nextcloud/spreed/blob/stable35/docs/participant.md) references.
 

@@ -1,5 +1,6 @@
 -- Shared controls for the text-oriented Nextcloud sections. All targets
 -- participate in the existing single focus order on button-only readers.
+local tr = require("lib.locale").t
 local U={}
 function U.editable(c,text)
     return #text<=256 or c.input.pointer and (utf8.len(text) or 513)<=512
@@ -34,9 +35,9 @@ function U.pages(s,b,n,size,y,more)
     b.index=math.max(1,math.min(b.index or 1,count))
     if count>1 or more then
         s.pages=count
-        if b.index>1 then s:button("prevPage","Previous",x,y,p(126),p(49),false,"small") end
+        if b.index>1 then s:button("prevPage",tr("ui.prev"),x,y,p(126),p(49),false,"small") end
         s:text(b.index.." / "..count..(more and "+" or ""),x+p(128),y,w-p(256),p(49),"small",false,"center")
-        if b.index<count or more then s:button("nextPage","More",x+w-p(126),y,p(126),p(49),false,"small") end
+        if b.index<count or more then s:button("nextPage",tr("ui.more"),x+w-p(126),y,p(126),p(49),false,"small") end
     end
     return (b.index-1)*size
 end
@@ -56,7 +57,7 @@ function U.keyboard(a,c,title,value,limit,apply)
         if v then apply(x,v:gsub("[%z\r]","")) end
         if a.panel==b then a:render(x) end
     end)
-    if err then b.keyboard=nil a.notice="Keyboard unavailable." a:render(c) end
+    if err then b.keyboard=nil a.notice=tr("ui.keyboard") a:render(c) end
 end
 -- Keep a local draft when the keyboard is dismissed. Only the editor's
 -- explicit Cancel target drops text. Saving or sending is a separate action.
@@ -73,7 +74,7 @@ function U.compose(a,c,b,label,current,apply)
         end})
     if not editor then
         b.typing,b.apply=nil,nil
-        a.notice="Keyboard unavailable."
+        a.notice=tr("ui.keyboard")
         return a:render(c)
     end
     b.editor=editor
@@ -91,7 +92,7 @@ function U.editor(s,b)
     local height=math.max(p(64),s.h-s.keyboard-p(201))
     s:rect(x,p(98),w,height,p(10))
     s.editor={x=x+p(12),y=p(109),w=w-p(24),h=height-p(22)}
-    U.buttons(s,{{"cancelText","Cancel"},{"keep","Keep text"}},p(116)+height,p(62),"keep")
+    U.buttons(s,{{"cancelText",tr("ui.cancel")},{"keep",tr("ui.keep")}},p(116)+height,p(62),"keep")
 end
 function U.content(s,b,text,y,h)
     -- Measure just one bounded page of text. No repeated scan from the
@@ -111,9 +112,9 @@ function U.content(s,b,text,y,h)
     if n>1 or b.offsets[n+1] then
         local p,x,w=s.p,s.x,s.inner
         local yy=y+h+p(8)
-        if n>1 then s:button("prevPage","Previous",x,yy,p(128),p(50),false,"small") end
-        s:text("Page "..n,x+p(128),yy,w-p(256),p(50),"small",true,"center")
-        if b.offsets[n+1] then s:button("nextPage","More",x+w-p(128),yy,p(128),p(50),false,"small") end
+        if n>1 then s:button("prevPage",tr("ui.prev"),x,yy,p(128),p(50),false,"small") end
+        s:text(tr("ui.page",{n=n}),x+p(128),yy,w-p(256),p(50),"small",true,"center")
+        if b.offsets[n+1] then s:button("nextPage",tr("ui.more"),x+w-p(128),yy,p(128),p(50),false,"small") end
     end
 end
 function U.read(a,c,id)

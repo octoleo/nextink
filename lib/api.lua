@@ -1,10 +1,11 @@
 -- Nextcloud Login Flow v2 and Talk OCS requests. No shared network service.
+local tr = require("lib.locale").t
 local M = {}
 local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "Nextink/0.4.2 (Xteink reader)"
+local USER_AGENT = "Nextink/0.5.0 (Xteink reader)"
 
 local function cloud(ctx,account,op,o)
     -- A client never follows a response URL with its app password. Only
@@ -133,39 +134,39 @@ function M.request(ctx, account, op, o)
 end
 
 local errors = {
-    no_network = "Check Wi-Fi on your reader.",
-    io_error = "Check the address, Wi-Fi and HTTPS certificate.",
-    timeout = "The server took too long. Check Wi-Fi.",
-    busy = "The network is busy. Try again.",
-    invalid_argument = "Check the server address and try again.",
-    out_of_memory = "Not enough memory for this response.",
-    limit_exceeded = "Too much data for the reader.",
-    [400] = "The server rejected the request.",
-    [401] = "This login is no longer valid.",
-    [403] = "The server denied access.",
-    [404] = "Check the server address and installation folder.",
-    [406] = "This server does not support this chat.",
-    [409] = "Another session is active. Try again later.",
-    [412] = "This conversation is in the lobby.",
-    [413] = "Shorten the message and try again.",
-    [426] = "This server requires a newer client.",
-    [429] = "Too many requests. Wait and retry.",
-    [503] = "Server unavailable or in maintenance."
+    no_network = "net.wifi",
+    io_error = "net.tls",
+    timeout = "net.timeout",
+    busy = "net.busy",
+    invalid_argument = "net.host",
+    out_of_memory = "net.ram",
+    limit_exceeded = "net.big",
+    [400] = "net.reject",
+    [401] = "net.expired",
+    [403] = "net.denied",
+    [404] = "net.path",
+    [406] = "net.chat",
+    [409] = "net.other",
+    [412] = "net.lobby",
+    [413] = "net.short",
+    [426] = "net.version",
+    [429] = "net.wait",
+    [503] = "net.down"
 }
 
 function M.failure(ctx, code, status, headers)
-    local msg = errors[code]
+    local msg = errors[code] and tr(errors[code])
     local temporary = code == "no_network" or code == "io_error" or code == "busy" or code == "timeout"
         or code == 408 or code == 425 or code == 429 or (type(code) == "number" and code >= 500 and code <= 599)
     if code == "io_error" and not ctx.clock:now().valid then
-        msg, temporary = "Sync the reader clock before using HTTPS.", false
+        msg, temporary = tr("net.clock"), false
     end
     if type(code) == "number" then
-        if code >= 300 and code < 400 then msg = "Redirect blocked. Enter the final HTTPS address." end
-        if not msg then msg = "The server returned HTTP " .. code .. "." end
+        if code >= 300 and code < 400 then msg = tr("net.redirect") end
+        if not msg then msg = tr("net.http", {code = code}) end
     end
     local retry = headers and tonumber(headers["retry-after"])
-    return {error = msg or "Unexpected reply. Check the Nextcloud address.",
+    return {error = msg or tr("net.invalid"),
         status = status, code = code, temporary = temporary,
         large = code == "limit_exceeded" or code == "out_of_memory",
         retry = retry and math.min(3600, math.max(1, math.floor(retry))) or nil}

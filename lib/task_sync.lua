@@ -1,5 +1,6 @@
 -- Read open tasks using the same CalDAV home as Calendar. Directory
 -- refreshes check current permissions even when the tasks have not changed.
+local tr = require("lib.locale").t
 local DAV=require("lib.caldav")
 local A=require("lib.agenda")
 local D=require("lib.dates")
@@ -20,11 +21,11 @@ local function revision(c,book)
     return digest(c,table.concat(parts,"\0"))
 end
 local function errorText(r)
-    if r.status==403 or r.status==401 then return "Access to Tasks was denied." end
-    if r.status==429 then return "Server busy. Retrying later." end
-    if r.large then return "Task list too large for this reader." end
-    if r.temporary then return "Offline. Retrying automatically." end
-    return "Could not load tasks. Try Refresh."
+    if r.status==403 or r.status==401 then return tr("task.denied") end
+    if r.status==429 then return tr("net.later") end
+    if r.large then return tr("task.large") end
+    if r.temporary then return tr("home.retry") end
+    return tr("task.retry")
 end
 
 -- On oversized responses, get only the resource names first and split
@@ -43,7 +44,7 @@ end
 function S.load(ctx,account,book,old,send,defer,done)
     local now=ctx.clock:now()
     local minute=D.now(now)
-    if not minute then return done(ctx,nil,"Sync the reader clock.") end
+    if not minute then return done(ctx,nil,tr("time.sync")) end
     local rev=revision(ctx,book)
     local canReuse=old and not old.limited and old.checked and old.checked<=minute and minute-old.checked<360
         and old.day==D.today(now) and old.offset==now.offset_minutes and old.discovered==book.discovered
@@ -138,7 +139,7 @@ function S.load(ctx,account,book,old,send,defer,done)
             local function read() return DAV.each(account.base,list.path,r.data,visit,batch.index) end
             local function finish(cc,ok,valid)
                 r.data=nil
-                if not ok then return done(cc,nil,"Could not read task data.") end
+                if not ok then return done(cc,nil,tr("task.invalid")) end
                 if not valid then result.limited=true end
                 if batch.index then
                     for n=(#paths-1)//12,0,-1 do

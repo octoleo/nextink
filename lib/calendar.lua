@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local D = require("lib.dates")
 local A = require("lib.agenda")
 local Faces = require("lib.faces")
@@ -49,7 +50,7 @@ local function persist(a,ctx,cal)
             cal.faceProblem=nil
             if not Faces.store(c,sheet,old) then
                 sheet.saved=0
-                cal.faceProblem="Could not save the preview."
+                cal.faceProblem=tr("face.save")
             end
             Faces.schedule(a,c,sheet,cal)
         end
@@ -110,7 +111,7 @@ function Client:openCalendar(ctx,mode)
         self.cal.counts=cached.counts
         self.cal.asOf=cached.minute
     end
-    if not t.valid then self.notice="Sync the reader clock first." self:render(ctx) return end
+    if not t.valid then self.notice=tr("time.sync") self:render(ctx) return end
     self:syncCalendar(ctx,true)
 end
 
@@ -148,7 +149,7 @@ function Client:syncCalendar(ctx,check,quiet)
     end
     local pause=remaining(ctx,self.calHold)
     if pause>0 then
-        cal.problem="Server busy. Retrying later."
+        cal.problem=tr("net.later")
         self:calendarLater(ctx,pause)
         if not quiet then self:render(ctx) end
         return
@@ -223,7 +224,7 @@ function Client:syncCalendar(ctx,check,quiet)
             if all then cal.day=all end
         end
         renderData(self)
-        if data.limited then cal.problem=data.problem or "Partial results. Select fewer calendars." end
+        if data.limited then cal.problem=data.problem or tr("cal.fewer") end
         if canSync(cal) then self:render(c) end
         self:calendarLater(c)
         persist(self,c,cal)
@@ -331,7 +332,7 @@ local function changeCalendar(a,ctx)
         if c.choice[b.key] then any=true end
         hidden[b.key]=not c.choice[b.key]
     end
-    if not any then a.notice="Select at least one calendar." return a:render(ctx) end
+    if not any then a.notice=tr("cal.one") return a:render(ctx) end
     a:stop()
     if a.saveTimer then a.saveTimer:cancel() a.saveTimer=nil end
     if a.tileTimer then a.tileTimer:cancel() a.tileTimer=nil end
@@ -344,7 +345,7 @@ local function changeCalendar(a,ctx)
     if a.remember then
         ctx.state.hidden=hidden
         local saved=ctx:save_state()
-        if not Faces.erase(ctx) or not saved then issue="Check storage and refresh previews." end
+        if not Faces.erase(ctx) or not saved then issue=tr("face.disk") end
     end
     require("lib.cache").drop(a,ctx,"month")
     a.calCache,c.data,c.snapshot,c.invites,c.counts=nil,nil,nil,{},{}

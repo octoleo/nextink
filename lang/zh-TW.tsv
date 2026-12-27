@@ -1,0 +1,703 @@
+app.tasks	任務
+app.cal	行事曆
+app.notes	筆記
+app.files	檔案
+app.mail	郵件
+app.talk	聊天
+app.menu	應用程式
+app.all	Nextink 應用程式
+app.account	帳號
+app.chats	聊天
+app.widgets	小工具與休眠
+app.lock	帳號與應用程式鎖
+ui.back	返回
+ui.prev	上一頁
+ui.next	下一頁
+ui.more	更多
+ui.page	第 {n} 頁
+ui.refresh	重新整理
+ui.retry	重試
+ui.cancel	取消
+ui.apply	套用
+ui.save	儲存
+ui.editing	繼續編輯
+ui.edit	編輯
+ui.delete	刪除
+ui.discard	捨棄
+ui.remove	移除
+ui.title	標題
+ui.text	文字
+ui.keep	保留文字
+ui.exit	結束
+ui.readonly	唯讀
+ui.readhere	此裝置僅可讀取
+ui.keyboard	無法使用鍵盤。
+ui.unsupported	[不支援的文字]
+ui.check	正在檢查…
+ui.removing	正在移除…
+ui.saving	正在儲存…
+ui.sending	正在傳送…
+ui.unconfirmed	尚未確認
+ui.kept	未移除
+ui.unsaved	未儲存
+ui.denied	不允許
+ui.na	無法使用
+ui.slow	請求過多
+ui.updating	正在更新…
+ui.pending	待處理
+ui.reply	回覆
+ui.send	傳送
+auth.domain	輸入 Nextcloud 網域
+auth.https	系統會自動加上 HTTPS。
+auth.address	Nextcloud 位址
+auth.intro	將 Xteink 連接至 Nextcloud
+auth.example	範例   cloud.example.com/nextcloud
+auth.stay	在此裝置保持登入
+auth.kept	此裝置將保留帳號存取權。
+auth.once	鎖定或結束後需重新登入。
+auth.qr	顯示 QR 碼
+auth.code	顯示 QR 碼
+auth.tip	用手機掃碼，在瀏覽器中授權。密碼不會傳到閱讀器。
+auth.scan	請用手機掃碼
+auth.approve	在瀏覽器中登入 Nextcloud 並授權 Nextink。
+auth.wait	等待授權 · 剩餘 {n} 分鐘
+auth.new	新 QR 碼
+auth.remember	保持登入
+auth.locked	應用程式鎖已開啟。請在「小工具與休眠」中設定預覽隱私。
+auth.anyone	拿到閱讀器的人都能開啟此帳號。
+auth.local	鎖定或結束即關閉本次工作階段。
+auth.previews	顯示訊息預覽
+auth.lost	若裝置遺失，請在 Nextcloud 帳號的「安全性」設定中撤銷存取權。
+auth.out	登出
+auth.confirm	要登出嗎？
+auth.erase	將清除登入資料、快取與草稿，並撤銷應用程式密碼。已複製的檔案仍會留在記憶卡上。
+auth.failed	無法登入
+auth.card	此裝置無法讀取卡上的登入資料。可移除後重新配對。
+auth.remove	移除已儲存的登入資料
+auth.pair	使用新的 QR 碼連線。
+auth.expired	登入已過期。請重新掃碼。
+auth.revoke	無法清除登入資料。請在 Nextcloud 安全性設定中撤銷權限並檢查記憶卡。
+auth.removed	已移除登入資料。請在 Nextcloud 安全性設定中檢查裝置。
+auth.leaving	正在登出…
+auth.detach	正在從 Nextcloud 移除此裝置。
+auth.done	已登出。
+auth.here	已在本機登出。請在 Nextcloud 安全性設定中撤銷 Nextink 權限。
+auth.check	請檢查記憶卡，並在 Nextcloud 安全性設定中撤銷 Nextink 權限。
+auth.invalid	檢查網域、連接埠或資料夾。範例 cloud.example.com
+auth.fetch	正在取得 QR 碼…
+auth.unsafe	登入連結不受信任。請核對 HTTPS 位址。
+auth.long	授權連結過長，無法產生 QR 碼。
+auth.old	QR 碼已過期。請選「顯示 QR 碼」重新取得。
+auth.network	等待網路連線，正在重試…
+auth.bad	登入回應無效。請檢查 Nextcloud 位址。
+auth.open	正在開啟聊天…
+auth.no_talk	無法使用 Talk
+auth.talk	此帳號需要支援 conversation-v4 和 chat-v2 的 Nextcloud Talk。
+auth.temp	無法儲存登入資料。僅本次有效。
+cache.ask	清除快取？
+cache.info	移除快取的聊天、行事曆、任務與小工具預覽。保留登入資料與已下載的檔案。
+cache.clear	清除快取
+cache.done	已清除快取。
+card.check	請檢查記憶卡。
+file.read	閱讀
+file.fonts	字型
+cal.updates	動態
+cal.month	月
+cal.week	週
+cal.day	日
+net.wifi	請檢查裝置的 Wi-Fi。
+net.tls	檢查位址、Wi-Fi 和 HTTPS 憑證。
+net.timeout	伺服器回應逾時。請檢查 Wi-Fi。
+net.busy	網路忙碌。請重試。
+net.host	請檢查伺服器位址後重試。
+net.ram	記憶體不足，無法處理回應。
+net.big	資料量超過裝置限制。
+net.reject	伺服器拒絕了請求。
+net.expired	登入已失效。
+net.denied	伺服器拒絕存取。
+net.path	請檢查伺服器位址與安裝目錄。
+net.chat	伺服器不支援此聊天。
+net.other	其他工作階段使用中。請稍後重試。
+net.lobby	此對話正在等候室。
+net.short	請縮短訊息後重試。
+net.version	伺服器需要新版用戶端。
+net.wait	請求過多，請稍後重試。
+net.down	伺服器無法使用或維護中。
+net.clock	使用 HTTPS 前請同步裝置時間。
+net.redirect	已阻擋重新導向。請輸入最終的 HTTPS 位址。
+net.http	伺服器傳回 HTTP {code}。
+net.invalid	回應異常。請檢查 Nextcloud 位址。
+net.retry	伺服器忙碌，正在重試…
+net.cloud	正在重新連線 Nextcloud…
+net.rejoin	正在重新連線 Wi-Fi…
+net.connect	重新連線中…
+net.ready	Wi-Fi 已連線
+net.waiting	等待 Wi-Fi 連線
+net.hold	Nextcloud 要求稍候，將自動重試。
+net.saved	正在連接已儲存的網路。連線後將顯示聊天。
+net.secure	安全連線失敗，將自動重試。
+net.reply	等待 Nextcloud 回應。將自動重試。
+net.loading	正在載入對話…
+net.delay	{n} 秒後重試
+net.attempt	第 {n} 次嘗試
+net.settings	Wi-Fi 設定
+net.check	請檢查裝置的 Wi-Fi 設定。
+net.join	正在連線 Wi-Fi…
+net.start	正在連線…
+net.sync	同步中
+chat.too_many	聊天太多，無法全部顯示。
+card.update	無法寫入。請檢查記憶卡。
+group.wait	正在加入群組…
+group.error	無法加入
+group.back	返回群組清單
+group.ask	加入此群組？
+group.join	加入群組
+group.pass	群組密碼
+group.label	群組
+group.dm	私訊
+group.need	需要群組密碼
+group.find	尋找群組
+group.public	公開群組
+group.empty	找不到公開群組
+chat.empty	尚無對話
+chat.hint	你的 Talk 對話會顯示在這裡。
+chat.total.one	{n} 個對話
+chat.total.other	{n} 個對話
+chat.apps	應用
+chat.tab	聊天
+chat.saved	已快取聊天 · 檢查中
+chat.offline	已快取聊天 · 等待連線
+chat.check	已快取 · 檢查中
+chat.unread	聊天有 {n} 則未讀
+chat.first	最新訊息在前
+chat.earlier	較早的訊息
+chat.new	{n} 則新訊息
+chat.latest	最新
+chat.wait	等待訊息…
+chat.load	正在載入訊息…
+chat.none	尚無訊息
+chat.newer	較新
+chat.cont	繼續
+chat.older	較舊
+chat.start	對話開頭
+chat.readonly	此對話為唯讀
+chat.sending	正在傳送訊息…
+chat.write	撰寫回覆
+chat.draft	撰寫回覆…
+chat.compose	撰寫訊息
+chat.keep	保留草稿
+chat.long	文字太長，裝置無法顯示。
+chat.denied	無讀取權限。
+chat.na	無法使用聊天
+chat.back	返回聊天清單
+chat.begin	沒有更早的訊息。
+chat.review	重傳前請檢查聊天記錄。
+chat.ok	已確認送達。
+chat.ask	再次傳送？
+chat.resend	重新傳送
+chat.verify	查看聊天
+chat.no_post	無法傳送訊息。
+chat.close	返回聊天
+chat.phone	用手機開啟
+chat.no_qr	無法產生 QR 碼。
+chat.reactions	表情回應
+media.audio	音訊
+media.video	影片
+media.image	圖片
+media.file	檔案
+chat.deleted	[訊息已刪除]
+chat.call	[通話]
+chat.item	[項目]
+chat.change	[對話更新]
+chat.other	[非文字訊息]
+chat.room	對話
+chat.me	我
+chat.who	參與者
+chat.omit	[裝置不支援此文字]
+chat.react	回應
+chat.read	已讀
+chat.sent	已傳送
+chat.unseen	未讀
+chat.icon	[表情]
+chat.tail	（續）
+lock.retry	{n} 秒後重試。
+lock.reset	無法讀取應用程式鎖。請重設後重新登入。
+lock.enter	輸入 PIN 碼或密碼
+lock.wait	輸入錯誤。請等 {n} 秒。
+lock.wrong	PIN 碼或密碼錯誤。
+lock.fail	無法讀取應用程式鎖。
+lock.new	新 PIN 碼或密碼（至少 6 碼）
+lock.short	請至少輸入 6 個字元。
+lock.repeat	確認 PIN 碼或密碼
+lock.mismatch	兩次輸入不一致，請重試。
+lock.enabled	已開啟應用程式鎖。
+lock.save	無法儲存應用程式鎖。
+lock.ask	重設應用程式鎖？
+lock.info	將清除登入資料、快取與預覽。Nextcloud 資料與複製到卡上的檔案會保留。
+lock.out	重設並登出
+lock.card	重設失敗。請檢查記憶卡。
+lock.done	已重設。請在 Nextcloud 安全性設定中撤銷舊登入。
+lock.off	已關閉應用程式鎖，並清除快取。
+lock.disk	已關閉應用程式鎖。請檢查儲存空間。
+lock.change	無法變更應用程式鎖。
+lock.locked	應用程式已鎖定
+lock.tip	請使用 Nextink 的 PIN 碼或密碼。
+lock.open	解鎖
+lock.forgot	忘記 PIN 碼或密碼？
+app.exit	結束 Nextink
+lock.title	應用程式鎖
+lock.on	應用程式鎖已開啟
+lock.disabled	應用程式鎖已關閉
+lock.rule	每次開啟 Nextink 時要求輸入 PIN 碼或密碼。至少 6 個字元。
+lock.edit	變更 PIN 碼或密碼
+lock.set	設定 PIN 碼或密碼
+lock.stop	關閉應用程式鎖
+lock.now	立即鎖定
+lock.sleep	鎖定並休眠
+lock.privacy	小工具與休眠畫面有獨立的隱私設定。
+mon.1	1月
+mon.2	2月
+mon.3	3月
+mon.4	4月
+mon.5	5月
+mon.6	6月
+mon.7	7月
+mon.8	8月
+mon.9	9月
+mon.10	10月
+mon.11	11月
+mon.12	12月
+abbr.1	1月
+abbr.2	2月
+abbr.3	3月
+abbr.4	4月
+abbr.5	5月
+abbr.6	6月
+abbr.7	7月
+abbr.8	8月
+abbr.9	9月
+abbr.10	10月
+abbr.11	11月
+abbr.12	12月
+week.1	週一
+week.2	週二
+week.3	週三
+week.4	週四
+week.5	週五
+week.6	週六
+week.7	週日
+date.title	{y}年{m}
+date.short	{m}{d}日
+date.name	{date} {w}
+date.year	{y}年{date}
+date.range	{m}{d}日至{last}日
+time.am	上午
+time.pm	下午
+time.format	{period}{time}
+time.ongoing	進行中
+time.all	全天
+time.night	跨夜
+time.now	現在
+time.today	今天
+time.tomorrow	明天
+time.minus	− 1 分鐘
+time.plus	+ 1 分鐘
+time.five	5 分鐘
+time.quarter	15 分鐘
+time.hour	1 小時
+time.week	本週
+time.month	本月
+time.clock	請同步裝置時間
+time.sync	請先同步裝置時間。
+cal.denied	無法存取行事曆。請檢查帳號。
+cal.dav	此位址未提供 CalDAV。
+cal.large	行事曆資料超出裝置容量。
+net.later	伺服器忙碌，稍後自動重試。
+net.offline	Wi-Fi 已中斷，正在重試…
+cal.retry	無法連接行事曆，正在重試…
+cal.invalid	無法讀取行事曆回應。
+cal.missing	找不到活動行事曆。
+cal.show	請選擇要顯示的行事曆。
+cal.partial	部分行事曆載入失敗。
+face.save	無法儲存預覽。
+cal.fewer	結果不完整。請減少所選行事曆。
+cal.one	請至少選一個行事曆。
+face.disk	檢查儲存空間並更新預覽。
+cal.remind	提醒
+cal.invitation	邀請
+cal.current	已是最新
+cal.free	本週沒有即將開始的活動
+ui.extra	另有 {n} 項
+cal.none	無活動
+cal.empty	今天沒有活動
+cal.count	今天有 {n} 項活動
+task.open	開啟任務以同步
+cal.open	開啟行事曆以同步
+sync.last	上次同步 {time}
+sync.at	已同步 {time}
+sync.limit	精簡檢視
+cal.yes	參加
+cal.no	已拒絕
+cal.maybe	暫定
+cal.needed	待回覆
+cal.load	正在載入活動…
+cal.na	無法使用行事曆
+cal.add_hint	選「+ 活動」安排行程。
+sync.saved	已儲存 {time}
+cal.refresh	正在更新行事曆…
+sync.check	檢查中
+cal.invite.one	{n} 個邀請 · 回覆
+cal.invite.other	{n} 個邀請 · 回覆
+cal.select	選擇日期查看活動
+cal.add	+ 活動
+cal.lists	清單
+cal.menu	行事曆選單
+cal.choose	選擇行事曆
+cal.back	返回行事曆
+cal.invites	邀請
+cal.await	等你回覆
+cal.clear	沒有待回覆的邀請
+cal.alert	收到行事曆提醒
+cal.upcoming	即將開始的活動
+cal.no_next	沒有即將開始的活動
+event.title	活動標題
+event.place	地點
+event.name	請輸入標題。
+event.choose	請選擇行事曆。
+event.year	日期間隔不得超過一年。
+event.denied	無權修改此活動。
+event.gone	活動已刪除。
+event.replied	已儲存回覆。
+event.saved	已儲存活動。
+event.read	此行事曆為唯讀。
+event.reply_nc	請在 Nextcloud 回覆。
+event.edit_nc	請在 Nextcloud 編輯。
+event.occ	編輯這次活動
+event.edit	編輯活動
+event.new	新增活動
+event.hint	輸入活動標題
+event.start	開始
+event.until	截至
+event.end	結束
+event.time	時間
+event.where	新增地點
+event.notes	新增備註
+event.incl	包含最後一天
+event.zone	裝置時間
+event.refresh	重新整理行事曆
+event.save	儲存活動
+event.from	開始時間
+event.to	結束時間
+event.hour	小時 · 24 小時制
+event.min	分鐘
+event.use	使用 {time}
+event.type	活動
+event.blank	未命名活動
+event.repeat	重複
+event.host	來自 {name}
+event.answer	你的回覆
+event.earlier	較早
+event.rsvp	回覆
+event.update	變更回覆
+event.series	回覆將套用到整個系列。
+event.single	只變更這次活動。
+event.manage	請在 Nextcloud 管理此會議。
+event.ro	唯讀行事曆
+event.deleting	正在刪除活動…
+event.sending	正在傳送回覆…
+event.saving	正在儲存活動…
+event.first	開始日期
+event.last	結束日期
+event.today	選擇今天
+event.calendar	儲存到行事曆
+event.accept	接受
+event.decline	拒絕
+event.all	回覆整個系列。
+event.owner	回覆會傳送給主辦人。
+event.drop	捨棄變更？
+event.unsaved	變更尚未儲存。
+event.discard	捨棄變更
+event.send	傳送回覆？
+event.delete_one	刪除這次活動？
+event.delete	刪除活動？
+event.organizer	主辦人
+event.confirm	向{name}傳送「{reply}」？
+event.confirm_all	向{name}傳送整個系列的回覆「{reply}」？
+event.only	只從「{cal}」刪除這次活動。
+event.everywhere	這會從你所有裝置的「{cal}」移除此活動。
+event.send_now	傳送回覆
+mail.from	寄件者 {name}
+mail.to	收件者 {name}
+home.off	離線
+task.tip	勾選以完成
+face.login	請先啟用「保持登入」。
+face.partial	部分小工具未更新。
+face.updated	已更新行事曆顯示。
+face.retry	檢查儲存空間後重試。
+face.error	更新失敗，請重新整理行事曆。
+face.first	請先重新整理行事曆。
+face.sync	正在更新任務…
+face.tasks	任務預覽已更新。
+face.open	開啟任務以更新預覽。
+home.same	主畫面未變更。
+home.na	無法使用主畫面。
+face.restore	已還原原本的休眠畫面。
+face.local	僅使用已儲存的資料。
+face.power	檢查越頻繁，越耗電。
+face.old	請檢查儲存空間並移除舊預覽。
+face.stuck	無法清除舊預覽。
+face.clear	小工具已清除。
+face.remain	部分小工具未清除。
+face.back	返回休眠畫面設定
+face.sleep	休眠畫面
+face.lock	鎖定時顯示
+face.wifi	透過 Wi-Fi 檢查 Nextcloud
+face.off	關閉
+face.timer	定時喚醒時，視電量與 Wi-Fi 狀況檢查。越頻繁越耗電。
+face.preview	預覽
+face.reset	還原原本的休眠畫面
+face.set	設為休眠畫面
+face.desk	顯示桌面小工具
+face.events	在應用程式外顯示活動標題
+face.titles	在應用程式外顯示任務標題
+face.private	不需 PIN 碼即可查看。私人項目標題一律隱藏。
+face.refresh	更新預覽
+face.stay	開啟「保持登入」，離開後仍可更新行事曆檢視。
+home.live	即時主畫面
+home.restore	還原系統主畫面
+home.set	設為系統主畫面
+home.back	按返回鍵回到行事曆。
+face.busy	忙碌
+face.change	已變更
+face.add	已新增
+face.remove	已移除
+face.gone	活動已不在清單中
+face.alert	行事曆通知
+face.in	{n} 分鐘後
+home.updates	行事曆動態
+home.check	正在檢查行事曆…
+home.open	開啟 Nextink 以連線
+home.clock	檢查時間
+home.done	已還原原本的主畫面。
+home.retry	目前離線。將自動重試。
+home.cloud	正在檢查 Nextcloud…
+home.login	保持登入即可接收即時更新。
+home.shelf	書櫃
+tile.next	下一個活動
+tile.free	空閒
+tile.empty	尚無安排
+tile.done	沒有其他活動
+tile.soon	即將開始
+tile.now	已是最新
+tile.tasks	今日任務
+tile.left	剩下 {n} 項
+app.clip	摘錄到 Nextink 筆記
+task.private	私人任務
+task.total.one	還有 {n} 個任務
+task.total.other	還有 {n} 個任務
+task.range	截至今天到期或已開始的任務
+task.all_late	全部逾期
+task.late	{n} 項逾期
+task.done	今天的任務已完成
+task.check	正在檢查任務…
+task.wait	沒有待辦任務
+task.show	開啟任務查看標題。
+task.more	任務中另有 {n} 項
+task.denied	無權存取任務。
+task.large	任務清單過大。
+task.retry	任務載入失敗，請重新整理。
+task.invalid	無法讀取任務資料。
+task.all	所有未完成任務
+task.lists	所有清單
+task.empty	沒有未完成的任務
+task.na	無法使用任務
+task.first	建立第一個任務清單。
+task.hint	選「+ 任務」新增任務。
+task.undo	復原
+task.add_list	+ 清單
+task.add	+ 任務
+task.new	新增任務
+task.name	任務
+task.title	輸入標題
+task.due	到期日
+task.pick	選擇
+task.list	任務清單
+task.create	新增任務
+task.choose	選擇清單
+task.back	返回任務
+task.when	到期 {date}
+task.begins	開始 {date}
+task.no_date	無到期日
+task.finish	標為完成
+task.drop	捨棄這項任務？
+task.ask	建立任務清單？
+task.make_list	建立清單
+task.partial	結果不完整，請查看 Nextcloud。
+task.no_list	暫時無法建立清單。
+task.ro	此任務為唯讀。
+task.cannot	暫時無法建立任務。
+task.sync	已儲存，正在同步任務…
+task.complete	任務已完成。
+task.added	任務已新增。
+task.reopen	已重新開啟任務。
+task.edit_nc	請在 Nextcloud 更新這項任務。
+task.conflict	任務已在別處變更。正在更新…
+task.list_ro	此清單為唯讀。
+task.failed	未儲存任務。
+task.again	未儲存，請重試。
+task.gone	任務已在別處刪除。
+task.load	無法開啟任務。請重試。
+task.finish_nc	請在 Nextcloud 完成這項任務。
+task.key	任務標題
+task.blank	未命名任務
+task.local	本地 {time}
+task.over	已逾期 · {date}
+task.start	開始 · {date}
+note.find	搜尋 · {q}
+note.search	搜尋筆記
+note.clips	摘錄 · {n}
+note.star	最愛
+note.none	無標題
+note.loading	正在載入筆記…
+note.empty	沒有相符結果
+note.no_notes	尚無筆記
+note.more	選「更多」搜尋下一頁。
+note.clear	返回可清除搜尋。
+note.hint	選「+ 筆記」開始。
+note.check	正在檢查筆記…
+note.partial	僅顯示部分筆記。
+note.back	返回查看較早的筆記
+note.total.one	{n} 則筆記
+note.total.other	{n} 則筆記
+note.add	+ 筆記
+note.excerpts	閱讀摘錄
+note.here	來自這部閱讀器
+note.cut	閱讀器已縮短摘錄。
+note.remove	移除此摘錄？
+note.keep	保留摘錄
+note.blank	（空白筆記）
+note.edit	編輯筆記
+note.new	新增筆記
+note.first	取自第一行
+note.write	撰寫筆記…
+note.append	+ 新增文字
+note.cat	分類 · {cat}
+note.select	選擇分類
+note.save	儲存筆記
+note.changed	筆記已在別處變更
+note.unclear	儲存尚未確認
+note.make	建立副本
+note.list	檢查清單
+note.denied	此帳號無權存取筆記。
+note.large	筆記或清單過大。
+note.open	正在開啟筆記…
+note.limit	可編輯上限為 24 KB。
+note.text	筆記內容
+note.bad	無法讀取摘錄。
+note.need_text	請先輸入內容。
+note.need_title	請輸入筆記標題。
+note.server	Nextcloud 上的筆記已變更。
+note.saved	已儲存至 Nextcloud。
+note.reading	閱讀
+note.ask	將摘錄儲存到 {name}？
+note.removed	摘錄已移除。
+note.held	無法移除摘錄。
+note.query	搜尋筆記或分類
+note.title	筆記標題
+note.category	分類
+note.simple	請使用簡單的名稱。
+note.other	另存為新筆記。
+note.copy	（副本）
+mail.unknown	未知寄件者
+mail.denied	此帳號無權存取郵件。
+mail.blank	（無主旨）
+mail.read	正在開啟郵件…
+mail.no_text	沒有可讀文字。
+mail.reply_nc	請在 Nextcloud Mail 回覆。
+mail.accounts	郵件帳號
+mail.back	返回收件匣
+mail.inbox	收件匣
+mail.loading	正在檢查郵件…
+mail.empty	收件匣空白
+mail.plain	純文字 · 不載入遠端圖片
+mail.sent	已傳送回覆。
+mail.later	請稍後重試。
+mail.drop	捨棄回覆？
+mail.pending	尚未確認送達
+mail.return	返回郵件
+mail.review	檢查回覆
+mail.write	撰寫
+mail.single	純文字 · 一位收件者
+file.append	加入文字
+file.edit	編輯文字
+file.large	檔案將超過 64 KB。
+file.opening	正在開啟檔案…
+file.over	文字超過 128 KB。
+file.folder_name	資料夾名稱
+file.name	檔名（預設為 .md）
+file.simple	請使用更簡單的名稱。
+file.shorter	請使用更短的名稱。
+file.creating	正在建立資料夾…
+file.used	名稱已被使用。
+file.separate	請另存為新檔案。
+file.shorten	請將檔案縮小至 64 KB。
+file.new_in	在檔案中新增
+file.into	在 {folder} 中建立
+file.new_text	新增文字檔
+file.new_folder	新增資料夾
+file.back	返回檔案
+file.keep	保留兩個版本？
+file.save_as	另存新檔…
+file.drop	捨棄未儲存的文字？
+file.new	新增檔案
+file.text	文字檔
+file.empty	空白檔案
+file.page	編輯本頁
+file.more	+ 文字
+file.dirty	變更尚未儲存
+file.unknown	名稱未知
+file.no_size	大小未知
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	無法讀取記憶卡。
+file.path	請檢查資料夾路徑。
+file.init	正在建立 Nextink 資料夾…
+file.denied	無權存取此資料夾。
+file.unreadable	無法讀取此資料夾。
+file.saved_nc	已儲存至 Nextcloud 檔案。
+file.no_files	找不到你的 Nextcloud 檔案。
+file.book	書籍
+file.font	字型
+file.here	已存入本機
+file.keep_here	儲存至本機
+file.cancel	取消下載
+file.copying	正在複製…
+file.install	安裝
+file.limit	超過 128 MB 限制。
+file.saved_books	已儲存的書籍
+file.up	上層
+file.folder	資料夾
+file.saved	已儲存
+file.checking	正在檢查檔案…
+file.no_books	沒有已儲存的書籍
+file.unsupported	沒有支援的檔案
+file.books	書籍
+file.add	+ 新增
+file.available	本機可用
+transfer.cancelled	已取消下載。
+transfer.no_card	沒有可用的記憶卡。
+transfer.again	請重新嘗試安裝。
+transfer.saved	已儲存至 {folder}。
+transfer.copy	正在複製  {n}%
+transfer.progress	正在下載  {part} / {total}
+transfer.downloading	正在下載…
+transfer.destination	正在複製到 {folder}…
+transfer.open	請在閱讀器上開啟 {folder}。
+chat.total.few	{n} 個對話
+chat.total.many	{n} 個對話
+task.total.few	還有 {n} 個任務
+task.total.many	還有 {n} 個任務
+note.total.few	{n} 則筆記
+note.total.many	{n} 則筆記
+cal.invite.few	{n} 個邀請 · 回覆
+cal.invite.many	{n} 個邀請 · 回覆

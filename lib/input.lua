@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local View = require("lib.views")
 local Talk = require("lib.talk")
 
@@ -34,20 +35,20 @@ function Client:editField(ctx, kind)
     if not ctx.input.pointer then
         limit = math.min(limit, 256)
         local _, err = ctx.input:text({
-            title = address and "Nextcloud address" or "Write a reply",
+            title = address and tr("auth.address") or tr("chat.write"),
             text = Talk.cut(text, limit), max_bytes = limit
         }, function(c, value)
             storeEdit(self, kind, value)
             self:render(c)
         end)
-        if err then self.notice = "Keyboard unavailable." self:render(ctx) end
+        if err then self.notice = tr("ui.keyboard") self:render(ctx) end
         return
     end
     self.edit = kind
     local frame = View.build(ctx, self)
     local ed = ctx.input:edit({
         rect = frame.editor, text = text, max_chars = limit, multiline = not address,
-        placeholder = address and "cloud.example.com" or "Write a reply…",
+        placeholder = address and "cloud.example.com" or tr("chat.draft"),
         enter = "done", kind = address and "letters" or "text",
         on_end = function(c, value, how)
             self.edit, self.editor = nil, nil
@@ -56,7 +57,7 @@ function Client:editField(ctx, kind)
         end
     })
     if not ed then
-        self.edit, self.notice = nil, "Keyboard unavailable."
+        self.edit, self.notice = nil, tr("ui.keyboard")
     else
         self.editor = ed
     end
@@ -189,9 +190,9 @@ function Client:act(ctx, id)
         end
         self:render(ctx)
     elseif id=="clearCache" then
-        self:ask(ctx,"Clear cache?","Remove saved chats, calendar, tasks and widget previews. Your login and downloaded files stay on this reader.",
-            "Clear cache",function(c)
-                self:accountPage(c,self:clearCache(c) and "Cache cleared." or "Check your storage card.")
+        self:ask(ctx,tr("cache.ask"),tr("cache.info"),
+            tr("cache.clear"),function(c)
+                self:accountPage(c,self:clearCache(c) and tr("cache.done") or tr("card.check"))
             end,function(c) self:accountPage(c) end)
     elseif id == "logout" then
         self:confirmLogout(ctx, function(c) self:accountPage(c) end)

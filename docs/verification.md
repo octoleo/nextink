@@ -6,6 +6,14 @@ Run the commands in the [README](../README.md). The test harness loads the produ
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
 
+## Version 0.5.0
+
+The localization tests run the production Lua with 11 reader languages at all four target profiles. They check QR sign-in, touch and direction-key navigation, the Apps menu, Notes, task entry, the date picker and untranslated user content. Calendar tests check localized actions, desktop timelines and a private event appearing as a translated busy slot on the sleep screen. Separate checks enforce the 32 KiB language file limit, equal key sets and placeholders, input and reader action byte limits, language fallback, plural forms and date labels.
+
+To add a language, copy `lang/en.tsv` and `data/guide.en.json`, use the matching XTApp locale tag and translate the values. Preserve placeholders in the TSV. Longer guidance is loaded on demand without interpolation. Declare the guide in `manifest.json`, add app, reader action and widget names, then update `tests/test_localization.py`. Keep server paths, protocols, user titles and folder names unchanged.
+
+For a device check, set the reader language before opening Nextink. Verify the sign-in screen or your remembered account, check the four Calendar actions, switch between apps and create a task with a due date. Refresh previews and check a widget where available. On X4 Classic, repeat with the keys. On X6, use touch and Back only. Check keyboard support and font coverage separately from the interface translations.
+
 ## Version 0.4.2
 
 The 173 automated tests include complete task creation, date selection, completion and undo using only direction, OK and Back keys. They check conditional updates, unauthorized access, calendar filters, large reports, widget privacy, midnight expiration, offline restarts, account cleanup and chat history that cannot mark messages read. They also cover reading clips, multi-page Unicode edits, metadata paging, mail account switching, reply confirmation, range errors and native storage destinations.

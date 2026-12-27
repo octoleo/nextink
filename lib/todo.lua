@@ -1,5 +1,6 @@
 -- VTODO resources share the account and DAV home with calendar events.
 -- Ask only for open tasks. The server may return more fields than requested.
+local tr = require("lib.locale").t
 local D=require("lib.dates")
 local I=require("lib.ical")
 local W=require("lib.ical_write")
@@ -96,7 +97,7 @@ local function inspect(raw,offset,change)
         if out and keep then out[#out+1]=row end
     end
     if not closed or found~=1 or not t.uid then return end
-    if not t.title or not t.title:find("%S") then t.title="Untitled task" end
+    if not t.title or not t.title:find("%S") then t.title=tr("task.blank") end
     if change then
         if t.done or t.cancelled or t.series then return end
         return t,W.encode(out)
@@ -119,13 +120,16 @@ function T.overdue(t,day)
 end
 function T.label(t,day,clock)
     local stamp=t.due or t.start
-    if not stamp then return "No due date" end
+    if not stamp then return tr("task.no_date") end
     local d=stamp//1440
-    local text=d==day and "Today" or d==day+1 and "Tomorrow" or D.label(d,D.parts(d)~=D.parts(day))
+    local text=d==day and tr("time.today") or d==day+1 and tr("time.tomorrow") or D.label(d,D.parts(d)~=D.parts(day))
     local timed=t.due and not t.all or not t.due and not t.startAll
-    if timed and d==day then text=D.time(stamp,clock)..((t.due and t.localZone or not t.due and t.startZone) and " local" or "") end
-    if T.overdue(t,day) then return "Overdue · "..D.label(d) end
-    if not t.due then return "Start · "..text end
+    if timed and d==day then
+        text=D.time(stamp,clock)
+        if t.due and t.localZone or not t.due and t.startZone then text=tr("task.local",{time=text}) end
+    end
+    if T.overdue(t,day) then return tr("task.over",{date=D.label(d)}) end
+    if not t.due then return tr("task.start",{date=text}) end
     return text
 end
 function T.order(a,b)

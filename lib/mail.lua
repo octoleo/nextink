@@ -1,14 +1,15 @@
 -- Use configured Nextcloud Mail accounts only. No IMAP passwords, remote
 -- image loads, attachments, flag changes or automatic retries of replies.
+local tr = require("lib.locale").t
 local U=require("lib.section_ui")
 local D=require("lib.dates")
 local T=require("lib.talk")
 local M={}
 local function address(raw)
     local first=type(raw)=="table" and raw[1]
-    if type(first)~="table" then return "Unknown sender","" end
+    if type(first)~="table" then return tr("mail.unknown"),"" end
     local name,email=T.line(first.label),T.line(first.email,300)
-    return name~="" and name or email~="" and email or "Unknown sender", email
+    return name~="" and name or email~="" and email or tr("mail.unknown"), email
 end
 local entities={amp="&",gt=">",lt="<",apos="'",quot='"',nbsp=" ",ndash="–",mdash="—",hellip="…",
     lsquo="‘",rsquo="’",ldquo="“",rdquo="”",copy="©"}
@@ -52,12 +53,12 @@ function M.plain(body,html)
     return text:sub(1,#text-(text:reverse():find("%S") or 1)+1)
 end
 local function fail(a,c,b,r)
-    local msg="Mail unavailable. Try Refresh."
-    if r.status==404 then msg="This server needs a newer Nextcloud Mail app."
-    elseif r.status==403 or r.status==401 then msg="This login cannot access Mail."
-    elseif r.large then msg="Email too large. Open it in Nextcloud."
-    elseif r.status==429 then msg="Server busy. Try again later."
-    elseif r.status and r.status>=500 then msg="Check this inbox in Nextcloud Mail." end
+    local msg=tr("help.mail.retry")
+    if r.status==404 then msg=tr("help.mail.version")
+    elseif r.status==403 or r.status==401 then msg=tr("mail.denied")
+    elseif r.large then msg=tr("help.mail.large")
+    elseif r.status==429 then msg=tr("help.event.busy")
+    elseif r.status and r.status>=500 then msg=tr("help.mail.check") end
     b.loading=false
     a.notice=msg
     a:render(c)
@@ -80,7 +81,7 @@ local function inbox(a,c,b,more)
                 local title=T.line(raw.subject,384)
                 local date=math.tointeger(tonumber(raw.dateInt) or 0) or 0
                 local m={id=id,date=date,sender=name,email=email,unread=flags.seen==false,
-                    subject=title~="" and title or "(No subject)",preview=T.line(raw.previewText,320)}
+                    subject=title~="" and title or tr("mail.blank"),preview=T.line(raw.previewText,320)}
                 b.entries[#b.entries+1]=m
                 b.seen[id]=true
                 if i==15 and date>0 and #b.entries<120 then b.cursor=date end
@@ -104,7 +105,7 @@ local function selectAccount(a,c,b,acct)
         end
         if not b.box then
             b.loading=false
-            a.notice="Open this inbox in Nextcloud Mail first."
+            a.notice=tr("help.mail.open")
             return a:render(x)
         end
         inbox(a,x,b)
@@ -123,14 +124,14 @@ function M.start(a,c,b)
         end
         if #b.accounts==0 then
             b.loading=false
-            a.notice="Add an account in Nextcloud Mail first."
+            a.notice=tr("help.mail.setup")
             return a:render(x)
         end
         selectAccount(a,x,b,b.accounts[1])
     end)
 end
 local function message(a,c,b,entry)
-    b.loading,a.notice=true,"Opening email…"
+    b.loading,a.notice=true,tr("mail.read")
     a:render(c)
     a:fetch(c,"ncMessage",{optional=true,id=entry.id},function(x,r)
         b.loading=false
@@ -143,8 +144,8 @@ local function message(a,c,b,entry)
             b.reply=require("lib.mail_reply").prepare(raw,b.account)
         end
         b.pos,b.offsets,b.current=1,nil,entry
-        b.text=content~="" and content or entry.preview~="" and entry.preview or "No readable text."
-        local label=content=="" and "Preview only. Open Mail for the full message." or not b.reply and "Reply in Nextcloud Mail." or nil
+        b.text=content~="" and content or entry.preview~="" and entry.preview or tr("mail.no_text")
+        local label=content=="" and tr("help.mail.preview") or not b.reply and tr("mail.reply_nc") or nil
         U.page(a,x,"read","back",label)
     end)
 end
@@ -189,29 +190,29 @@ end
 function M.draw(s,a,b)
     local x,w,p=s.x,s.inner,s.p
     if b.page=="accounts" then
-        s:header("Mail accounts",nil,true)
+        s:header(tr("mail.accounts"),nil,true)
         local offset=U.pages(s,b.picker,#b.accounts,7,p(606))
         for i=1,7 do
             local acct=b.accounts[offset+i]
             if not acct then break end
             s:button("account"..i,acct.email,x,p(105+(i-1)*69),w,p(58),acct==b.account,"meta")
         end
-        U.footer(s,{{"back","Back to Inbox"}})
+        U.footer(s,{{"back",tr("mail.back")}})
     elseif b.page=="read" then
         local m=b.current
-        s:header("Mail",nil,true)
+        s:header(tr("app.mail"),nil,true)
         s:text(m.subject,x,p(90),w,p(74),"chat",true,nil,nil,true)
         s:text(m.sender,x,p(171),w-p(153),p(36),"meta",true)
         s:text(date(m.date,s.now),x+w-p(151),p(171),p(151),p(36),"small",false,"right")
         s:text(m.email,x,p(208),w,p(34),"small")
         s:rule(p(249),2)
         U.content(s,b,b.text,p(260),p(331))
-        local buttons={{"back","Inbox"},{"taskFrom","+ Task"}}
-        if b.reply and not b.sent then buttons[3]={"replyMail","Reply"} end
+        local buttons={{"back",tr("mail.inbox")},{"taskFrom",tr("task.add")}}
+        if b.reply and not b.sent then buttons[3]={"replyMail",tr("ui.reply")} end
         U.footer(s,buttons,"replyMail",a.notice)
     elseif b.page~="list" then return require("lib.mail_reply").draw(s,a,b)
     else
-        s:header("Inbox","apps",true)
+        s:header(tr("mail.inbox"),"apps",true)
         if b.account then
             if #b.accounts>1 then s:button("accounts",b.account.email,x,p(94),w,p(55),false,"meta")
             else s:text(b.account.email,x,p(94),w,p(55),"meta",true) end
@@ -222,7 +223,7 @@ function M.draw(s,a,b)
             local m=b.entries[offset+i]
             if not m then break end
             s.entries[i]=m
-            local y=p(159+(i-1)*87)
+            local y=p(159)+(i-1)*p(87)
             if s:hit("row"..i,x,y,w,p(87)) then s:rect(x-p(4),y+p(2),w+p(8),p(83),p(7),false,15,p(3)) end
             if m.unread then s:rect(x+p(6),y+p(18),p(13),p(13),p(6),true) end
             s:text(m.sender,x+p(29),y+p(6),w-p(177),p(36),"meta",m.unread)
@@ -231,10 +232,10 @@ function M.draw(s,a,b)
             s:rule(y+p(87))
         end
         if #b.entries==0 then
-            s:center(b.loading and "Checking mail…" or a.notice and "Nextcloud Mail" or "Inbox empty",p(300),p(104),"chat",true)
+            s:center(b.loading and tr("mail.loading") or a.notice and "Nextcloud Mail" or tr("mail.empty"),p(300),p(104),"chat",true)
         end
-        local buttons={{"refresh","Refresh"}}
-        U.footer(s,buttons,"refresh",a.notice or b.loading and "Checking mail…" or "Text only  ·  No remote images")
+        local buttons={{"refresh",tr("ui.refresh")}}
+        U.footer(s,buttons,"refresh",a.notice or b.loading and tr("mail.loading") or tr("mail.plain"))
     end
 end
 return M

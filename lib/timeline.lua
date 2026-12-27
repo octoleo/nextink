@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local Talk = require("lib.talk")
 
 local function top()
@@ -12,7 +13,7 @@ local function parse(c, a, response)
     if response.error then return nil end
     local ok, items = pcall(Talk.messages, response.data, a.user, c.clock:now().epoch_sec)
     if ok then return items end
-    response.large, response.error = true, "Too much text for this reader."
+    response.large, response.error = true, tr("chat.long")
 end
 
 local function cursor(r)
@@ -31,8 +32,8 @@ local function reconcile(a, items)
 end
 
 local function shortError(r)
-    if r.status == 404 then return "You no longer have access to this chat." end
-    if r.status == 403 then return "Read access denied." end
+    if r.status == 404 then return tr("help.chat.lost") end
+    if r.status == 403 then return tr("chat.denied") end
     return r.error
 end
 
@@ -67,8 +68,8 @@ function Client:inaccessible(ctx, r)
         if self.rooms[i].token==self.room.token then table.remove(self.rooms,i) end
     end
     self.messages, self.draft.text = {}, ""
-    self:ask(ctx, "Chat unavailable", shortError(r), nil, nil,
-        function(c) self:showList(c, false) end, "Back to chats")
+    self:ask(ctx, tr("chat.na"), shortError(r), nil, nil,
+        function(c) self:showList(c, false) end, tr("chat.back"))
     return true
 end
 
@@ -100,7 +101,7 @@ function Client:history(ctx, before, direction, limit, seek)
             self.notice = shortError(r)
         elseif before and #batch == 0 and not offset then
             if direction == 1 then self.older = nil end
-            self.notice = "No earlier messages."
+            self.notice = tr("chat.begin")
         else
             if direction == 1 then
                 local history = {before = self.window, pos = self.pos, trail = self.trail,
@@ -132,7 +133,7 @@ function Client:history(ctx, before, direction, limit, seek)
                 self.headChecks = 0
             end
             reconcile(self, batch)
-            if self.draft.uncertain then self.notice = "Check history before resending." end
+            if self.draft.uncertain then self.notice = tr("chat.review") end
             self.focus = self.room.readonly and "latest" or "reply"
         end
         self:render(c)
@@ -197,7 +198,7 @@ function Client:updates(ctx, limit, checkHead)
             if r.large and limit > 1 then return self:updates(c, math.max(1, limit // 2), checkHead) end
             self.notice = shortError(r)
         else
-            self.notice = self.draft.uncertain and "Check history before resending." or nil
+            self.notice = self.draft.uncertain and tr("chat.review") or nil
             changed = self:readStatus(r, self.room)
             local previous = self.future
             lookup, items.lookup = items.lookup, nil
@@ -215,7 +216,7 @@ function Client:updates(ctx, limit, checkHead)
             items.high, items.low, items.changes, items.size = nil, nil, nil, nil
             if #items > 0 then
                 if reconcile(self, items) then
-                    self.notice, changed = "Delivery confirmed.", true
+                    self.notice, changed = tr("chat.ok"), true
                 end
                 if latest(self) and self.newCount == 0 and not self.link and not self.picker then
                     -- A fresh head entirely beyond the old cursor may
@@ -262,14 +263,14 @@ function Client:send(ctx, explicitRetry)
     local text = self.draft.text
     if not text:find("%S") then return end
     if self.draft.uncertain and not explicitRetry then
-        return self:ask(ctx, "Send again?", "Nextcloud did not confirm the previous message. Check the chat first to avoid sending it twice.",
-            "Send again", function(c)
+        return self:ask(ctx, tr("chat.ask"), tr("help.chat.unclear"),
+            tr("chat.resend"), function(c)
                 self.view = "chat"
                 self:send(c, true)
             end, function(c)
                 self.view = "chat"
                 self:history(c)
-            end, "Check chat")
+            end, tr("chat.verify"))
     end
     self:stop()
     self.sending, self.notice = true, nil
@@ -282,17 +283,17 @@ function Client:send(ctx, explicitRetry)
         if r.error then
             local maybeSent = not r.notStarted and (not r.status or r.status >= 500 or r.status < 300)
             if maybeSent then
-                self.notice, self.draft.uncertain = "Check history before resending.", true
+                self.notice, self.draft.uncertain = tr("chat.review"), true
             else
                 self.draft.reference = nil
                 if r.status == 403 then self.room.readonly = true end
-                self.notice = r.status == 403 and "Posting is not allowed." or r.error
+                self.notice = r.status == 403 and tr("chat.no_post") or r.error
             end
         else
             self.draft.text, self.draft.reference, self.draft.uncertain = "", nil, nil
             local msg = Talk.message(r.data, self.user, c.clock:now().epoch_sec)
             if not msg or not latest(self) or self.newCount > 0 then return self:history(c) end
-            msg.author, msg.mine = "You", true
+            msg.author, msg.mine = tr("chat.me"), true
             self:readStatus(r, self.room)
             local merged, _, trimmed = Talk.merge(self.messages, {msg})
             self.messages, self.focus = merged, "reply"

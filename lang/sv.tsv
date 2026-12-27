@@ -1,0 +1,703 @@
+app.tasks	Uppgifter
+app.cal	Kalender
+app.notes	Anteckningar
+app.files	Filer
+app.mail	E-post
+app.talk	Chatt
+app.menu	Appar
+app.all	Nextink-appar
+app.account	Konto
+app.chats	Chattar
+app.widgets	Widgetar och vila
+app.lock	Konto och applås
+ui.back	Tillbaka
+ui.prev	Föregående
+ui.next	Nästa
+ui.more	Mer
+ui.page	Sida {n}
+ui.refresh	Uppdatera
+ui.retry	Försök igen
+ui.cancel	Avbryt
+ui.apply	Använd
+ui.save	Spara
+ui.editing	Fortsätt redigera
+ui.edit	Redigera
+ui.delete	Radera
+ui.discard	Kasta
+ui.remove	Ta bort
+ui.title	Titel
+ui.text	Text
+ui.keep	Behåll text
+ui.exit	Avsluta
+ui.readonly	Skrivskyddad
+ui.readhere	Skrivskyddad här
+ui.keyboard	Tangentbordet är inte tillgängligt.
+ui.unsupported	[Texten stöds inte]
+ui.check	Kontrollerar…
+ui.removing	Tar bort…
+ui.saving	Sparar…
+ui.sending	Skickar…
+ui.unconfirmed	Obekräftat
+ui.kept	Inte borttaget
+ui.unsaved	Inte sparat
+ui.denied	Ej tillåtet
+ui.na	Ej tillgängligt
+ui.slow	Gräns nådd
+ui.updating	Uppdaterar…
+ui.pending	Väntar
+ui.reply	Svara
+ui.send	Skicka
+auth.domain	Ange din Nextcloud-domän
+auth.https	HTTPS läggs till automatiskt.
+auth.address	Nextcloud-adress
+auth.intro	Anslut din Xteink till Nextcloud
+auth.example	T.ex.   cloud.example.com/nextcloud
+auth.stay	Förbli inloggad på läsaren
+auth.kept	Åtkomsten till Nextcloud sparas.
+auth.once	Logga in igen när du låst eller avslutat appen.
+auth.qr	Visa QR
+auth.code	Visa QR-kod
+auth.tip	Skanna med mobilen och godkänn i webbläsaren. Läsaren får aldrig ditt lösenord.
+auth.scan	Skanna med mobilen
+auth.approve	Logga in på Nextcloud i webbläsaren och godkänn Nextink.
+auth.wait	Väntar på svar · {n} min kvar
+auth.new	Ny kod
+auth.remember	Förbli inloggad
+auth.locked	Applås på. Välj vad som visas under Widgetar och vila.
+auth.anyone	Alla med läsaren kan öppna kontot.
+auth.local	Sessionen slutar när du låser eller avslutar.
+auth.previews	Förhandsvisa meddelanden
+auth.lost	Tappat läsaren? Återkalla åtkomsten under Säkerhet i Nextcloud.
+auth.out	Logga ut
+auth.confirm	Logga ut?
+auth.erase	Inloggning, cache och utkast raderas och applösenordet återkallas. Kopior på kortet finns kvar.
+auth.failed	Inloggning misslyckades
+auth.card	Inloggningen på kortet kan inte läsas här. Ta bort den och anslut igen.
+auth.remove	Ta bort sparad inloggning
+auth.pair	Anslut med en ny QR-kod.
+auth.expired	Sessionen har gått ut. Skanna en ny kod.
+auth.revoke	Kunde inte radera inloggningen. Återkalla åtkomst i Nextcloud och kontrollera kortet.
+auth.removed	Inloggning borttagen. Se enheter under Säkerhet i Nextcloud.
+auth.leaving	Loggar ut…
+auth.detach	Tar bort läsaren från Nextcloud.
+auth.done	Utloggad.
+auth.here	Utloggad här. Återkalla Nextink under Säkerhet i Nextcloud.
+auth.check	Kontrollera kortet och återkalla Nextink under Säkerhet i Nextcloud.
+auth.invalid	Kontrollera domän, port och mapp. Prova cloud.example.com.
+auth.fetch	Hämtar kod…
+auth.unsafe	Osäker länk. Kontrollera HTTPS-adressen.
+auth.long	Länken är för lång för en QR-kod.
+auth.old	Koden har gått ut. Välj Visa QR-kod.
+auth.network	Väntar på nätverk. Försöker igen…
+auth.bad	Ogiltigt svar. Kontrollera Nextcloud-adressen.
+auth.open	Öppnar chattar…
+auth.no_talk	Talk är inte tillgängligt
+auth.talk	Kontot kräver Nextcloud Talk med conversation-v4 och chat-v2.
+auth.temp	Kunde inte spara inloggning. Bara denna gång.
+cache.ask	Rensa cache?
+cache.info	Tar bort sparade chattar, kalender, uppgifter och widgetvyer. Inloggning och hämtade filer finns kvar.
+cache.clear	Rensa cache
+cache.done	Cache rensad.
+card.check	Kontrollera minneskortet.
+file.read	Läs
+file.fonts	Typsnitt
+cal.updates	Nytt
+cal.month	Månad
+cal.week	Vecka
+cal.day	Dag
+net.wifi	Kontrollera läsarens wifi.
+net.tls	Kontrollera adress, wifi och HTTPS-certifikat.
+net.timeout	Tiden gick ut. Kontrollera wifi.
+net.busy	Nätverket är upptaget. Försök igen.
+net.host	Kontrollera serveradressen och försök igen.
+net.ram	För lite minne för svaret.
+net.big	För mycket data för läsaren.
+net.reject	Servern avvisade begäran.
+net.expired	Inloggningen har gått ut.
+net.denied	Servern nekade åtkomst.
+net.path	Kontrollera adress och installationsmapp.
+net.chat	Servern stöder inte chatten.
+net.other	En annan session är aktiv. Försök senare.
+net.lobby	Chatten är i väntrummet.
+net.short	Korta ned meddelandet och försök igen.
+net.version	Servern kräver en nyare version.
+net.wait	För många anrop. Vänta och försök igen.
+net.down	Servern är otillgänglig eller under underhåll.
+net.clock	Synka klockan före HTTPS.
+net.redirect	Omdirigering blockerad. Ange slutlig HTTPS-adress.
+net.http	Servern svarade med HTTP {code}.
+net.invalid	Oväntat svar. Kontrollera Nextcloud-adressen.
+net.retry	Servern upptagen. Försöker igen…
+net.cloud	Återansluter till Nextcloud…
+net.rejoin	Återansluter till wifi…
+net.connect	Återansluter…
+net.ready	Wifi anslutet
+net.waiting	Väntar på wifi
+net.hold	Nextcloud ber oss vänta. Försöker igen automatiskt.
+net.saved	Ansluter till sparat nätverk. Chattarna visas när du är ansluten.
+net.secure	Säker anslutning misslyckades. Försöker igen automatiskt.
+net.reply	Väntar på Nextcloud. Försöker igen automatiskt.
+net.loading	Läser in chattar…
+net.delay	Nytt försök om {n} s
+net.attempt	Försök {n}
+net.settings	Wifi-inställningar
+net.check	Kontrollera wifi i läsarens inställningar.
+net.join	Ansluter till wifi…
+net.start	Ansluter…
+net.sync	Synkar
+chat.too_many	För många chattar att visa.
+card.update	Kunde inte skriva. Kontrollera kortet.
+group.wait	Går med i gruppen…
+group.error	Kunde inte gå med
+group.back	Till grupper
+group.ask	Gå med i gruppen?
+group.join	Gå med
+group.pass	Grupplösenord
+group.label	Grupp
+group.dm	Direktmeddelande
+group.need	Grupplösenord krävs
+group.find	Sök grupper
+group.public	Öppna grupper
+group.empty	Inga öppna grupper
+chat.empty	Inga chattar än
+chat.hint	Dina Talk-chattar visas här.
+chat.total.one	{n} chatt
+chat.total.other	{n} chattar
+chat.apps	Appar
+chat.tab	Chatt
+chat.saved	Sparade chattar · kontrollerar
+chat.offline	Sparade chattar · väntar på nät
+chat.check	Sparat · kontrollerar
+chat.unread	Olästa i chattar · {n}
+chat.first	Nyaste först
+chat.earlier	Tidigare meddelanden
+chat.new	Nya {n}
+chat.latest	Senaste
+chat.wait	Väntar på meddelanden…
+chat.load	Läser in meddelanden…
+chat.none	Inga meddelanden än
+chat.newer	Nyare
+chat.cont	Fortsätt
+chat.older	Äldre
+chat.start	Chattens början
+chat.readonly	Skrivskyddad chatt
+chat.sending	Skickar meddelandet…
+chat.write	Skriv ett svar
+chat.draft	Skriv ett svar…
+chat.compose	Skriv ett meddelande
+chat.keep	Behåll utkast
+chat.long	Texten är för lång för läsaren.
+chat.denied	Läsåtkomst nekad.
+chat.na	Chatten är inte tillgänglig
+chat.back	Till chattlistan
+chat.begin	Inga tidigare meddelanden.
+chat.review	Kontrollera chatten innan du skickar igen.
+chat.ok	Leverans bekräftad.
+chat.ask	Skicka igen?
+chat.resend	Skicka igen
+chat.verify	Kontrollera chatt
+chat.no_post	Du får inte skicka meddelanden.
+chat.close	Till chatten
+chat.phone	Öppna i mobilen
+chat.no_qr	Kunde inte skapa QR-koden.
+chat.reactions	Reaktioner
+media.audio	Ljud
+media.video	Video
+media.image	Bild
+media.file	Fil
+chat.deleted	[Meddelande borttaget]
+chat.call	[Samtal]
+chat.item	[Objekt]
+chat.change	[Chatten uppdaterad]
+chat.other	[Utan text]
+chat.room	Konversation
+chat.me	Du
+chat.who	Deltagare
+chat.omit	[Texten stöds inte]
+chat.react	Reagera
+chat.read	Läst
+chat.sent	Skickat
+chat.unseen	Oläst
+chat.icon	[Emoji]
+chat.tail	(forts.)
+lock.retry	Försök igen om {n} s.
+lock.reset	Kan inte läsa låset. Nollställ och logga in igen.
+lock.enter	Ange PIN-kod eller lösenord
+lock.wait	Fel. Vänta {n} s.
+lock.wrong	Fel PIN-kod eller lösenord.
+lock.fail	Kan inte läsa applåset.
+lock.new	Ny kod eller lösenord (minst 6 tecken)
+lock.short	Använd minst sex tecken.
+lock.repeat	Bekräfta PIN-kod eller lösenord
+lock.mismatch	De stämmer inte överens. Försök igen.
+lock.enabled	Applåset är på.
+lock.save	Kunde inte spara låset.
+lock.ask	Nollställa applåset?
+lock.info	Inloggning, cache och förhandsvisningar tas bort. Data i Nextcloud och filer på kortet finns kvar.
+lock.out	Nollställ och logga ut
+lock.card	Nollställning misslyckades. Kontrollera kortet.
+lock.done	Nollställt. Återkalla den gamla inloggningen under Säkerhet i Nextcloud.
+lock.off	Låset avstängt. Cache rensad.
+lock.disk	Låset avstängt. Kontrollera lagringen.
+lock.change	Kunde inte ändra applåset.
+lock.locked	Appen är låst
+lock.tip	Använd PIN-kod eller lösenord för Nextink.
+lock.open	Lås upp
+lock.forgot	Glömt PIN-kod eller lösenord?
+app.exit	Avsluta Nextink
+lock.title	Applås
+lock.on	Applås på
+lock.disabled	Applås av
+lock.rule	Begär kod eller lösenord på minst sex tecken när Nextink öppnas.
+lock.edit	Ändra PIN-kod eller lösenord
+lock.set	Ange PIN-kod eller lösenord
+lock.stop	Stäng av applås
+lock.now	Lås nu
+lock.sleep	Lås och vila
+lock.privacy	Widgetar och vila har egna sekretessinställningar.
+mon.1	Januari
+mon.2	Februari
+mon.3	Mars
+mon.4	April
+mon.5	Maj
+mon.6	Juni
+mon.7	Juli
+mon.8	Augusti
+mon.9	September
+mon.10	Oktober
+mon.11	November
+mon.12	December
+abbr.1	jan
+abbr.2	feb
+abbr.3	mar
+abbr.4	apr
+abbr.5	maj
+abbr.6	jun
+abbr.7	jul
+abbr.8	aug
+abbr.9	sep
+abbr.10	okt
+abbr.11	nov
+abbr.12	dec
+week.1	Mån
+week.2	Tis
+week.3	Ons
+week.4	Tor
+week.5	Fre
+week.6	Lör
+week.7	Sön
+date.title	{m} {y}
+date.short	{d} {m}
+date.name	{w} {date}
+date.year	{date} {y}
+date.range	{d}–{last} {m}
+time.am	fm
+time.pm	em
+time.format	{time} {period}
+time.ongoing	Pågår
+time.all	Heldag
+time.night	Över natten
+time.now	Nu
+time.today	Idag
+time.tomorrow	I morgon
+time.minus	− 1 min
+time.plus	+ 1 min
+time.five	5 min
+time.quarter	15 min
+time.hour	1 tim
+time.week	Denna vecka
+time.month	Denna månad
+time.clock	Synka klockan
+time.sync	Synka klockan först.
+cal.denied	Ingen kalenderåtkomst. Kontrollera kontot.
+cal.dav	CalDAV saknas på den här adressen.
+cal.large	Kalendern är för stor.
+net.later	Servern upptagen. Nytt försök senare.
+net.offline	Wifi frånkopplat. Försöker igen…
+cal.retry	Når inte kalendern. Försöker igen…
+cal.invalid	Kan inte läsa kalendersvaret.
+cal.missing	Inga kalendrar för händelser hittades.
+cal.show	Välj en kalender att visa.
+cal.partial	Några kalendrar kunde inte läsas in.
+face.save	Förhandsvisningen sparades inte.
+cal.fewer	Ofullständigt. Välj färre kalendrar.
+cal.one	Välj minst en kalender.
+face.disk	Kontrollera lagringen och uppdatera förhandsvisningar.
+cal.remind	Påminnelse
+cal.invitation	Inbjudan
+cal.current	Allt är aktuellt
+cal.free	Inget mer den här veckan
+ui.extra	{n} till
+cal.none	Inga händelser
+cal.empty	Inget planerat idag
+cal.count	{n} händelser idag
+task.open	Öppna Uppgifter för att synka
+cal.open	Öppna Kalender för att synka
+sync.last	Senast synkad {time}
+sync.at	Synkad {time}
+sync.limit	Begränsad vy
+cal.yes	Deltar
+cal.no	Avböjt
+cal.maybe	Kanske
+cal.needed	Svar krävs
+cal.load	Läser in händelser…
+cal.na	Kalendern är inte tillgänglig
+cal.add_hint	Välj + Ny för att planera.
+sync.saved	Sparad {time}
+cal.refresh	Uppdaterar kalendern…
+sync.check	Kontrollerar
+cal.invite.one	{n} inbjudan · Svara
+cal.invite.other	{n} inbjudningar · Svara
+cal.select	Välj datum för att se händelser
+cal.add	+ Ny
+cal.lists	Listor
+cal.menu	Kalendermeny
+cal.choose	Välj kalendrar
+cal.back	Till kalendern
+cal.invites	Inbjudningar
+cal.await	Väntar på ditt svar
+cal.clear	Inga obesvarade inbjudningar
+cal.alert	Påminnelse mottagen
+cal.upcoming	Kommande händelser
+cal.no_next	Inga kommande händelser
+event.title	Händelsens namn
+event.place	Plats
+event.name	Ange ett namn.
+event.choose	Välj en kalender.
+event.year	Välj datum inom ett år.
+event.denied	Du saknar behörighet att ändra.
+event.gone	Händelsen borttagen.
+event.replied	Svar sparat.
+event.saved	Händelsen sparad.
+event.read	Skrivskyddad kalender.
+event.reply_nc	Svara i Nextcloud.
+event.edit_nc	Redigera i Nextcloud.
+event.occ	Redigera tillfälle
+event.edit	Redigera händelse
+event.new	Ny händelse
+event.hint	Ange ett namn
+event.start	Börjar
+event.until	Till och med
+event.end	Slutar
+event.time	Tid
+event.where	Lägg till plats
+event.notes	Lägg till anteckningar
+event.incl	Sista dagen ingår
+event.zone	Läsarens tid
+event.refresh	Uppdatera kalender
+event.save	Spara händelse
+event.from	Starttid
+event.to	Sluttid
+event.hour	Timme · 24 timmar
+event.min	Minut
+event.use	Använd {time}
+event.type	Händelse
+event.blank	Namnlös händelse
+event.repeat	Upprepas
+event.host	Från {name}
+event.answer	Ditt svar
+event.earlier	Tidigare
+event.rsvp	Svara
+event.update	Ändra svar
+event.series	Svaret gäller hela serien.
+event.single	Bara detta tillfälle ändras.
+event.manage	Hantera mötet i Nextcloud.
+event.ro	Skrivskyddad kalender
+event.deleting	Tar bort händelsen…
+event.sending	Skickar svar…
+event.saving	Sparar händelsen…
+event.first	Startdatum
+event.last	Slutdatum
+event.today	Välj idag
+event.calendar	Spara i kalender
+event.accept	Acceptera
+event.decline	Avböj
+event.all	Svara för hela serien.
+event.owner	Svaret skickas till arrangören.
+event.drop	Kasta ändringar?
+event.unsaved	Ändringarna är inte sparade.
+event.discard	Kasta ändringar
+event.send	Skicka svar?
+event.delete_one	Ta bort tillfället?
+event.delete	Ta bort händelsen?
+event.organizer	arrangören
+event.confirm	Skicka ”{reply}” till {name}?
+event.confirm_all	Skicka ”{reply}” till {name} för hela serien?
+event.only	Bara detta tillfälle tas bort från ”{cal}”.
+event.everywhere	Händelsen tas bort från ”{cal}” på alla enheter.
+event.send_now	Skicka svar
+mail.from	Från {name}
+mail.to	Till {name}
+home.off	Offline
+task.tip	Bocka av för att slutföra
+face.login	Aktivera Förbli inloggad först.
+face.partial	Alla widgetar uppdaterades inte.
+face.updated	Kalendervyn uppdaterad.
+face.retry	Kontrollera lagringen och försök igen.
+face.error	Fel. Uppdatera kalendern.
+face.first	Uppdatera kalendern först.
+face.sync	Uppdaterar uppgifter…
+face.tasks	Uppgiftsvyn uppdaterad.
+face.open	Öppna Uppgifter för att uppdatera vyn.
+home.same	Hemskärmen oförändrad.
+home.na	Hemskärmen är inte tillgänglig.
+face.restore	Föregående viloskärm återställd.
+face.local	Endast sparade data.
+face.power	Fler kontroller drar mer batteri.
+face.old	Kontrollera lagringen och ta bort gamla vyer.
+face.stuck	Gamla vyer kunde inte rensas.
+face.clear	Widgetar rensade.
+face.remain	Alla widgetar kunde inte rensas.
+face.back	Till viloskärmar
+face.sleep	Viloskärmar
+face.lock	Visa i låst läge
+face.wifi	Kontrollera Nextcloud via wifi
+face.off	Av
+face.timer	Kontroll vid schemalagd väckning om batteri och wifi räcker. Fler kontroller drar mer ström.
+face.preview	Förhandsvisa
+face.reset	Återställ förra viloskärmen
+face.set	Använd som viloskärm
+face.desk	Visa widgetar på skrivbordet
+face.events	Visa händelsenamn utanför appen
+face.titles	Visa uppgiftsnamn utanför appen
+face.private	Synligt utan PIN-kod. Privata titlar döljs alltid.
+face.refresh	Uppdatera förhandsvisningar
+face.stay	Aktivera Förbli inloggad för uppdateringar efter avslut.
+home.live	Aktiv hemskärm
+home.restore	Återställ systemets hemskärm
+home.set	Använd som systemets hemskärm
+home.back	Tillbaka visar kalendern.
+face.busy	Upptagen
+face.change	Ändrat
+face.add	Tillagt
+face.remove	Borttaget
+face.gone	Händelsen finns inte längre
+face.alert	Kalenderavisering
+face.in	Om {n} min
+home.updates	Kalendernytt
+home.check	Kontrollerar kalendern…
+home.open	Öppna Nextink för att ansluta
+home.clock	Kontrollera tid
+home.done	Förra hemskärmen återställd.
+home.retry	Offline. Försöker igen automatiskt.
+home.cloud	Kontrollerar Nextcloud…
+home.login	Förbli inloggad för uppdateringar.
+home.shelf	Bokhylla
+tile.next	Nästa händelse
+tile.free	Ledigt
+tile.empty	Inga planer
+tile.done	Inget mer planerat
+tile.soon	Snart
+tile.now	Aktuellt
+tile.tasks	Dagens uppgifter
+tile.left	{n} kvar
+app.clip	Klipp till Nextink
+task.private	Privat uppgift
+task.total.one	{n} uppgift kvar
+task.total.other	{n} uppgifter kvar
+task.range	Start eller förfall senast idag
+task.all_late	Alla försenade
+task.late	Sena {n}
+task.done	Allt klart för idag
+task.check	Kontrollerar uppgifter…
+task.wait	Inga uppgifter väntar
+task.show	Öppna Uppgifter för att se namn.
+task.more	{n} till i Uppgifter
+task.denied	Åtkomst till uppgifter nekad.
+task.large	För stor uppgiftslista.
+task.retry	Kunde inte läsa in uppgifter. Uppdatera.
+task.invalid	Kan inte läsa uppgifter.
+task.all	Alla öppna
+task.lists	Alla listor
+task.empty	Inga öppna uppgifter
+task.na	Uppgifter är otillgängliga
+task.first	Skapa din första uppgiftslista.
+task.hint	Välj + Uppgift för att lägga till.
+task.undo	Ångra
+task.add_list	+ Lista
+task.add	+ Uppgift
+task.new	Ny uppgift
+task.name	Uppgift
+task.title	Ange ett namn
+task.due	Förfallodatum
+task.pick	Välj
+task.list	Uppgiftslista
+task.create	Lägg till
+task.choose	Välj lista
+task.back	Till uppgiften
+task.when	Förfaller  {date}
+task.begins	Start  {date}
+task.no_date	Inget förfallodatum
+task.finish	Markera klar
+task.drop	Kasta uppgiften?
+task.ask	Skapa uppgiftslista?
+task.make_list	Skapa lista
+task.partial	Ofullständigt. Kontrollera Nextcloud.
+task.no_list	Kan inte skapa listan nu.
+task.ro	Skrivskyddad uppgift.
+task.cannot	Kan inte skapa uppgiften nu.
+task.sync	Sparat. Synkar uppgifter…
+task.complete	Uppgift klar.
+task.added	Uppgift tillagd.
+task.reopen	Uppgift öppnad igen.
+task.edit_nc	Ändra uppgiften i Nextcloud.
+task.conflict	Uppgift ändrad på annat håll. Uppdaterar…
+task.list_ro	Skrivskyddad lista.
+task.failed	Uppgiften sparades inte.
+task.again	Sparades inte. Försök igen.
+task.gone	Uppgiften borttagen på annat håll.
+task.load	Kunde inte öppna. Försök igen.
+task.finish_nc	Slutför i Nextcloud.
+task.key	Uppgiftsnamn
+task.blank	Namnlös uppgift
+task.local	{time} lokal tid
+task.over	Försenad · {date}
+task.start	Start · {date}
+note.find	Sök · {q}
+note.search	Sök anteckning
+note.clips	Klipp · {n}
+note.star	Favorit
+note.none	Namnlös
+note.loading	Läser in anteckningar…
+note.empty	Inga träffar
+note.no_notes	Inga anteckningar än
+note.more	Välj Mer för att söka på nästa sida.
+note.clear	Tillbaka rensar sökningen.
+note.hint	Välj + Ny för att börja.
+note.check	Kontrollerar anteckningar…
+note.partial	Visar ett urval.
+note.back	Tillbaka för äldre anteckningar
+note.total.one	{n} anteckning
+note.total.other	{n} anteckningar
+note.add	+ Ny
+note.excerpts	Läsklipp
+note.here	Från läsaren
+note.cut	Läsaren kortade utdraget.
+note.remove	Ta bort klippet?
+note.keep	Behåll
+note.blank	(Tom anteckning)
+note.edit	Redigera anteckning
+note.new	Ny anteckning
+note.first	Från första raden
+note.write	Skriv en anteckning…
+note.append	+ Lägg till text
+note.cat	Kategori · {cat}
+note.select	Välj kategori
+note.save	Spara
+note.changed	Anteckningen ändrad på annat håll
+note.unclear	Inte bekräftat
+note.make	Skapa kopia
+note.list	Visa lista
+note.denied	Ingen åtkomst till anteckningar.
+note.large	Anteckning eller lista för stor.
+note.open	Öppnar anteckningen…
+note.limit	Redigera upp till 24 kB.
+note.text	Anteckningstext
+note.bad	Kan inte läsa klippet.
+note.need_text	Skriv något först.
+note.need_title	Ge anteckningen ett namn.
+note.server	Ändrad i Nextcloud.
+note.saved	Sparat i Nextcloud.
+note.reading	Läsning
+note.ask	Spara klippet i {name}?
+note.removed	Klipp borttaget.
+note.held	Klippet kunde inte tas bort.
+note.query	Sök anteckning eller kategori
+note.title	Anteckningens namn
+note.category	Kategori
+note.simple	Använd ett enkelt namn.
+note.other	Spara som egen anteckning.
+note.copy	(kopia)
+mail.unknown	Okänd avsändare
+mail.denied	Ingen åtkomst till e-post.
+mail.blank	(Inget ämne)
+mail.read	Öppnar mejlet…
+mail.no_text	Ingen läsbar text.
+mail.reply_nc	Svara i Nextcloud Mail.
+mail.accounts	E-postkonton
+mail.back	Till inkorgen
+mail.inbox	Inkorg
+mail.loading	Hämtar e-post…
+mail.empty	Inkorgen är tom
+mail.plain	Bara text · Inga externa bilder
+mail.sent	Svar skickat.
+mail.later	Vänta före nytt försök.
+mail.drop	Kasta svaret?
+mail.pending	Leverans obekräftad
+mail.return	Till mejlet
+mail.review	Granska svar
+mail.write	Skriv
+mail.single	Ren text · En mottagare
+file.append	Lägg till text
+file.edit	Redigera text
+file.large	Filen skulle bli större än 64 kB.
+file.opening	Öppnar fil…
+file.over	Texten är större än 128 kB.
+file.folder_name	Mappnamn
+file.name	Filnamn (.md som standard)
+file.simple	Välj ett enklare namn.
+file.shorter	Välj ett kortare namn.
+file.creating	Skapar mapp…
+file.used	Namnet är upptaget.
+file.separate	Spara som en separat fil.
+file.shorten	Minska filen till 64 kB.
+file.new_in	Skapa i Filer
+file.into	Skapa i {folder}
+file.new_text	Ny textfil
+file.new_folder	Ny mapp
+file.back	Till filer
+file.keep	Behålla båda versionerna?
+file.save_as	Spara som…
+file.drop	Kasta osparad text?
+file.new	Ny fil
+file.text	Textfil
+file.empty	Tom fil
+file.page	Redigera
+file.more	+ Text
+file.dirty	Osparade ändringar
+file.unknown	Okänt namn
+file.no_size	Okänd storlek
+file.kb	{n} kB
+file.mb	{n} MB
+file.no_card	Det går inte att läsa kortet.
+file.path	Kontrollera mappens sökväg.
+file.init	Skapar mappen Nextink…
+file.denied	Åtkomst till mappen nekad.
+file.unreadable	Kan inte läsa mappen.
+file.saved_nc	Sparat i Nextcloud.
+file.no_files	Hittar inte dina filer i Nextcloud.
+file.book	Bok
+file.font	Typsnitt
+file.here	På läsplattan
+file.keep_here	Spara på läsplattan
+file.cancel	Avbryt hämtning
+file.copying	Kopierar…
+file.install	Installera
+file.limit	Överskrider gränsen på 128 MB.
+file.saved_books	Sparade böcker
+file.up	Upp
+file.folder	Mapp
+file.saved	Sparad
+file.checking	Kontrollerar filer…
+file.no_books	Inga sparade böcker
+file.unsupported	Inga filer som stöds
+file.books	Böcker
+file.add	+ Ny
+file.available	Tillgängligt på läsplattan
+transfer.cancelled	Hämtningen avbröts.
+transfer.no_card	Inget minneskort tillgängligt.
+transfer.again	Försök installera igen.
+transfer.saved	Sparat i {folder}.
+transfer.copy	Kopierar  {n} %
+transfer.progress	Hämtar  {part} / {total}
+transfer.downloading	Hämtar…
+transfer.destination	Kopierar till {folder}…
+transfer.open	Öppna {folder} på läsplattan.
+chat.total.few	{n} chattar
+chat.total.many	{n} chattar
+task.total.few	{n} uppgifter kvar
+task.total.many	{n} uppgifter kvar
+note.total.few	{n} anteckningar
+note.total.many	{n} anteckningar
+cal.invite.few	{n} inbjudningar · Svara
+cal.invite.many	{n} inbjudningar · Svara

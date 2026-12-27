@@ -1,0 +1,703 @@
+app.tasks	タスク
+app.cal	カレンダー
+app.notes	メモ
+app.files	ファイル
+app.mail	メール
+app.talk	トーク
+app.menu	アプリ
+app.all	Nextink アプリ
+app.account	アカウント
+app.chats	チャット
+app.widgets	ウィジェットとスリープ
+app.lock	アカウントとロック
+ui.back	戻る
+ui.prev	前へ
+ui.next	次へ
+ui.more	もっと見る
+ui.page	{n} ページ
+ui.refresh	更新
+ui.retry	再試行
+ui.cancel	キャンセル
+ui.apply	適用
+ui.save	保存
+ui.editing	編集を続ける
+ui.edit	編集
+ui.delete	削除
+ui.discard	破棄
+ui.remove	削除
+ui.title	タイトル
+ui.text	テキスト
+ui.keep	テキストを残す
+ui.exit	終了
+ui.readonly	読み取り専用
+ui.readhere	この端末では読み取り専用
+ui.keyboard	キーボードが使えません。
+ui.unsupported	[非対応のテキスト]
+ui.check	確認中…
+ui.removing	削除中…
+ui.saving	保存中…
+ui.sending	送信中…
+ui.unconfirmed	未確認
+ui.kept	削除できません
+ui.unsaved	未保存
+ui.denied	許可なし
+ui.na	利用不可
+ui.slow	回数制限
+ui.updating	更新中…
+ui.pending	保留中
+ui.reply	返信
+ui.send	送信
+auth.domain	Nextcloud のドメインを入力
+auth.https	HTTPS は自動で追加されます。
+auth.address	Nextcloud のアドレス
+auth.intro	Xteink を Nextcloud に接続
+auth.example	例   cloud.example.com/nextcloud
+auth.stay	この端末でログインを維持
+auth.kept	Nextcloud へのアクセス情報を保存します。
+auth.once	ロック後や終了後は再ログインが必要です。
+auth.qr	QR コード表示
+auth.code	QR コードを表示
+auth.tip	スマホで読み取り、ブラウザーで承認します。パスワードは端末に渡りません。
+auth.scan	スマホで読み取る
+auth.approve	ブラウザーで Nextcloud にログインし、Nextink を承認します。
+auth.wait	承認待ち · 残り {n} 分
+auth.new	新しいコード
+auth.remember	ログインを維持
+auth.locked	ロック中です。「ウィジェットとスリープ」で公開範囲を設定します。
+auth.anyone	端末を持つ人は誰でもこのアカウントを開けます。
+auth.local	ロックまたは終了でセッションが終了します。
+auth.previews	メッセージをプレビュー
+auth.lost	紛失時は Nextcloud の「セキュリティ」でアクセスを取り消せます。
+auth.out	ログアウト
+auth.confirm	ログアウトしますか？
+auth.erase	ログイン情報、キャッシュ、下書きを削除し、アプリパスワードを無効にします。カード上のファイルは残ります。
+auth.failed	ログインできません
+auth.card	カードのログイン情報を読めません。削除して再接続できます。
+auth.remove	ログイン情報を削除
+auth.pair	新しい QR コードで接続してください。
+auth.expired	有効期限が切れました。再度読み取ってください。
+auth.revoke	削除に失敗。Nextcloud のセキュリティで許可を取り消し、カードを確認してください。
+auth.removed	削除しました。Nextcloud のセキュリティで端末を確認してください。
+auth.leaving	ログアウト中…
+auth.detach	この端末を Nextcloud から削除しています。
+auth.done	ログアウトしました。
+auth.here	端末でログアウトしました。Nextcloud のセキュリティで Nextink を取り消してください。
+auth.check	カードを確認し、Nextcloud のセキュリティで Nextink を取り消してください。
+auth.invalid	ドメイン、ポート、フォルダーを確認してください。例 cloud.example.com
+auth.fetch	コード取得中…
+auth.unsafe	ログインリンクを信頼できません。HTTPS アドレスを確認してください。
+auth.long	リンクが長すぎて QR コードにできません。
+auth.old	期限切れです。「QR コードを表示」で更新してください。
+auth.network	ネットワーク待機中。再試行中…
+auth.bad	ログイン応答が無効です。Nextcloud のアドレスを確認してください。
+auth.open	チャットを開いています…
+auth.no_talk	Talk は利用できません
+auth.talk	conversation-v4 と chat-v2 に対応した Nextcloud Talk が必要です。
+auth.temp	保存できません。今回のみログインします。
+cache.ask	キャッシュを消去しますか？
+cache.info	端末のチャット、予定、タスク、ウィジェットのキャッシュを消去します。ログイン情報とダウンロードは残ります。
+cache.clear	キャッシュを消去
+cache.done	消去しました。
+card.check	メモリーカードを確認してください。
+file.read	読む
+file.fonts	フォント
+cal.updates	更新情報
+cal.month	月
+cal.week	週
+cal.day	日
+net.wifi	端末の Wi-Fi を確認してください。
+net.tls	アドレス、Wi-Fi、HTTPS 証明書を確認してください。
+net.timeout	時間切れです。Wi-Fi を確認してください。
+net.busy	ネットワークが混雑中です。再試行してください。
+net.host	サーバーのアドレスを確認して再試行してください。
+net.ram	応答を処理するメモリーが足りません。
+net.big	端末で扱えるデータ量を超えています。
+net.reject	サーバーが要求を拒否しました。
+net.expired	ログインが無効です。
+net.denied	アクセスが拒否されました。
+net.path	アドレスとインストール先を確認してください。
+net.chat	サーバーはこのチャットに非対応です。
+net.other	別のセッションが使用中です。後でお試しください。
+net.lobby	待機室にいます。
+net.short	短くして再送してください。
+net.version	新しいアプリが必要です。
+net.wait	リクエストが多すぎます。後でお試しください。
+net.down	サーバーが停止中かメンテナンス中です。
+net.clock	HTTPS の利用前に時刻を同期してください。
+net.redirect	転送をブロックしました。最終的な HTTPS アドレスを入力してください。
+net.http	サーバー応答は HTTP {code} です。
+net.invalid	応答が不正です。Nextcloud のアドレスを確認してください。
+net.retry	サーバー混雑中。再試行中…
+net.cloud	Nextcloud に再接続中…
+net.rejoin	Wi-Fi に再接続中…
+net.connect	再接続中…
+net.ready	Wi-Fi 接続済み
+net.waiting	Wi-Fi 接続待ち
+net.hold	Nextcloud の指示で待機中です。自動で再試行します。
+net.saved	保存したネットワークに接続中です。接続後にチャットが表示されます。
+net.secure	安全な接続に失敗しました。自動で再試行します。
+net.reply	Nextcloud の応答待ちです。自動で再試行します。
+net.loading	会話を読み込み中…
+net.delay	{n} 秒後に再試行
+net.attempt	{n} 回目
+net.settings	Wi-Fi 設定
+net.check	端末の設定で Wi-Fi を確認してください。
+net.join	Wi-Fi 接続中…
+net.start	接続中…
+net.sync	同期中
+chat.too_many	チャットが多すぎて表示できません。
+card.update	書き込めません。カードを確認してください。
+group.wait	グループに参加中…
+group.error	参加できません
+group.back	グループに戻る
+group.ask	このグループに参加しますか？
+group.join	グループに参加
+group.pass	グループのパスワード
+group.label	グループ
+group.dm	個別メッセージ
+group.need	パスワードが必要です
+group.find	グループ検索
+group.public	公開グループ
+group.empty	公開グループなし
+chat.empty	会話はまだありません
+chat.hint	Talk の会話がここに表示されます。
+chat.total.one	会話 {n} 件
+chat.total.other	会話 {n} 件
+chat.apps	アプリ
+chat.tab	チャット
+chat.saved	保存済みチャット · 確認中
+chat.offline	保存済みチャット · 接続待ち
+chat.check	保存済み · 確認中
+chat.unread	他のチャットに未読 {n} 件
+chat.first	新しい順
+chat.earlier	過去のメッセージ
+chat.new	新着 {n} 件
+chat.latest	最新
+chat.wait	メッセージ待ち…
+chat.load	メッセージ読み込み中…
+chat.none	まだメッセージはありません
+chat.newer	新しい
+chat.cont	続き
+chat.older	古い
+chat.start	会話の先頭
+chat.readonly	読み取り専用の会話
+chat.sending	メッセージ送信中…
+chat.write	返信を書く
+chat.draft	返信を書く…
+chat.compose	メッセージを書く
+chat.keep	下書きを保持
+chat.long	テキストが長すぎます。
+chat.denied	読み取りが拒否されました。
+chat.na	チャットを利用できません
+chat.back	チャット一覧に戻る
+chat.begin	これより古いメッセージはありません。
+chat.review	再送前に履歴を確認してください。
+chat.ok	配信を確認しました。
+chat.ask	再送しますか？
+chat.resend	再送
+chat.verify	チャットを確認
+chat.no_post	送信は許可されていません。
+chat.close	チャットに戻る
+chat.phone	スマホで開く
+chat.no_qr	QR コードを作成できません。
+chat.reactions	リアクション
+media.audio	音声
+media.video	動画
+media.image	画像
+media.file	ファイル
+chat.deleted	[削除済み]
+chat.call	[通話]
+chat.item	[項目]
+chat.change	[会話の更新]
+chat.other	[テキスト以外]
+chat.room	会話
+chat.me	自分
+chat.who	参加者
+chat.omit	[端末で表示できないテキスト]
+chat.react	反応
+chat.read	既読
+chat.sent	送信済み
+chat.unseen	未読
+chat.icon	[絵文字]
+chat.tail	（続き）
+lock.retry	{n} 秒後に再試行してください。
+lock.reset	ロック情報を読めません。リセットして再度ログインしてください。
+lock.enter	PIN またはパスワードを入力
+lock.wait	違います。{n} 秒お待ちください。
+lock.wrong	PIN またはパスワードが違います。
+lock.fail	ロックを読み取れません。
+lock.new	新しい PIN またはパスワード（6 文字以上）
+lock.short	6 文字以上で入力してください。
+lock.repeat	PIN またはパスワードを再入力
+lock.mismatch	入力内容が違います。再試行してください。
+lock.enabled	ロックを有効にしました。
+lock.save	ロックを保存できません。
+lock.ask	ロックをリセットしますか？
+lock.info	ログイン情報、キャッシュ、プレビューを消去します。Nextcloud のデータとカード上のコピーは残ります。
+lock.out	リセットしてログアウト
+lock.card	リセット失敗。カードを確認してください。
+lock.done	リセットしました。Nextcloud のセキュリティで以前のアクセスを取り消してください。
+lock.off	ロックを解除し、キャッシュを消去しました。
+lock.disk	ロック解除。ストレージを確認してください。
+lock.change	ロックを変更できません。
+lock.locked	アプリはロック中です
+lock.tip	Nextink の PIN かパスワードを入力します。
+lock.open	ロック解除
+lock.forgot	PIN やパスワードを忘れた場合
+app.exit	Nextink を終了
+lock.title	アプリロック
+lock.on	ロック有効
+lock.disabled	ロック無効
+lock.rule	起動時に PIN またはパスワードを求めます。6 文字以上で設定します。
+lock.edit	PIN またはパスワードを変更
+lock.set	PIN またはパスワードを設定
+lock.stop	ロックを無効にする
+lock.now	今すぐロック
+lock.sleep	ロックしてスリープ
+lock.privacy	ウィジェットとスリープには専用のプライバシー設定があります。
+mon.1	1月
+mon.2	2月
+mon.3	3月
+mon.4	4月
+mon.5	5月
+mon.6	6月
+mon.7	7月
+mon.8	8月
+mon.9	9月
+mon.10	10月
+mon.11	11月
+mon.12	12月
+abbr.1	1月
+abbr.2	2月
+abbr.3	3月
+abbr.4	4月
+abbr.5	5月
+abbr.6	6月
+abbr.7	7月
+abbr.8	8月
+abbr.9	9月
+abbr.10	10月
+abbr.11	11月
+abbr.12	12月
+week.1	月
+week.2	火
+week.3	水
+week.4	木
+week.5	金
+week.6	土
+week.7	日
+date.title	{y}年{m}
+date.short	{m}{d}日
+date.name	{date}（{w}）
+date.year	{y}年{date}
+date.range	{m}{d}日～{last}日
+time.am	午前
+time.pm	午後
+time.format	{period}{time}
+time.ongoing	進行中
+time.all	終日
+time.night	翌日まで
+time.now	現在
+time.today	今日
+time.tomorrow	明日
+time.minus	− 1 分
+time.plus	+ 1 分
+time.five	5 分
+time.quarter	15 分
+time.hour	1 時間
+time.week	今週
+time.month	今月
+time.clock	時刻を同期してください
+time.sync	先に端末の時刻を同期してください。
+cal.denied	カレンダーにアクセスできません。アカウントを確認してください。
+cal.dav	このアドレスでは CalDAV を利用できません。
+cal.large	カレンダーが大きすぎます。
+net.later	サーバー混雑中。後で再試行します。
+net.offline	Wi-Fi 切断。再試行中…
+cal.retry	カレンダーに接続できません。再試行中…
+cal.invalid	カレンダーの応答を読み取れません。
+cal.missing	予定用のカレンダーがありません。
+cal.show	表示するカレンダーを選択してください。
+cal.partial	一部のカレンダーを読み込めません。
+face.save	プレビューを保存できません。
+cal.fewer	一部のみ表示。カレンダーを減らしてください。
+cal.one	カレンダーを 1 つ以上選んでください。
+face.disk	空き容量を確認し、プレビューを更新してください。
+cal.remind	リマインダー
+cal.invitation	招待
+cal.current	最新です
+cal.free	今週の予定はもうありません
+ui.extra	他 {n} 件
+cal.none	予定なし
+cal.empty	今日の予定なし
+cal.count	今日の予定 {n} 件
+task.open	タスクを開いて同期
+cal.open	カレンダーを開いて同期
+sync.last	前回の同期 {time}
+sync.at	同期済み {time}
+sync.limit	一部のみ
+cal.yes	参加
+cal.no	辞退
+cal.maybe	未定
+cal.needed	要返信
+cal.load	予定を読み込み中…
+cal.na	カレンダーは利用できません
+cal.add_hint	「+ 予定」で追加します。
+sync.saved	保存済み {time}
+cal.refresh	カレンダーを更新中…
+sync.check	確認中
+cal.invite.one	招待 {n} 件 · 返信
+cal.invite.other	招待 {n} 件 · 返信
+cal.select	日付を選ぶと予定が表示されます
+cal.add	+ 予定
+cal.lists	一覧
+cal.menu	カレンダーメニュー
+cal.choose	カレンダーを選択
+cal.back	カレンダーに戻る
+cal.invites	招待
+cal.await	返信待ち
+cal.clear	未回答の招待はありません
+cal.alert	リマインダー受信
+cal.upcoming	今後の予定
+cal.no_next	今後の予定なし
+event.title	予定のタイトル
+event.place	場所
+event.name	タイトルを入力してください。
+event.choose	カレンダーを選択してください。
+event.year	日付の範囲は 1 年以内です。
+event.denied	変更権限がありません。
+event.gone	予定を削除しました。
+event.replied	返信を保存しました。
+event.saved	予定を保存しました。
+event.read	読み取り専用カレンダーです。
+event.reply_nc	Nextcloud で返信してください。
+event.edit_nc	Nextcloud で編集してください。
+event.occ	この回を編集
+event.edit	予定を編集
+event.new	新しい予定
+event.hint	予定のタイトルを入力
+event.start	開始
+event.until	最終日
+event.end	終了
+event.time	時刻
+event.where	場所を追加
+event.notes	メモを追加
+event.incl	最終日を含みます
+event.zone	端末の時刻
+event.refresh	カレンダーを更新
+event.save	予定を保存
+event.from	開始時刻
+event.to	終了時刻
+event.hour	時 · 24 時間制
+event.min	分
+event.use	{time} に設定
+event.type	予定
+event.blank	無題の予定
+event.repeat	繰り返し
+event.host	主催者 {name}
+event.answer	自分の返信
+event.earlier	前へ
+event.rsvp	返信
+event.update	返信を変更
+event.series	繰り返すすべての予定に返信します。
+event.single	この回だけを変更します。
+event.manage	Nextcloud で会議を管理してください。
+event.ro	読み取り専用カレンダー
+event.deleting	予定を削除中…
+event.sending	返信を送信中…
+event.saving	予定を保存中…
+event.first	開始日
+event.last	終了日
+event.today	今日に設定
+event.calendar	カレンダーに保存
+event.accept	承諾
+event.decline	辞退
+event.all	繰り返すすべての予定に返信。
+event.owner	主催者に返信します。
+event.drop	変更を破棄しますか？
+event.unsaved	変更は未保存です。
+event.discard	変更を破棄
+event.send	返信しますか？
+event.delete_one	この回を削除しますか？
+event.delete	予定を削除しますか？
+event.organizer	主催者
+event.confirm	{name} に「{reply}」と返信しますか？
+event.confirm_all	全日程について {name} に「{reply}」と返信しますか？
+event.only	「{cal}」からこの回だけを削除します。
+event.everywhere	すべての端末の「{cal}」から予定を削除します。
+event.send_now	返信を送信
+mail.from	差出人 {name}
+mail.to	宛先 {name}
+home.off	オフライン
+task.tip	チェックで完了
+face.login	「ログインを維持」を有効にしてください。
+face.partial	一部のウィジェットは未更新です。
+face.updated	カレンダー表示を更新しました。
+face.retry	空き容量を確認して再試行してください。
+face.error	更新失敗。カレンダーを更新してください。
+face.first	先にカレンダーを更新してください。
+face.sync	タスク更新中…
+face.tasks	タスクのプレビューを更新しました。
+face.open	タスクを開いてプレビューを更新してください。
+home.same	ホームは変更されていません。
+home.na	ホームを利用できません。
+face.restore	以前のスリープ画面に戻しました。
+face.local	保存済みデータのみ使用。
+face.power	確認が多いほど電池を消費します。
+face.old	空き容量を確認し、古いプレビューを削除してください。
+face.stuck	古いプレビューを削除できません。
+face.clear	ウィジェットを消去しました。
+face.remain	一部のウィジェットを消去できません。
+face.back	スリープ画面に戻る
+face.sleep	スリープ画面
+face.lock	ロック中に表示
+face.wifi	Wi-Fi で Nextcloud を確認
+face.off	オフ
+face.timer	タイマー起動時に電池と Wi-Fi の状態に応じて確認します。頻度が高いほど電池を消費します。
+face.preview	プレビュー
+face.reset	以前のスリープ画面に戻す
+face.set	スリープ画面に設定
+face.desk	デスクウィジェットを表示
+face.events	アプリ外で予定の件名を表示
+face.titles	アプリ外でタスク名を表示
+face.private	PIN なしで表示。非公開の件名は常に隠れます。
+face.refresh	プレビューを更新
+face.stay	「ログインを維持」で終了後もカレンダーを更新します。
+home.live	ライブホーム
+home.restore	元のホームに戻す
+home.set	システムのホームに設定
+home.back	戻るとカレンダーを表示します。
+face.busy	予定あり
+face.change	変更
+face.add	追加
+face.remove	削除
+face.gone	予定が一覧から消えました
+face.alert	カレンダー通知
+face.in	{n} 分後
+home.updates	カレンダーの更新
+home.check	カレンダーを確認中…
+home.open	Nextink を開いて接続
+home.clock	時刻を確認
+home.done	以前のホームに戻しました。
+home.retry	オフライン。自動で再試行します。
+home.cloud	Nextcloud を確認中…
+home.login	自動更新にはログインを維持してください。
+home.shelf	本棚
+tile.next	次の予定
+tile.free	空き
+tile.empty	予定なし
+tile.done	他の予定なし
+tile.soon	まもなく
+tile.now	最新
+tile.tasks	今日のタスク
+tile.left	残り {n} 件
+app.clip	Nextink に抜粋
+task.private	非公開タスク
+task.total.one	残り {n} 件
+task.total.other	残り {n} 件
+task.range	今日までに期限または開始日を迎えたタスク
+task.all_late	すべて期限切れ
+task.late	期限切れ {n} 件
+task.done	今日のタスクは完了です
+task.check	タスクを確認中…
+task.wait	保留中のタスクなし
+task.show	タスクを開くと名前が表示されます。
+task.more	タスクに他 {n} 件
+task.denied	タスクへのアクセスが拒否されました。
+task.large	タスクリストが大きすぎます。
+task.retry	タスクを読み込めません。更新してください。
+task.invalid	タスクを読み取れません。
+task.all	すべての未完了
+task.lists	すべてのリスト
+task.empty	未完了のタスクなし
+task.na	タスクを利用できません
+task.first	最初のリストを作成してください。
+task.hint	「+ タスク」で追加します。
+task.undo	元に戻す
+task.add_list	+ リスト
+task.add	+ タスク
+task.new	新しいタスク
+task.name	タスク
+task.title	タイトルを入力
+task.due	期限
+task.pick	選択
+task.list	タスクリスト
+task.create	タスクを追加
+task.choose	リストを選択
+task.back	タスクに戻る
+task.when	期限 {date}
+task.begins	開始 {date}
+task.no_date	期限なし
+task.finish	完了にする
+task.drop	タスクを破棄しますか？
+task.ask	リストを作成しますか？
+task.make_list	リストを作成
+task.partial	一部のみ表示。Nextcloud を確認してください。
+task.no_list	リストを作成できません。
+task.ro	読み取り専用タスクです。
+task.cannot	タスクを作成できません。
+task.sync	保存済み。タスクを同期中…
+task.complete	タスクを完了しました。
+task.added	タスクを追加しました。
+task.reopen	タスクを未完了に戻しました。
+task.edit_nc	Nextcloud でタスクを更新してください。
+task.conflict	他で変更されました。更新中…
+task.list_ro	読み取り専用リストです。
+task.failed	タスクを保存できませんでした。
+task.again	未保存。再試行してください。
+task.gone	他で削除されました。
+task.load	タスクを開けません。再試行してください。
+task.finish_nc	Nextcloud で完了してください。
+task.key	タスク名
+task.blank	無題のタスク
+task.local	現地 {time}
+task.over	期限切れ · {date}
+task.start	開始 · {date}
+note.find	検索 · {q}
+note.search	メモを検索
+note.clips	抜粋 · {n}
+note.star	お気に入り
+note.none	無題
+note.loading	メモを読み込み中…
+note.empty	該当なし
+note.no_notes	メモはまだありません
+note.more	「もっと見る」で次のページを検索。
+note.clear	戻ると検索を解除します。
+note.hint	「+ メモ」で開始。
+note.check	メモを確認中…
+note.partial	一部のメモのみ表示。
+note.back	戻ると前のメモを表示
+note.total.one	メモ {n} 件
+note.total.other	メモ {n} 件
+note.add	+ メモ
+note.excerpts	読書の抜粋
+note.here	この端末から
+note.cut	端末が抜粋を短くしました。
+note.remove	抜粋を削除しますか？
+note.keep	残す
+note.blank	（空のメモ）
+note.edit	メモを編集
+note.new	新しいメモ
+note.first	先頭行を使用
+note.write	メモを書く…
+note.append	+ テキストを追加
+note.cat	カテゴリ · {cat}
+note.select	カテゴリを選択
+note.save	メモを保存
+note.changed	他で変更されたメモ
+note.unclear	保存は未確認です
+note.make	コピーを作成
+note.list	一覧を確認
+note.denied	メモにアクセスできません。
+note.large	メモまたは一覧が大きすぎます。
+note.open	メモを開いています…
+note.limit	編集は 24 KB までです。
+note.text	メモの本文
+note.bad	抜粋を読み取れません。
+note.need_text	まず本文を入力してください。
+note.need_title	メモにタイトルを付けてください。
+note.server	Nextcloud で変更されました。
+note.saved	Nextcloud に保存しました。
+note.reading	読書
+note.ask	抜粋を {name} に保存しますか？
+note.removed	抜粋を削除しました。
+note.held	抜粋を削除できません。
+note.query	メモまたはカテゴリを検索
+note.title	メモのタイトル
+note.category	カテゴリ
+note.simple	簡単な名前を使ってください。
+note.other	別のメモに保存してください。
+note.copy	（コピー）
+mail.unknown	差出人不明
+mail.denied	メールへのアクセスが拒否されました。
+mail.blank	（件名なし）
+mail.read	メールを開いています…
+mail.no_text	読めるテキストがありません。
+mail.reply_nc	Nextcloud Mail で返信してください。
+mail.accounts	メールアカウント
+mail.back	受信箱に戻る
+mail.inbox	受信箱
+mail.loading	メール確認中…
+mail.empty	受信箱は空です
+mail.plain	テキストのみ · 外部画像なし
+mail.sent	返信しました。
+mail.later	後でお試しください。
+mail.drop	返信を破棄しますか？
+mail.pending	配信未確認
+mail.return	メールに戻る
+mail.review	返信の確認
+mail.write	作成
+mail.single	プレーンテキスト · 宛先 1 件
+file.append	テキストを追加
+file.edit	テキストを編集
+file.large	64 KB を超えてしまいます。
+file.opening	ファイルを開いています…
+file.over	テキストが 128 KB を超えています。
+file.folder_name	フォルダー名
+file.name	ファイル名（標準は .md）
+file.simple	もっと簡単な名前にしてください。
+file.shorter	もっと短い名前にしてください。
+file.creating	フォルダーを作成中…
+file.used	この名前は使用中です。
+file.separate	別のファイルに保存してください。
+file.shorten	ファイルを 64 KB 以下にしてください。
+file.new_in	ファイルで新規作成
+file.into	「{folder}」に作成
+file.new_text	新規テキストファイル
+file.new_folder	新規フォルダー
+file.back	ファイルに戻る
+file.keep	両方の版を残しますか？
+file.save_as	名前を付けて保存…
+file.drop	未保存のテキストを破棄しますか？
+file.new	新規ファイル
+file.text	テキストファイル
+file.empty	空のファイル
+file.page	ページ編集
+file.more	+ 文字
+file.dirty	未保存の変更があります
+file.unknown	名前不明
+file.no_size	サイズ不明
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	カードを読み取れません。
+file.path	フォルダーのパスを確認してください。
+file.init	Nextink フォルダーを作成中…
+file.denied	このフォルダーにアクセスできません。
+file.unreadable	フォルダーを読み取れません。
+file.saved_nc	Nextcloud に保存しました。
+file.no_files	Nextcloud のファイルが見つかりません。
+file.book	本
+file.font	フォント
+file.here	この端末に保存済み
+file.keep_here	この端末に保存
+file.cancel	ダウンロードを中止
+file.copying	コピー中…
+file.install	インストール
+file.limit	上限の 128 MB を超えています。
+file.saved_books	保存した本
+file.up	上へ
+file.folder	フォルダー
+file.saved	保存済み
+file.checking	ファイルを確認中…
+file.no_books	保存した本はありません
+file.unsupported	対応するファイルがありません
+file.books	本
+file.add	+ 新規
+file.available	この端末で利用できます
+transfer.cancelled	ダウンロードを中止しました。
+transfer.no_card	メモリーカードを使用できません。
+transfer.again	もう一度インストールしてください。
+transfer.saved	{folder} に保存しました。
+transfer.copy	コピー中  {n}%
+transfer.progress	ダウンロード中  {part} / {total}
+transfer.downloading	ダウンロード中…
+transfer.destination	{folder} にコピー中…
+transfer.open	端末で {folder} を開いてください。
+chat.total.few	会話 {n} 件
+chat.total.many	会話 {n} 件
+task.total.few	残り {n} 件
+task.total.many	残り {n} 件
+note.total.few	メモ {n} 件
+note.total.many	メモ {n} 件
+cal.invite.few	招待 {n} 件 · 返信
+cal.invite.many	招待 {n} 件 · 返信

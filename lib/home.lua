@@ -1,13 +1,14 @@
 -- An explicitly chosen system home is an active foreground session.
 -- It can sync without opening the full app. Only a privacy-filtered
 -- projection can be drawn here, even when the reader is PIN protected.
+local tr = require("lib.locale").t
 local Session=require("lib.session")
 local D=require("lib.dates")
 local Faces=require("lib.faces")
 local Live=require("lib.live")
 local Home={}
 local panels={"updates","day","week","month","tasks"}
-local titles={"Updates","Day","Week","Month","Tasks"}
+local titles={"cal.updates","cal.day","cal.week","cal.month","app.tasks"}
 local function panel(id)
     for _,v in ipairs(panels) do if v==id then return v end end
     return "updates"
@@ -152,7 +153,7 @@ local function schedule(s,sheet,mode,day,t)
             local v=D.events(sheet.events,d)
             local e=v[1]
             if d==day then s:rect(x,y+p(4),p(91),p(39),p(7),true) end
-            s:text(D.weekdays[i+1].." "..num,x,y,p(91),p(47),"small",true,"center",d==day and 0 or 15)
+            s:text(D.weekday(i+1).." "..num,x,y,p(91),p(47),"small",true,"center",d==day and 0 or 15)
             local label=e and D.when(e,d,s.now).."  "..e.title or "–"
             s:text(label,x+p(106),y,w-p(#v>1 and 159 or 110),p(47),"small",e~=nil)
             if #v>1 then s:text("+"..(#v-1),x+w-p(50),y,p(50),p(47),"small",true,"right") end
@@ -161,13 +162,13 @@ local function schedule(s,sheet,mode,day,t)
         end
     else
         local list=D.events(sheet.events,day)
-        if #list==0 then s:center("No events today",p(261),p(98),"chat",true) end
+        if #list==0 then s:center(tr("cal.empty"),p(261),p(98),"chat",true) end
         local start=1
         while start<#list-3 and list[start].finish<=t do start=start+1 end
         for i=start,math.min(#list,start+3) do
             local e=list[i]
             local current=not e.all and e.start<=t and e.finish>t
-            s:text(D.when(e,day,s.now)..(current and "  ·  Now" or ""),x,y+p(2),w,p(34),"small",current)
+            s:text(D.when(e,day,s.now)..(current and "  ·  "..tr("time.now") or ""),x,y+p(2),w,p(34),"small",current)
             s:text(e.title,x,y+p(32),w,p(45),"body",true)
             y=y+p(82)
             s:rule(y)
@@ -182,9 +183,9 @@ local function updates(s,a,sheet,selected)
     s:rect(x,y,w,p(150),p(14),true)
     if selected then s:rect(x+p(6),y+p(6),w-p(12),p(138),p(10),false,0,p(3)) end
     local first=entries[1]
-    s:text(first and first.label or "Calendar updates",x+p(20),y+p(13),w-p(40),p(38),"meta",true,nil,0)
+    s:text(first and first.label or tr("home.updates"),x+p(20),y+p(13),w-p(40),p(38),"meta",true,nil,0)
     if first then s:text(first.time,x+w-p(212),y+p(13),p(192),p(38),"meta",false,"right",0) end
-    local text=first and first.title or (sheet and "You’re up to date" or a.account and "Checking calendar…" or "Open Nextink to connect")
+    local text=first and first.title or (sheet and tr("cal.current") or a.account and tr("home.check") or tr("home.open"))
     s:text(text,x+p(20),y+p(54),w-p(40),p(80),"chat",true,nil,0,true)
     y=p(315)
     for i=2,3 do
@@ -205,8 +206,8 @@ function Home.draw(s,a)
     s:header("Nextink","menu")
     local day=D.today(s.now)
     local date=day and (mode=="month" and D.monthLabel(day) or mode=="week" and D.weekLabel(day) or D.label(day,true))
-    s:text(date or "Check clock",x,p(85),w-p(130),p(50),"meta",true)
-    s:button("homeRefresh","Refresh",x+w-p(123),p(88),p(123),p(46),false,"small")
+    s:text(date or tr("home.clock"),x,p(85),w-p(130),p(50),"meta",true)
+    s:button("homeRefresh",tr("ui.refresh"),x+w-p(123),p(88),p(123),p(46),false,"small")
     local selected=s:hit("enterCalendar",x,p(144),w,p(340))
     if mode=="tasks" then
         sheet=h.tasks
@@ -221,27 +222,27 @@ function Home.draw(s,a)
     local xx=x
     for i,name in ipairs(panels) do
         local width=({p(102),p(64),p(75),p(86),w-p(351)})[i]
-        s:button("tile_"..name,titles[i],xx,p(496),width,p(59),name==mode,"small")
+        s:button("tile_"..name,tr(titles[i]),xx,p(496),width,p(59),name==mode,"small")
         xx=xx+width+p(6)
     end
     local span=(w-p(20))//3
     local status
-    if sheet and sheet.crowded and not h.stale then status="Showing a selection. Open Calendar for all."
+    if sheet and sheet.crowded and not h.stale then status=tr("help.home.limit")
     elseif sheet then
-        status=(h.stale and "Offline  ·  Last sync " or "Last sync ")..(day==sheet.day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,s.now)
-    elseif not h.active then status="Previous home restored."
-    elseif h.stale then status="Offline. Retrying automatically."
-    elseif a.account then status="Checking Nextcloud…"
-    else status="Stay signed in for live updates." end
+        status=(h.stale and tr("home.off").."  ·  " or "")..tr("sync.last",{time=(day==sheet.day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,s.now)})
+    elseif not h.active then status=tr("home.done")
+    elseif h.stale then status=tr("home.retry")
+    elseif a.account then status=tr("home.cloud")
+    else status=tr("home.login") end
     local item=sheet and sheet.stream and sheet.stream[1]
     if not h.stale and mode~="updates" and item and
-        (item.label=="Reminder" or item.label=="Invitation" or item.label:find("^In ")) then
+        item.kind and item.kind~="now" then
         s:button("tile_alert",item.label.."  ·  "..item.title,x,p(564),w,p(48),true,"small")
     else s:center(status,p(562),p(49),"small") end
     local yy=s.h-p(174)
-    s:button("shelf","Shelf",x,yy,span,p(60),false,"meta")
-    s:button("apps","Apps",x+span+p(10),yy,span,p(60),false,"meta")
+    s:button("shelf",tr("home.shelf"),x,yy,span,p(60),false,"meta")
+    s:button("apps",tr("app.menu"),x+span+p(10),yy,span,p(60),false,"meta")
     s:button("openApp","Nextink",x+w-span,yy,span,p(60),true,"meta")
-    s:button("homeToggle",h.active and "Clear system home screen" or "Set as system home screen",x,s.h-p(90),w,p(61),false,"meta")
+    s:button("homeToggle",h.active and tr("home.restore") or tr("home.set"),x,s.h-p(90),w,p(61),false,"meta")
 end
 return Home

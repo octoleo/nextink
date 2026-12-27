@@ -1,0 +1,703 @@
+app.tasks	任务
+app.cal	日历
+app.notes	笔记
+app.files	文件
+app.mail	邮件
+app.talk	聊天
+app.menu	应用
+app.all	Nextink 应用
+app.account	账号
+app.chats	聊天
+app.widgets	小组件与休眠
+app.lock	账号与应用锁
+ui.back	返回
+ui.prev	上一页
+ui.next	下一页
+ui.more	更多
+ui.page	第 {n} 页
+ui.refresh	刷新
+ui.retry	重试
+ui.cancel	取消
+ui.apply	应用
+ui.save	保存
+ui.editing	继续编辑
+ui.edit	编辑
+ui.delete	删除
+ui.discard	放弃
+ui.remove	移除
+ui.title	标题
+ui.text	文本
+ui.keep	保留文本
+ui.exit	退出
+ui.readonly	只读
+ui.readhere	此设备上只读
+ui.keyboard	键盘不可用。
+ui.unsupported	[不支持的文本]
+ui.check	正在检查…
+ui.removing	正在移除…
+ui.saving	正在保存…
+ui.sending	正在发送…
+ui.unconfirmed	尚未确认
+ui.kept	未移除
+ui.unsaved	未保存
+ui.denied	不允许
+ui.na	不可用
+ui.slow	请求过多
+ui.updating	正在更新…
+ui.pending	待处理
+ui.reply	回复
+ui.send	发送
+auth.domain	输入 Nextcloud 域名
+auth.https	系统会自动添加 HTTPS。
+auth.address	Nextcloud 地址
+auth.intro	将 Xteink 连接到 Nextcloud
+auth.example	示例   cloud.example.com/nextcloud
+auth.stay	在此设备上保持登录
+auth.kept	此设备将保留账号访问权限。
+auth.once	锁定或退出后需重新登录。
+auth.qr	显示二维码
+auth.code	显示二维码
+auth.tip	用手机扫码，在浏览器中授权。密码不会传到阅读器。
+auth.scan	请用手机扫码
+auth.approve	在浏览器中登录 Nextcloud 并授权 Nextink。
+auth.wait	等待授权 · 剩余 {n} 分钟
+auth.new	新二维码
+auth.remember	保持登录
+auth.locked	应用锁已开启。请在“小组件与休眠”中设置预览隐私。
+auth.anyone	拿到阅读器的人都能打开此账号。
+auth.local	锁定或退出即结束本次会话。
+auth.previews	显示消息预览
+auth.lost	若设备丢失，请在 Nextcloud 账号的“安全”设置中撤销访问权限。
+auth.out	退出登录
+auth.confirm	退出登录？
+auth.erase	将清除登录信息、缓存和草稿，并撤销应用密码。已复制的文件仍保留在存储卡上。
+auth.failed	无法登录
+auth.card	此设备无法读取卡上的登录信息。可移除后重新配对。
+auth.remove	移除已保存的登录信息
+auth.pair	使用新的二维码连接。
+auth.expired	登录已过期。请重新扫码。
+auth.revoke	登录信息清除失败。请在 Nextcloud 安全设置中撤销权限并检查存储卡。
+auth.removed	登录信息已移除。请在 Nextcloud 安全设置中检查设备。
+auth.leaving	正在退出登录…
+auth.detach	正在从 Nextcloud 移除此设备。
+auth.done	已退出登录。
+auth.here	已在本机退出。请在 Nextcloud 安全设置中撤销 Nextink 权限。
+auth.check	请检查卡，并在 Nextcloud 安全设置中撤销 Nextink 权限。
+auth.invalid	检查域名、端口或文件夹。示例 cloud.example.com
+auth.fetch	正在获取二维码…
+auth.unsafe	登录链接不可信。请核对 HTTPS 地址。
+auth.long	授权链接过长，无法生成二维码。
+auth.old	二维码已过期。请选择“显示二维码”重新获取。
+auth.network	等待网络连接，正在重试…
+auth.bad	登录响应无效。请检查 Nextcloud 地址。
+auth.open	正在打开聊天…
+auth.no_talk	无法使用 Talk
+auth.talk	此账号需要支持 conversation-v4 和 chat-v2 的 Nextcloud Talk。
+auth.temp	无法保存登录信息。仅本次有效。
+cache.ask	清除缓存？
+cache.info	清除缓存的聊天、日历、任务和小组件预览。保留登录信息和已下载的文件。
+cache.clear	清除缓存
+cache.done	缓存已清除。
+card.check	请检查存储卡。
+file.read	阅读
+file.fonts	字体
+cal.updates	动态
+cal.month	月
+cal.week	周
+cal.day	日
+net.wifi	请检查设备的 Wi-Fi。
+net.tls	检查地址、Wi-Fi 和 HTTPS 证书。
+net.timeout	服务器响应超时。请检查 Wi-Fi。
+net.busy	网络繁忙。请重试。
+net.host	检查服务器地址并重试。
+net.ram	内存不足，无法处理响应。
+net.big	数据量超过设备限制。
+net.reject	服务器拒绝了请求。
+net.expired	登录已失效。
+net.denied	服务器拒绝访问。
+net.path	检查服务器地址和安装目录。
+net.chat	服务器不支持此聊天。
+net.other	其他会话正在使用。请稍后重试。
+net.lobby	此会话正在等候室。
+net.short	请缩短消息后重试。
+net.version	服务器需要新版客户端。
+net.wait	请求过多，请稍后重试。
+net.down	服务器不可用或正在维护。
+net.clock	使用 HTTPS 前请同步设备时间。
+net.redirect	已阻止重定向。输入最终的 HTTPS 地址。
+net.http	服务器返回 HTTP {code}。
+net.invalid	响应异常。请检查 Nextcloud 地址。
+net.retry	服务器忙，正在重试…
+net.cloud	正在重连 Nextcloud…
+net.rejoin	正在重连 Wi-Fi…
+net.connect	正在重连…
+net.ready	Wi-Fi 已连接
+net.waiting	等待 Wi-Fi 连接
+net.hold	Nextcloud 要求稍候。将自动重试。
+net.saved	正在连接已保存的网络。连接后将显示聊天。
+net.secure	安全连接失败。将自动重试。
+net.reply	等待 Nextcloud 响应。将自动重试。
+net.loading	正在加载会话…
+net.delay	{n} 秒后重试
+net.attempt	第 {n} 次尝试
+net.settings	Wi-Fi 设置
+net.check	请检查设备的 Wi-Fi 设置。
+net.join	正在连接 Wi-Fi…
+net.start	正在连接…
+net.sync	同步中
+chat.too_many	聊天过多，无法全部显示。
+card.update	无法写入。请检查存储卡。
+group.wait	正在加入群组…
+group.error	无法加入
+group.back	返回群组列表
+group.ask	加入此群组？
+group.join	加入群组
+group.pass	群组密码
+group.label	群组
+group.dm	私聊
+group.need	需要群组密码
+group.find	查找群组
+group.public	公开群组
+group.empty	未找到公开群组
+chat.empty	暂无会话
+chat.hint	你的 Talk 会话将显示在此处。
+chat.total.one	{n} 个会话
+chat.total.other	{n} 个会话
+chat.apps	应用
+chat.tab	聊天
+chat.saved	已缓存聊天 · 检查中
+chat.offline	已缓存聊天 · 等待连接
+chat.check	已缓存 · 检查中
+chat.unread	聊天有 {n} 条未读
+chat.first	最新消息在前
+chat.earlier	较早的消息
+chat.new	{n} 条新消息
+chat.latest	最新
+chat.wait	等待消息…
+chat.load	正在加载消息…
+chat.none	暂无消息
+chat.newer	更新
+chat.cont	继续
+chat.older	更早
+chat.start	聊天起点
+chat.readonly	此会话只读
+chat.sending	正在发送消息…
+chat.write	撰写回复
+chat.draft	撰写回复…
+chat.compose	撰写消息
+chat.keep	保留草稿
+chat.long	文本过长，设备无法显示。
+chat.denied	无读取权限。
+chat.na	聊天不可用
+chat.back	返回聊天列表
+chat.begin	没有更早的消息。
+chat.review	重发前请检查聊天记录。
+chat.ok	已确认送达。
+chat.ask	再次发送？
+chat.resend	重新发送
+chat.verify	查看聊天
+chat.no_post	不允许发送消息。
+chat.close	返回聊天
+chat.phone	用手机打开
+chat.no_qr	无法生成二维码。
+chat.reactions	表情回应
+media.audio	音频
+media.video	视频
+media.image	图片
+media.file	文件
+chat.deleted	[消息已删除]
+chat.call	[通话]
+chat.item	[项目]
+chat.change	[会话更新]
+chat.other	[非文本消息]
+chat.room	会话
+chat.me	我
+chat.who	参与者
+chat.omit	[设备不支持此文本]
+chat.react	回应
+chat.read	已读
+chat.sent	已发送
+chat.unseen	未读
+chat.icon	[表情]
+chat.tail	（续）
+lock.retry	{n} 秒后重试。
+lock.reset	无法读取应用锁。请重置后重新登录。
+lock.enter	输入 PIN 码或密码
+lock.wait	输入有误。请等 {n} 秒。
+lock.wrong	PIN 码或密码错误。
+lock.fail	无法读取应用锁。
+lock.new	新 PIN 码或密码（至少 6 位）
+lock.short	请至少输入 6 个字符。
+lock.repeat	确认 PIN 码或密码
+lock.mismatch	两次输入不一致，请重试。
+lock.enabled	应用锁已开启。
+lock.save	无法保存应用锁。
+lock.ask	重置应用锁？
+lock.info	将清除登录信息、缓存和预览。Nextcloud 数据和复制到卡上的文件会保留。
+lock.out	重置并退出登录
+lock.card	重置失败。请检查存储卡。
+lock.done	已重置。请在 Nextcloud 安全设置中撤销旧登录。
+lock.off	应用锁已关闭。缓存已清除。
+lock.disk	应用锁已关闭。请检查存储空间。
+lock.change	无法更改应用锁。
+lock.locked	应用已锁定
+lock.tip	请使用 Nextink 的 PIN 码或密码。
+lock.open	解锁
+lock.forgot	忘记 PIN 码或密码？
+app.exit	退出 Nextink
+lock.title	应用锁
+lock.on	应用锁已开启
+lock.disabled	应用锁已关闭
+lock.rule	每次打开 Nextink 时要求输入 PIN 码或密码。至少 6 个字符。
+lock.edit	更改 PIN 码或密码
+lock.set	设置 PIN 码或密码
+lock.stop	关闭应用锁
+lock.now	立即锁定
+lock.sleep	锁定并休眠
+lock.privacy	小组件和休眠屏幕有独立的隐私设置。
+mon.1	1月
+mon.2	2月
+mon.3	3月
+mon.4	4月
+mon.5	5月
+mon.6	6月
+mon.7	7月
+mon.8	8月
+mon.9	9月
+mon.10	10月
+mon.11	11月
+mon.12	12月
+abbr.1	1月
+abbr.2	2月
+abbr.3	3月
+abbr.4	4月
+abbr.5	5月
+abbr.6	6月
+abbr.7	7月
+abbr.8	8月
+abbr.9	9月
+abbr.10	10月
+abbr.11	11月
+abbr.12	12月
+week.1	周一
+week.2	周二
+week.3	周三
+week.4	周四
+week.5	周五
+week.6	周六
+week.7	周日
+date.title	{y}年{m}
+date.short	{m}{d}日
+date.name	{date} {w}
+date.year	{y}年{date}
+date.range	{m}{d}日至{last}日
+time.am	上午
+time.pm	下午
+time.format	{period}{time}
+time.ongoing	进行中
+time.all	全天
+time.night	跨夜
+time.now	现在
+time.today	今天
+time.tomorrow	明天
+time.minus	− 1 分钟
+time.plus	+ 1 分钟
+time.five	5 分钟
+time.quarter	15 分钟
+time.hour	1 小时
+time.week	本周
+time.month	本月
+time.clock	请同步设备时间
+time.sync	请先同步设备时间。
+cal.denied	无法访问日历。请检查账号。
+cal.dav	该地址不提供 CalDAV。
+cal.large	日历数据超出设备容量。
+net.later	服务器忙，稍后自动重试。
+net.offline	Wi-Fi 已断开，正在重试…
+cal.retry	无法连接日历，正在重试…
+cal.invalid	无法读取日历响应。
+cal.missing	未找到活动日历。
+cal.show	请选择要显示的日历。
+cal.partial	部分日历加载失败。
+face.save	无法保存预览。
+cal.fewer	结果不完整。请减少所选日历。
+cal.one	请至少选择一个日历。
+face.disk	检查存储空间并刷新预览。
+cal.remind	提醒
+cal.invitation	邀请
+cal.current	已是最新
+cal.free	本周没有待办活动
+ui.extra	另有 {n} 项
+cal.none	没有活动
+cal.empty	今天没有活动
+cal.count	今天有 {n} 项活动
+task.open	打开任务以同步
+cal.open	打开日历以同步
+sync.last	上次同步 {time}
+sync.at	已同步 {time}
+sync.limit	精简视图
+cal.yes	参加
+cal.no	已拒绝
+cal.maybe	待定
+cal.needed	待回复
+cal.load	正在加载活动…
+cal.na	日历不可用
+cal.add_hint	选择“+ 活动”安排日程。
+sync.saved	已保存 {time}
+cal.refresh	正在更新日历…
+sync.check	检查中
+cal.invite.one	{n} 个邀请 · 回复
+cal.invite.other	{n} 个邀请 · 回复
+cal.select	选择日期查看活动
+cal.add	+ 活动
+cal.lists	列表
+cal.menu	日历菜单
+cal.choose	选择日历
+cal.back	返回日历
+cal.invites	邀请
+cal.await	待你回复
+cal.clear	没有待回复的邀请
+cal.alert	收到日历提醒
+cal.upcoming	即将开始的活动
+cal.no_next	没有即将开始的活动
+event.title	活动标题
+event.place	地点
+event.name	请输入标题。
+event.choose	请选择日历。
+event.year	日期间隔不能超过一年。
+event.denied	无权修改此活动。
+event.gone	活动已删除。
+event.replied	回复已保存。
+event.saved	活动已保存。
+event.read	此日历只读。
+event.reply_nc	请在 Nextcloud 中回复。
+event.edit_nc	请在 Nextcloud 中编辑。
+event.occ	编辑本次活动
+event.edit	编辑活动
+event.new	新建活动
+event.hint	输入活动标题
+event.start	开始
+event.until	截至
+event.end	结束
+event.time	时间
+event.where	添加地点
+event.notes	添加备注
+event.incl	包含最后一天
+event.zone	设备时间
+event.refresh	刷新日历
+event.save	保存活动
+event.from	开始时间
+event.to	结束时间
+event.hour	小时 · 24 小时制
+event.min	分钟
+event.use	使用 {time}
+event.type	活动
+event.blank	未命名活动
+event.repeat	重复
+event.host	来自 {name}
+event.answer	你的回复
+event.earlier	更早
+event.rsvp	回复
+event.update	更改回复
+event.series	回复将应用于整个系列。
+event.single	只更改本次活动。
+event.manage	请在 Nextcloud 管理此会议。
+event.ro	只读日历
+event.deleting	正在删除活动…
+event.sending	正在发送回复…
+event.saving	正在保存活动…
+event.first	开始日期
+event.last	结束日期
+event.today	选择今天
+event.calendar	保存到日历
+event.accept	接受
+event.decline	拒绝
+event.all	回复整个系列。
+event.owner	回复将发送给组织者。
+event.drop	放弃更改？
+event.unsaved	更改尚未保存。
+event.discard	放弃更改
+event.send	发送回复？
+event.delete_one	删除本次活动？
+event.delete	删除活动？
+event.organizer	组织者
+event.confirm	向{name}发送“{reply}”？
+event.confirm_all	向{name}发送整组活动的回复“{reply}”？
+event.only	仅从“{cal}”删除这一次活动。
+event.everywhere	这将从你所有设备的“{cal}”中删除此活动。
+event.send_now	发送回复
+mail.from	发件人 {name}
+mail.to	收件人 {name}
+home.off	离线
+task.tip	勾选以完成
+face.login	请先开启“保持登录”。
+face.partial	部分小组件未更新。
+face.updated	已更新日历显示。
+face.retry	检查存储空间后重试。
+face.error	更新失败。请刷新日历。
+face.first	请先刷新日历。
+face.sync	正在更新任务…
+face.tasks	任务预览已更新。
+face.open	打开任务以更新预览。
+home.same	主屏幕未更改。
+home.na	主屏幕不可用。
+face.restore	已恢复原休眠屏幕。
+face.local	仅使用已保存的数据。
+face.power	检查越频繁，耗电越多。
+face.old	请检查存储并移除旧预览。
+face.stuck	无法清除旧预览。
+face.clear	小组件已清除。
+face.remain	部分小组件未清除。
+face.back	返回休眠屏幕设置
+face.sleep	休眠屏幕
+face.lock	锁定时显示
+face.wifi	通过 Wi-Fi 检查 Nextcloud
+face.off	关闭
+face.timer	定时唤醒时，电量和 Wi-Fi 允许才会检查。检查越频繁，耗电越多。
+face.preview	预览
+face.reset	恢复原休眠屏幕
+face.set	设为休眠屏幕
+face.desk	显示桌面小组件
+face.events	在应用外显示活动标题
+face.titles	在应用外显示任务标题
+face.private	无需 PIN 码即可查看。私密项目的标题始终隐藏。
+face.refresh	更新预览
+face.stay	开启“保持登录”，以便离开后更新日历视图。
+home.live	实时主屏幕
+home.restore	恢复系统主屏幕
+home.set	设为系统主屏幕
+home.back	按返回键回到日历。
+face.busy	忙碌
+face.change	已更改
+face.add	已添加
+face.remove	已移除
+face.gone	活动已不在列表中
+face.alert	日历通知
+face.in	{n} 分钟后
+home.updates	日历动态
+home.check	正在检查日历…
+home.open	打开 Nextink 以连接
+home.clock	检查时间
+home.done	已恢复原主屏幕。
+home.retry	当前离线。将自动重试。
+home.cloud	正在检查 Nextcloud…
+home.login	保持登录即可接收实时更新。
+home.shelf	书架
+tile.next	下一项活动
+tile.free	空闲
+tile.empty	暂无安排
+tile.done	没有更多活动
+tile.soon	即将开始
+tile.now	已是最新
+tile.tasks	今日任务
+tile.left	剩余 {n} 项
+app.clip	摘录到 Nextink 笔记
+task.private	私密任务
+task.total.one	还剩 {n} 个任务
+task.total.other	还剩 {n} 个任务
+task.range	截至今天到期或已开始的任务
+task.all_late	全部逾期
+task.late	{n} 项逾期
+task.done	今日任务全部完成
+task.check	正在检查任务…
+task.wait	没有待办任务
+task.show	打开任务查看标题。
+task.more	任务中另有 {n} 项
+task.denied	无权访问任务。
+task.large	任务列表过大。
+task.retry	任务加载失败。请刷新。
+task.invalid	无法读取任务数据。
+task.all	所有未完成任务
+task.lists	所有列表
+task.empty	没有未完成的任务
+task.na	任务不可用
+task.first	创建第一个任务列表。
+task.hint	选择“+ 任务”添加任务。
+task.undo	撤销
+task.add_list	+ 列表
+task.add	+ 任务
+task.new	新建任务
+task.name	任务
+task.title	输入标题
+task.due	截止日期
+task.pick	选择
+task.list	任务列表
+task.create	添加任务
+task.choose	选择列表
+task.back	返回任务
+task.when	截止 {date}
+task.begins	开始 {date}
+task.no_date	无截止日期
+task.finish	标记为完成
+task.drop	放弃此任务？
+task.ask	创建任务列表？
+task.make_list	创建列表
+task.partial	结果不完整。请查看 Nextcloud。
+task.no_list	暂时无法创建列表。
+task.ro	此任务只读。
+task.cannot	暂时无法创建任务。
+task.sync	已保存，正在同步任务…
+task.complete	任务已完成。
+task.added	任务已添加。
+task.reopen	任务已重新打开。
+task.edit_nc	请在 Nextcloud 更新此任务。
+task.conflict	任务已在别处更改。正在刷新…
+task.list_ro	此列表只读。
+task.failed	未保存任务。
+task.again	未保存，请重试。
+task.gone	任务已在别处删除。
+task.load	无法打开任务。请重试。
+task.finish_nc	请在 Nextcloud 完成此任务。
+task.key	任务标题
+task.blank	未命名任务
+task.local	本地 {time}
+task.over	已逾期 · {date}
+task.start	开始 · {date}
+note.find	查找 · {q}
+note.search	查找笔记
+note.clips	摘录 · {n}
+note.star	收藏
+note.none	无标题
+note.loading	正在加载笔记…
+note.empty	无匹配结果
+note.no_notes	暂无笔记
+note.more	选择“更多”搜索下一页。
+note.clear	返回可清除搜索。
+note.hint	选择“+ 笔记”开始。
+note.check	正在检查笔记…
+note.partial	仅显示部分笔记。
+note.back	返回查看较早的笔记
+note.total.one	{n} 条笔记
+note.total.other	{n} 条笔记
+note.add	+ 笔记
+note.excerpts	阅读摘录
+note.here	来自此阅读器
+note.cut	阅读器已缩短摘录。
+note.remove	移除此摘录？
+note.keep	保留摘录
+note.blank	（空笔记）
+note.edit	编辑笔记
+note.new	新建笔记
+note.first	使用第一行
+note.write	写笔记…
+note.append	+ 追加文本
+note.cat	分类 · {cat}
+note.select	选择分类
+note.save	保存笔记
+note.changed	笔记已在别处更改
+note.unclear	保存未确认
+note.make	创建副本
+note.list	检查列表
+note.denied	此账号无权访问笔记。
+note.large	笔记或列表过大。
+note.open	正在打开笔记…
+note.limit	可编辑不超过 24 KB 的笔记。
+note.text	笔记正文
+note.bad	无法读取摘录。
+note.need_text	请先输入内容。
+note.need_title	请输入笔记标题。
+note.server	Nextcloud 上的笔记已更改。
+note.saved	已保存到 Nextcloud。
+note.reading	阅读
+note.ask	将摘录保存到 {name}？
+note.removed	摘录已移除。
+note.held	无法移除摘录。
+note.query	查找笔记或分类
+note.title	笔记标题
+note.category	分类
+note.simple	请使用简单的名称。
+note.other	另存为新笔记。
+note.copy	（副本）
+mail.unknown	未知发件人
+mail.denied	此账号无权访问邮件。
+mail.blank	（无主题）
+mail.read	正在打开邮件…
+mail.no_text	没有可读文本。
+mail.reply_nc	请在 Nextcloud Mail 中回复。
+mail.accounts	邮箱账号
+mail.back	返回收件箱
+mail.inbox	收件箱
+mail.loading	正在检查邮件…
+mail.empty	收件箱为空
+mail.plain	纯文本 · 不加载远程图片
+mail.sent	回复已发送。
+mail.later	请稍后重试。
+mail.drop	放弃回复？
+mail.pending	送达未确认
+mail.return	返回邮件
+mail.review	检查回复
+mail.write	撰写
+mail.single	纯文本 · 单一收件人
+file.append	添加文本
+file.edit	编辑文本
+file.large	文件将超过 64 KB。
+file.opening	正在打开文件…
+file.over	文本超过 128 KB。
+file.folder_name	文件夹名称
+file.name	文件名（默认为 .md）
+file.simple	请使用更简单的名称。
+file.shorter	请使用更短的名称。
+file.creating	正在创建文件夹…
+file.used	名称已被使用。
+file.separate	请另存为新文件。
+file.shorten	请将文件缩小至 64 KB。
+file.new_in	在文件中创建
+file.into	在 {folder} 中创建
+file.new_text	新建文本文件
+file.new_folder	新建文件夹
+file.back	返回文件
+file.keep	保留两个版本？
+file.save_as	另存为…
+file.drop	放弃未保存的文本？
+file.new	新建文件
+file.text	文本文件
+file.empty	空文件
+file.page	编辑本页
+file.more	+ 文本
+file.dirty	更改尚未保存
+file.unknown	名称未知
+file.no_size	大小未知
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	无法读取存储卡。
+file.path	请检查文件夹路径。
+file.init	正在创建 Nextink 文件夹…
+file.denied	无权访问此文件夹。
+file.unreadable	无法读取此文件夹。
+file.saved_nc	已保存到 Nextcloud 文件。
+file.no_files	找不到你的 Nextcloud 文件。
+file.book	书籍
+file.font	字体
+file.here	已存入本机
+file.keep_here	保存到本机
+file.cancel	取消下载
+file.copying	正在复制…
+file.install	安装
+file.limit	超过 128 MB 限制。
+file.saved_books	已保存的书籍
+file.up	上级
+file.folder	文件夹
+file.saved	已保存
+file.checking	正在检查文件…
+file.no_books	没有已保存的书籍
+file.unsupported	无支持的文件
+file.books	书籍
+file.add	+ 新建
+file.available	本机可用
+transfer.cancelled	已取消下载。
+transfer.no_card	没有可用的存储卡。
+transfer.again	请重新尝试安装。
+transfer.saved	已保存到 {folder}。
+transfer.copy	正在复制  {n}%
+transfer.progress	正在下载  {part} / {total}
+transfer.downloading	正在下载…
+transfer.destination	正在复制到 {folder}…
+transfer.open	请在阅读器上打开 {folder}。
+chat.total.few	{n} 个会话
+chat.total.many	{n} 个会话
+task.total.few	还剩 {n} 个任务
+task.total.many	还剩 {n} 个任务
+note.total.few	{n} 条笔记
+note.total.many	{n} 条笔记
+cal.invite.few	{n} 个邀请 · 回复
+cal.invite.many	{n} 个邀请 · 回复

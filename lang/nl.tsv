@@ -1,0 +1,703 @@
+app.tasks	Taken
+app.cal	Agenda
+app.notes	Notities
+app.files	Bestanden
+app.mail	E-mail
+app.talk	Chat
+app.menu	Apps
+app.all	Nextink-apps
+app.account	Account
+app.chats	Chats
+app.widgets	Widgets en slaapstand
+app.lock	Account en vergrendeling
+ui.back	Terug
+ui.prev	Vorige
+ui.next	Volgende
+ui.more	Meer
+ui.page	Pagina {n}
+ui.refresh	Ververs
+ui.retry	Opnieuw
+ui.cancel	Annuleren
+ui.apply	Toepassen
+ui.save	Opslaan
+ui.editing	Verder bewerken
+ui.edit	Bewerken
+ui.delete	Verwijderen
+ui.discard	Verwerpen
+ui.remove	Verwijderen
+ui.title	Titel
+ui.text	Tekst
+ui.keep	Tekst behouden
+ui.exit	Afsluiten
+ui.readonly	Alleen-lezen
+ui.readhere	Hier alleen lezen
+ui.keyboard	Toetsenbord niet beschikbaar.
+ui.unsupported	[Tekst niet ondersteund]
+ui.check	Controleren…
+ui.removing	Verwijderen…
+ui.saving	Opslaan…
+ui.sending	Verzenden…
+ui.unconfirmed	Onbevestigd
+ui.kept	Niet verwijderd
+ui.unsaved	Niet opgeslagen
+ui.denied	Niet toegestaan
+ui.na	Niet beschikbaar
+ui.slow	Limiet bereikt
+ui.updating	Bijwerken…
+ui.pending	In wacht
+ui.reply	Antwoord
+ui.send	Stuur
+auth.domain	Voer je Nextcloud-domein in
+auth.https	HTTPS wordt automatisch toegevoegd.
+auth.address	Nextcloud-adres
+auth.intro	Verbind je Xteink met Nextcloud
+auth.example	Bijv.   cloud.example.com/nextcloud
+auth.stay	Aangemeld blijven op deze lezer
+auth.kept	Toegang tot Nextcloud wordt bewaard.
+auth.once	Meld je na vergrendelen of afsluiten opnieuw aan.
+auth.qr	QR tonen
+auth.code	QR-code tonen
+auth.tip	Scan met je telefoon en geef toegang in de browser. Je wachtwoord blijft van de lezer af.
+auth.scan	Scan met je telefoon
+auth.approve	Meld je in de browser aan bij Nextcloud en geef Nextink toegang.
+auth.wait	Wacht op toegang · nog {n} min
+auth.new	Nieuwe code
+auth.remember	Aangemeld blijven
+auth.locked	App vergrendeld. Kies wat zichtbaar is bij Widgets en slaapstand.
+auth.anyone	Iedereen met deze lezer kan dit account openen.
+auth.local	Vergrendelen of afsluiten beëindigt deze sessie.
+auth.previews	Berichtvoorbeelden tonen
+auth.lost	Lezer kwijt? Trek de toegang in onder Beveiliging in Nextcloud.
+auth.out	Afmelden
+auth.confirm	Afmelden?
+auth.erase	Aanmelding, cache en concepten verdwijnen. Het app-wachtwoord wordt ingetrokken. Kopieën op de kaart blijven staan.
+auth.failed	Aanmelden mislukt
+auth.card	Deze lezer kan de aanmelding op de kaart niet lezen. Verwijder die en koppel opnieuw.
+auth.remove	Aanmelding verwijderen
+auth.pair	Gebruik een nieuwe QR-code.
+auth.expired	Sessie verlopen. Scan een nieuwe code.
+auth.revoke	Wissen mislukt. Trek toegang in bij Beveiliging in Nextcloud en controleer de kaart.
+auth.removed	Aanmelding verwijderd. Controleer apparaten bij Beveiliging in Nextcloud.
+auth.leaving	Afmelden…
+auth.detach	De lezer wordt uit Nextcloud verwijderd.
+auth.done	Afgemeld.
+auth.here	Hier afgemeld. Trek Nextink in bij Beveiliging in Nextcloud.
+auth.check	Controleer de kaart en trek Nextink in bij Beveiliging in Nextcloud.
+auth.invalid	Controleer domein, poort en map. Probeer cloud.example.com.
+auth.fetch	Code ophalen…
+auth.unsafe	Onbetrouwbare link. Controleer het HTTPS-adres.
+auth.long	Link te lang voor een QR-code.
+auth.old	Code verlopen. Kies QR-code tonen.
+auth.network	Wacht op netwerk. Opnieuw proberen…
+auth.bad	Ongeldig antwoord. Controleer je Nextcloud-adres.
+auth.open	Chats openen…
+auth.no_talk	Talk niet beschikbaar
+auth.talk	Dit account vereist Nextcloud Talk met conversation-v4 en chat-v2.
+auth.temp	Aanmelding niet bewaard. Alleen deze sessie.
+cache.ask	Cache wissen?
+cache.info	Wist lokale chats, agenda, taken en widgetvoorbeelden. Je blijft aangemeld en behoudt downloads.
+cache.clear	Cache wissen
+cache.done	Cache gewist.
+card.check	Controleer de geheugenkaart.
+file.read	Lezen
+file.fonts	Lettertypen
+cal.updates	Updates
+cal.month	Maand
+cal.week	Week
+cal.day	Dag
+net.wifi	Controleer wifi op je lezer.
+net.tls	Controleer adres, wifi en HTTPS-certificaat.
+net.timeout	Time-out. Controleer wifi.
+net.busy	Netwerk bezet. Probeer opnieuw.
+net.host	Controleer het adres en probeer opnieuw.
+net.ram	Onvoldoende geheugen voor het antwoord.
+net.big	Te veel gegevens voor de lezer.
+net.reject	Server heeft het verzoek geweigerd.
+net.expired	Aanmelding verlopen.
+net.denied	Toegang geweigerd.
+net.path	Controleer serveradres en installatiemap.
+net.chat	Server ondersteunt deze chat niet.
+net.other	Andere sessie actief. Probeer later opnieuw.
+net.lobby	Dit gesprek staat in de wachtkamer.
+net.short	Kort het bericht in en probeer opnieuw.
+net.version	De server vereist een nieuwere versie.
+net.wait	Te veel verzoeken. Probeer straks opnieuw.
+net.down	Server niet beschikbaar of in onderhoud.
+net.clock	Synchroniseer de klok voor HTTPS.
+net.redirect	Omleiding geblokkeerd. Voer het uiteindelijke HTTPS-adres in.
+net.http	Server gaf HTTP {code}.
+net.invalid	Onverwacht antwoord. Controleer het Nextcloud-adres.
+net.retry	Server bezet. Opnieuw proberen…
+net.cloud	Nextcloud opnieuw verbinden…
+net.rejoin	Opnieuw verbinden met wifi…
+net.connect	Opnieuw verbinden…
+net.ready	Wifi verbonden
+net.waiting	Wachten op wifi
+net.hold	Nextcloud vraagt even te wachten. We proberen het vanzelf opnieuw.
+net.saved	Verbinden met bekend netwerk. Chats verschijnen zodra er verbinding is.
+net.secure	Beveiligde verbinding mislukt. We proberen het vanzelf opnieuw.
+net.reply	Wachten op Nextcloud. We proberen het vanzelf opnieuw.
+net.loading	Gesprekken laden…
+net.delay	Nieuwe poging over {n} s
+net.attempt	Poging {n}
+net.settings	Wifi-instellingen
+net.check	Controleer wifi in de instellingen van je lezer.
+net.join	Verbinden met wifi…
+net.start	Verbinden…
+net.sync	Sync
+chat.too_many	Te veel chats om te tonen.
+card.update	Opslaan mislukt. Controleer de kaart.
+group.wait	Deelnemen…
+group.error	Deelname mislukt
+group.back	Naar groepen
+group.ask	Lid worden van deze groep?
+group.join	Deelnemen
+group.pass	Groepswachtwoord
+group.label	Groep
+group.dm	Privébericht
+group.need	Groepswachtwoord vereist
+group.find	Groepen zoeken
+group.public	Open groepen
+group.empty	Geen open groepen
+chat.empty	Nog geen gesprekken
+chat.hint	Je Talk-gesprekken verschijnen hier.
+chat.total.one	{n} gesprek
+chat.total.other	{n} gesprekken
+chat.apps	Apps
+chat.tab	Chats
+chat.saved	Opgeslagen chats · controleren
+chat.offline	Opgeslagen chats · wacht op netwerk
+chat.check	Opgeslagen · controleren
+chat.unread	Ongelezen in chats · {n}
+chat.first	Nieuwste eerst
+chat.earlier	Eerdere berichten
+chat.new	Nieuw {n}
+chat.latest	Nieuwste
+chat.wait	Wachten op berichten…
+chat.load	Berichten laden…
+chat.none	Nog geen berichten
+chat.newer	Nieuwer
+chat.cont	Doorgaan
+chat.older	Ouder
+chat.start	Begin van chat
+chat.readonly	Alleen-lezen chat
+chat.sending	Bericht verzenden…
+chat.write	Schrijf een antwoord
+chat.draft	Schrijf een antwoord…
+chat.compose	Schrijf een bericht
+chat.keep	Concept bewaren
+chat.long	Te veel tekst voor de lezer.
+chat.denied	Lezen niet toegestaan.
+chat.na	Chat niet beschikbaar
+chat.back	Terug naar chats
+chat.begin	Geen eerdere berichten.
+chat.review	Controleer de chat voor je opnieuw stuurt.
+chat.ok	Bezorging bevestigd.
+chat.ask	Opnieuw sturen?
+chat.resend	Opnieuw sturen
+chat.verify	Chat bekijken
+chat.no_post	Verzenden niet toegestaan.
+chat.close	Naar de chat
+chat.phone	Op telefoon openen
+chat.no_qr	QR-code maken mislukt.
+chat.reactions	Reacties
+media.audio	Audio
+media.video	Video
+media.image	Afbeelding
+media.file	Bestand
+chat.deleted	[Bericht verwijderd]
+chat.call	[Oproep]
+chat.item	[Item]
+chat.change	[Gesprek bijgewerkt]
+chat.other	[Geen tekstbericht]
+chat.room	Gesprek
+chat.me	Jij
+chat.who	Deelnemer
+chat.omit	[Tekst niet ondersteund]
+chat.react	Reageer
+chat.read	Gelezen
+chat.sent	Verstuurd
+chat.unseen	Ongelezen
+chat.icon	[Emoji]
+chat.tail	(vervolg)
+lock.retry	Probeer over {n} s opnieuw.
+lock.reset	Appslot onleesbaar. Stel opnieuw in en meld je aan.
+lock.enter	Voer pincode of wachtwoord in
+lock.wait	Onjuist. Wacht {n} s.
+lock.wrong	Onjuiste pincode of wachtwoord.
+lock.fail	Appslot onleesbaar.
+lock.new	Nieuwe pin of wachtwoord (6+ tekens)
+lock.short	Gebruik minstens zes tekens.
+lock.repeat	Bevestig pincode of wachtwoord
+lock.mismatch	Komt niet overeen. Probeer opnieuw.
+lock.enabled	Appslot staat aan.
+lock.save	Appslot opslaan mislukt.
+lock.ask	Appslot opnieuw instellen?
+lock.info	Aanmelding, cache en voorbeelden worden gewist. Nextcloud-gegevens en kopieën op de kaart blijven staan.
+lock.out	Herstellen en afmelden
+lock.card	Herstellen mislukt. Controleer de kaart.
+lock.done	Hersteld. Trek de oude toegang in bij Beveiliging in Nextcloud.
+lock.off	Appslot uit. Cache gewist.
+lock.disk	Appslot uit. Controleer opslag.
+lock.change	Appslot wijzigen mislukt.
+lock.locked	App vergrendeld
+lock.tip	Gebruik je Nextink-pin of wachtwoord.
+lock.open	Ontgrendelen
+lock.forgot	Pincode of wachtwoord vergeten?
+app.exit	Nextink afsluiten
+lock.title	Appslot
+lock.on	Appslot aan
+lock.disabled	Appslot uit
+lock.rule	Vraag bij elke start om een pincode of wachtwoord van minstens zes tekens.
+lock.edit	Pincode of wachtwoord wijzigen
+lock.set	Pincode of wachtwoord instellen
+lock.stop	Appslot uitschakelen
+lock.now	Nu vergrendelen
+lock.sleep	Vergrendelen en slapen
+lock.privacy	Widgets en slaapstand hebben hun eigen privacyinstellingen.
+mon.1	Januari
+mon.2	Februari
+mon.3	Maart
+mon.4	April
+mon.5	Mei
+mon.6	Juni
+mon.7	Juli
+mon.8	Augustus
+mon.9	September
+mon.10	Oktober
+mon.11	November
+mon.12	December
+abbr.1	jan
+abbr.2	feb
+abbr.3	mrt
+abbr.4	apr
+abbr.5	mei
+abbr.6	jun
+abbr.7	jul
+abbr.8	aug
+abbr.9	sep
+abbr.10	okt
+abbr.11	nov
+abbr.12	dec
+week.1	Ma
+week.2	Di
+week.3	Wo
+week.4	Do
+week.5	Vr
+week.6	Za
+week.7	Zo
+date.title	{m} {y}
+date.short	{d} {m}
+date.name	{w} {date}
+date.year	{date} {y}
+date.range	{d} – {last} {m}
+time.am	AM
+time.pm	PM
+time.format	{time} {period}
+time.ongoing	Bezig
+time.all	Hele dag
+time.night	’s Nachts
+time.now	Nu
+time.today	Vandaag
+time.tomorrow	Morgen
+time.minus	− 1 min
+time.plus	+ 1 min
+time.five	5 min
+time.quarter	15 min
+time.hour	1 uur
+time.week	Deze week
+time.month	Deze maand
+time.clock	Synchroniseer de klok
+time.sync	Synchroniseer eerst de klok.
+cal.denied	Geen toegang tot agenda. Controleer je account.
+cal.dav	CalDAV niet beschikbaar op dit adres.
+cal.large	Agenda te groot voor de lezer.
+net.later	Server bezet. Nieuwe poging volgt.
+net.offline	Wifi verbroken. Opnieuw verbinden…
+cal.retry	Agenda onbereikbaar. Nieuwe poging…
+cal.invalid	Antwoord van agenda onleesbaar.
+cal.missing	Geen evenementenagenda gevonden.
+cal.show	Kies een agenda om te tonen.
+cal.partial	Niet alle agenda’s zijn geladen.
+face.save	Voorbeeld niet opgeslagen.
+cal.fewer	Onvolledig. Kies minder agenda’s.
+cal.one	Kies minstens één agenda.
+face.disk	Controleer opslag en ververs voorbeelden.
+cal.remind	Herinnering
+cal.invitation	Uitnodiging
+cal.current	Je bent bij
+cal.free	Deze week geen afspraken meer
+ui.extra	Nog {n}
+cal.none	Geen afspraken
+cal.empty	Vandaag geen afspraken
+cal.count	Vandaag {n} afspraken
+task.open	Open Taken om te synchroniseren
+cal.open	Open Agenda om te synchroniseren
+sync.last	Laatste sync {time}
+sync.at	Bijgewerkt {time}
+sync.limit	Beperkte weergave
+cal.yes	Ik kom
+cal.no	Afgewezen
+cal.maybe	Misschien
+cal.needed	Antwoord nodig
+cal.load	Afspraken laden…
+cal.na	Agenda niet beschikbaar
+cal.add_hint	Kies + Nieuw om iets te plannen.
+sync.saved	Opgeslagen {time}
+cal.refresh	Agenda bijwerken…
+sync.check	Controleren
+cal.invite.one	{n} uitnodiging · Antwoord
+cal.invite.other	{n} uitnodigingen · Antwoord
+cal.select	Kies een datum voor afspraken
+cal.add	+ Nieuw
+cal.lists	Lijsten
+cal.menu	Agendamenu
+cal.choose	Agenda’s kiezen
+cal.back	Terug naar agenda
+cal.invites	Uitnodigingen
+cal.await	Wacht op je antwoord
+cal.clear	Geen open uitnodigingen
+cal.alert	Herinnering ontvangen
+cal.upcoming	Binnenkort
+cal.no_next	Geen komende afspraken
+event.title	Titel van afspraak
+event.place	Locatie
+event.name	Voer een titel in.
+event.choose	Kies een agenda.
+event.year	Kies datums binnen één jaar.
+event.denied	Geen rechten om dit te wijzigen.
+event.gone	Afspraak verwijderd.
+event.replied	Antwoord opgeslagen.
+event.saved	Afspraak opgeslagen.
+event.read	Deze agenda is alleen-lezen.
+event.reply_nc	Antwoord in Nextcloud.
+event.edit_nc	Bewerk in Nextcloud.
+event.occ	Deze keer bewerken
+event.edit	Afspraak bewerken
+event.new	Nieuwe afspraak
+event.hint	Titel invoeren
+event.start	Begin
+event.until	Tot en met
+event.end	Einde
+event.time	Tijd
+event.where	Locatie toevoegen
+event.notes	Notities toevoegen
+event.incl	Laatste dag inbegrepen
+event.zone	Tijd op lezer
+event.refresh	Agenda verversen
+event.save	Afspraak opslaan
+event.from	Begintijd
+event.to	Eindtijd
+event.hour	Uur · 24-uursklok
+event.min	Minuut
+event.use	Gebruik {time}
+event.type	Afspraak
+event.blank	Naamloze afspraak
+event.repeat	Herhaling
+event.host	Van {name}
+event.answer	Jouw antwoord
+event.earlier	Eerder
+event.rsvp	Antwoorden
+event.update	Antwoord wijzigen
+event.series	Je antwoord geldt voor de hele reeks.
+event.single	Alleen deze afspraak wijzigt.
+event.manage	Beheer deze afspraak in Nextcloud.
+event.ro	Alleen-lezen agenda
+event.deleting	Afspraak verwijderen…
+event.sending	Antwoord verzenden…
+event.saving	Afspraak opslaan…
+event.first	Begindatum
+event.last	Einddatum
+event.today	Vandaag kiezen
+event.calendar	Opslaan in agenda
+event.accept	Accepteren
+event.decline	Weigeren
+event.all	Antwoord voor de hele reeks.
+event.owner	De organisator ontvangt je antwoord.
+event.drop	Wijzigingen verwerpen?
+event.unsaved	Wijzigingen niet opgeslagen.
+event.discard	Wijzigingen verwerpen
+event.send	Antwoord verzenden?
+event.delete_one	Deze afspraak wissen?
+event.delete	Afspraak verwijderen?
+event.organizer	de organisator
+event.confirm	‘{reply}’ naar {name} sturen?
+event.confirm_all	‘{reply}’ voor de hele reeks naar {name} sturen?
+event.only	Alleen deze afspraak wordt uit ‘{cal}’ verwijderd.
+event.everywhere	Verwijdert de afspraak uit ‘{cal}’ op al je apparaten.
+event.send_now	Antwoord verzenden
+mail.from	Van {name}
+mail.to	Aan {name}
+home.off	Offline
+task.tip	Vink af om te voltooien
+face.login	Zet Aangemeld blijven aan.
+face.partial	Niet alle widgets bijgewerkt.
+face.updated	Agendaweergave bijgewerkt.
+face.retry	Controleer opslag en probeer opnieuw.
+face.error	Mislukt. Ververs de agenda.
+face.first	Ververs eerst de agenda.
+face.sync	Taken bijwerken…
+face.tasks	Takenvoorbeeld bijgewerkt.
+face.open	Open Taken voor een nieuw voorbeeld.
+home.same	Startscherm ongewijzigd.
+home.na	Startscherm niet beschikbaar.
+face.restore	Vorig slaapscherm hersteld.
+face.local	Alleen bewaarde gegevens.
+face.power	Vaker controleren kost meer stroom.
+face.old	Controleer opslag en wis oude voorbeelden.
+face.stuck	Oude voorbeelden niet gewist.
+face.clear	Widgets gewist.
+face.remain	Niet alle widgets gewist.
+face.back	Terug naar slaapschermen
+face.sleep	Slaapschermen
+face.lock	Tonen bij vergrendeling
+face.wifi	Nextcloud controleren via wifi
+face.off	Uit
+face.timer	De timer controleert bij voldoende accu en wifi. Vaker controleren kost meer stroom.
+face.preview	Voorbeeld
+face.reset	Vorig slaapscherm herstellen
+face.set	Als slaapscherm instellen
+face.desk	Widgets op bureaublad
+face.events	Afspraaktitels buiten de app
+face.titles	Taaktitels buiten de app
+face.private	Zichtbaar zonder pin. Privétitels blijven verborgen.
+face.refresh	Voorbeelden bijwerken
+face.stay	Schakel Aangemeld blijven in voor updates na afsluiten.
+home.live	Live startscherm
+home.restore	Startscherm herstellen
+home.set	Als startscherm instellen
+home.back	Kies Terug voor de agenda.
+face.busy	Bezet
+face.change	Gewijzigd
+face.add	Toegevoegd
+face.remove	Verwijderd
+face.gone	Afspraak niet meer vermeld
+face.alert	Agendamelding
+face.in	Over {n} min
+home.updates	Agenda-updates
+home.check	Agenda controleren…
+home.open	Open Nextink om te verbinden
+home.clock	Controleer klok
+home.done	Vorig startscherm hersteld.
+home.retry	Offline. Automatische nieuwe poging.
+home.cloud	Nextcloud controleren…
+home.login	Blijf aangemeld voor live updates.
+home.shelf	Boeken
+tile.next	Volgende afspraak
+tile.free	Vrij
+tile.empty	Niets gepland
+tile.done	Geen afspraken meer
+tile.soon	Straks
+tile.now	Bijgewerkt
+tile.tasks	Taken voor vandaag
+tile.left	Nog {n}
+app.clip	Fragment voor Nextink
+task.private	Privétaak
+task.total.one	Nog {n} taak
+task.total.other	Nog {n} taken
+task.range	Tot vandaag gestart of vervallen
+task.all_late	Alles te laat
+task.late	{n} te laat
+task.done	Klaar voor vandaag
+task.check	Taken controleren…
+task.wait	Geen open taken
+task.show	Open Taken om titels te zien.
+task.more	Nog {n} in Taken
+task.denied	Geen toegang tot taken.
+task.large	Takenlijst te groot.
+task.retry	Taken niet geladen. Ververs.
+task.invalid	Taakgegevens onleesbaar.
+task.all	Alle open taken
+task.lists	Alle lijsten
+task.empty	Geen open taken
+task.na	Taken niet beschikbaar
+task.first	Maak je eerste takenlijst.
+task.hint	Kies + Taak om te beginnen.
+task.undo	Herstel
+task.add_list	+ Lijst
+task.add	+ Taak
+task.new	Nieuwe taak
+task.name	Taak
+task.title	Voer een titel in
+task.due	Vervaldatum
+task.pick	Kies
+task.list	Takenlijst
+task.create	Taak toevoegen
+task.choose	Kies een lijst
+task.back	Terug naar taak
+task.when	Vervalt  {date}
+task.begins	Begint  {date}
+task.no_date	Geen vervaldatum
+task.finish	Afronden
+task.drop	Taak verwerpen?
+task.ask	Takenlijst maken?
+task.make_list	Lijst maken
+task.partial	Onvolledig. Controleer Nextcloud.
+task.no_list	Lijst maken lukt nu niet.
+task.ro	Taak is alleen-lezen.
+task.cannot	Taak maken lukt nu niet.
+task.sync	Opgeslagen. Taken synchroniseren…
+task.complete	Taak afgerond.
+task.added	Taak toegevoegd.
+task.reopen	Taak heropend.
+task.edit_nc	Werk de taak bij in Nextcloud.
+task.conflict	Taak elders gewijzigd. Verversen…
+task.list_ro	Lijst is alleen-lezen.
+task.failed	Taak niet opgeslagen.
+task.again	Niet opgeslagen. Probeer opnieuw.
+task.gone	Taak elders verwijderd.
+task.load	Openen mislukt. Probeer opnieuw.
+task.finish_nc	Rond de taak af in Nextcloud.
+task.key	Taaktitel
+task.blank	Naamloze taak
+task.local	{time} lokaal
+task.over	Te laat · {date}
+task.start	Start · {date}
+note.find	Zoek · {q}
+note.search	Notitie zoeken
+note.clips	Clips · {n}
+note.star	Favoriet
+note.none	Naamloos
+note.loading	Notities laden…
+note.empty	Geen resultaten
+note.no_notes	Nog geen notities
+note.more	Kies Meer om verder te zoeken.
+note.clear	Terug wist de zoekopdracht.
+note.hint	Begin met + Notitie.
+note.check	Notities controleren…
+note.partial	Selectie van notities.
+note.back	Terug naar eerdere notities
+note.total.one	{n} notitie
+note.total.other	{n} notities
+note.add	+ Notitie
+note.excerpts	Leesfragmenten
+note.here	Van deze lezer
+note.cut	De lezer heeft dit fragment ingekort.
+note.remove	Dit fragment verwijderen?
+note.keep	Behouden
+note.blank	(Lege notitie)
+note.edit	Notitie bewerken
+note.new	Nieuwe notitie
+note.first	Eerste regel
+note.write	Schrijf een notitie…
+note.append	+ Tekst toevoegen
+note.cat	Categorie · {cat}
+note.select	Categorie kiezen
+note.save	Opslaan
+note.changed	Notitie elders gewijzigd
+note.unclear	Opslaan onbevestigd
+note.make	Kopie maken
+note.list	Lijst bekijken
+note.denied	Geen toegang tot Notities.
+note.large	Notitie of lijst te groot.
+note.open	Notitie openen…
+note.limit	Bewerken tot 24 KB.
+note.text	Notitietekst
+note.bad	Fragment onleesbaar.
+note.need_text	Schrijf eerst iets.
+note.need_title	Geef de notitie een titel.
+note.server	Notitie gewijzigd op Nextcloud.
+note.saved	Opgeslagen in Nextcloud.
+note.reading	Lezen
+note.ask	Fragment opslaan in {name}?
+note.removed	Fragment verwijderd.
+note.held	Fragment niet verwijderd.
+note.query	Notitie of categorie zoeken
+note.title	Notitietitel
+note.category	Categorie
+note.simple	Kies een eenvoudige naam.
+note.other	Sla op als aparte notitie.
+note.copy	(kopie)
+mail.unknown	Onbekende afzender
+mail.denied	Geen toegang tot e-mail.
+mail.blank	(Geen onderwerp)
+mail.read	E-mail openen…
+mail.no_text	Geen leesbare tekst.
+mail.reply_nc	Antwoord in Nextcloud Mail.
+mail.accounts	E-mailaccounts
+mail.back	Naar Postvak IN
+mail.inbox	Postvak IN
+mail.loading	E-mail controleren…
+mail.empty	Postvak leeg
+mail.plain	Alleen tekst · Geen externe beelden
+mail.sent	Antwoord verzonden.
+mail.later	Probeer later opnieuw.
+mail.drop	Antwoord verwerpen?
+mail.pending	Bezorging onbevestigd
+mail.return	Naar e-mail
+mail.review	Antwoord bekijken
+mail.write	Schrijf
+mail.single	Tekst · Eén ontvanger
+file.append	Tekst toevoegen
+file.edit	Tekst bewerken
+file.large	Het bestand zou groter zijn dan 64 kB.
+file.opening	Bestand openen…
+file.over	Tekst is groter dan 128 kB.
+file.folder_name	Mapnaam
+file.name	Bestandsnaam (standaard .md)
+file.simple	Kies een eenvoudigere naam.
+file.shorter	Kies een kortere naam.
+file.creating	Map aanmaken…
+file.used	Naam al in gebruik.
+file.separate	Sla op als apart bestand.
+file.shorten	Verklein het bestand tot 64 kB.
+file.new_in	Nieuw in Bestanden
+file.into	Maken in {folder}
+file.new_text	Nieuw tekstbestand
+file.new_folder	Nieuwe map
+file.back	Naar bestanden
+file.keep	Beide versies bewaren?
+file.save_as	Opslaan als…
+file.drop	Niet-opgeslagen tekst weggooien?
+file.new	Nieuw bestand
+file.text	Tekstbestand
+file.empty	Leeg bestand
+file.page	Bewerken
+file.more	+ Tekst
+file.dirty	Niet-opgeslagen wijzigingen
+file.unknown	Onbekende naam
+file.no_size	Grootte onbekend
+file.kb	{n} kB
+file.mb	{n} MB
+file.no_card	Kan de kaart niet lezen.
+file.path	Controleer het pad naar de map.
+file.init	Map Nextink aanmaken…
+file.denied	Geen toegang tot deze map.
+file.unreadable	Kan deze map niet lezen.
+file.saved_nc	Opgeslagen in Nextcloud.
+file.no_files	Geen Nextcloud-bestanden gevonden.
+file.book	Boek
+file.font	Lettertype
+file.here	Op deze e-reader
+file.keep_here	Opslaan op deze e-reader
+file.cancel	Download annuleren
+file.copying	Kopiëren…
+file.install	Installeren
+file.limit	Groter dan de limiet van 128 MB.
+file.saved_books	Opgeslagen boeken
+file.up	Hoger
+file.folder	Map
+file.saved	Opgeslagen
+file.checking	Bestanden controleren…
+file.no_books	Geen opgeslagen boeken
+file.unsupported	Geen ondersteunde bestanden
+file.books	Boeken
+file.add	+ Nieuw
+file.available	Beschikbaar op deze e-reader
+transfer.cancelled	Download geannuleerd.
+transfer.no_card	Geen geheugenkaart beschikbaar.
+transfer.again	Probeer opnieuw te installeren.
+transfer.saved	Opgeslagen in {folder}.
+transfer.copy	Kopiëren  {n}%
+transfer.progress	Downloaden  {part} / {total}
+transfer.downloading	Downloaden…
+transfer.destination	Kopiëren naar {folder}…
+transfer.open	Open {folder} op je e-reader.
+chat.total.few	{n} gesprekken
+chat.total.many	{n} gesprekken
+task.total.few	Nog {n} taken
+task.total.many	Nog {n} taken
+note.total.few	{n} notities
+note.total.many	{n} notities
+cal.invite.few	{n} uitnodigingen · Antwoord
+cal.invite.many	{n} uitnodigingen · Antwoord

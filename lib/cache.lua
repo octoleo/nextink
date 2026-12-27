@@ -7,7 +7,8 @@ local limits={month=245760,tasks=163840,talk=57344}
 local function read(c,a,key)
     if not a.remember or not a.account or c.lock then return end
     local ok,v=pcall(Session.readFor,c,a.account,files[key],limits[key])
-    if ok and type(v)=="table" and v.version==1 then return v end
+    -- Cached projections include local display labels such as “You”.
+    if ok and type(v)=="table" and v.version==1 and (v.locale or "en")==c.i18n.locale then return v end
 end
 C.read=read
 function C.erase(c)
@@ -48,7 +49,7 @@ function C.queue(a,c,key,build)
         local function write()
             local body=build()
             if not body then return end
-            body.version=1
+            body.version,body.locale=1,x.i18n.locale
             return Session.storeFor(x,account,files[key],body,limits[key])
         end
         local ok,saved=pcall(write)

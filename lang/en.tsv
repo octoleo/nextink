@@ -1,0 +1,703 @@
+app.tasks	Tasks
+app.cal	Calendar
+app.notes	Notes
+app.files	Files
+app.mail	Mail
+app.talk	Talk
+app.menu	Apps
+app.all	Nextink apps
+app.account	Account
+app.chats	Chats
+app.widgets	Widgets and sleep
+app.lock	Account and app lock
+ui.back	Back
+ui.prev	Previous
+ui.next	Next
+ui.more	More
+ui.page	Page {n}
+ui.refresh	Refresh
+ui.retry	Try again
+ui.cancel	Cancel
+ui.apply	Apply
+ui.save	Save
+ui.editing	Keep editing
+ui.edit	Edit
+ui.delete	Delete
+ui.discard	Discard
+ui.remove	Remove
+ui.title	Title
+ui.text	Text
+ui.keep	Keep text
+ui.exit	Exit
+ui.readonly	Read only
+ui.readhere	Read only on this reader
+ui.keyboard	Keyboard unavailable.
+ui.unsupported	[Unsupported text]
+ui.check	Checking…
+ui.removing	Removing…
+ui.saving	Saving…
+ui.sending	Sending…
+ui.unconfirmed	Unconfirmed
+ui.kept	Not removed
+ui.unsaved	Not saved
+ui.denied	Not allowed
+ui.na	Unavailable
+ui.slow	Rate limited
+ui.updating	Updating…
+ui.pending	Pending
+ui.reply	Reply
+ui.send	Send
+auth.domain	Enter your Nextcloud domain
+auth.https	HTTPS is added automatically.
+auth.address	Nextcloud address
+auth.intro	Connect your Xteink to Nextcloud
+auth.example	Example   cloud.example.com/nextcloud
+auth.stay	Stay signed in on this reader
+auth.kept	This saves access to your Nextcloud account.
+auth.once	Sign in again after locking or exiting.
+auth.qr	Show QR
+auth.code	Show QR code
+auth.tip	Scan with your phone and approve in your browser. Your password stays off the reader.
+auth.scan	Scan with your phone
+auth.approve	Sign in to Nextcloud in your browser and approve Nextink.
+auth.wait	Waiting for approval  ·  {n} min left
+auth.new	New code
+auth.remember	Stay signed in
+auth.locked	App lock is on. Choose preview privacy in Widgets and sleep.
+auth.anyone	Anyone with the reader can open this account.
+auth.local	Locking or exiting ends this local session.
+auth.previews	Show message previews
+auth.lost	To revoke a lost reader, open Security in your Nextcloud account settings.
+auth.out	Sign out
+auth.confirm	Sign out?
+auth.erase	Remove the login, caches and drafts, then revoke the app password. Files you copied stay on the card.
+auth.failed	Login unavailable
+auth.card	This card's login could not be read on this device. You can remove it and pair again.
+auth.remove	Remove saved login
+auth.pair	Use a new QR code to connect.
+auth.expired	Login expired. Scan a new code to reconnect.
+auth.revoke	Could not erase saved login. Revoke it in Nextcloud Security and check the card.
+auth.removed	Saved login removed. Check your devices in Nextcloud Security.
+auth.leaving	Signing out…
+auth.detach	Removing this reader from Nextcloud.
+auth.done	Signed out.
+auth.here	Signed out here. Revoke Nextink under Security in Nextcloud.
+auth.check	Check the card and revoke Nextink in Nextcloud Security.
+auth.invalid	Check the domain, port or folder. Try a name like cloud.example.com.
+auth.fetch	Getting a code…
+auth.unsafe	Untrusted login links. Check the exact HTTPS server address.
+auth.long	Approval link is too long for a QR code.
+auth.old	This code expired. Choose Show QR code for a fresh one.
+auth.network	Waiting for the network. Retrying…
+auth.bad	Invalid login response. Verify your Nextcloud installation address.
+auth.open	Opening chats…
+auth.no_talk	Talk unavailable
+auth.talk	This account needs Nextcloud Talk with conversation-v4 and chat-v2 support.
+auth.temp	Login could not be saved. This session only.
+cache.ask	Clear cache?
+cache.info	Remove saved chats, calendar, tasks and widget previews. Your login and downloaded files stay on this reader.
+cache.clear	Clear cache
+cache.done	Cache cleared.
+card.check	Check your storage card.
+file.read	Read
+file.fonts	Fonts
+cal.updates	Updates
+cal.month	Month
+cal.week	Week
+cal.day	Day
+net.wifi	Check Wi-Fi on your reader.
+net.tls	Check the address, Wi-Fi and HTTPS certificate.
+net.timeout	The server took too long. Check Wi-Fi.
+net.busy	The network is busy. Try again.
+net.host	Check the server address and try again.
+net.ram	Not enough memory for this response.
+net.big	Too much data for the reader.
+net.reject	The server rejected the request.
+net.expired	This login is no longer valid.
+net.denied	The server denied access.
+net.path	Check the server address and installation folder.
+net.chat	This server does not support this chat.
+net.other	Another session is active. Try again later.
+net.lobby	This conversation is in the lobby.
+net.short	Shorten the message and try again.
+net.version	This server requires a newer client.
+net.wait	Too many requests. Wait and retry.
+net.down	Server unavailable or in maintenance.
+net.clock	Sync the reader clock before using HTTPS.
+net.redirect	Redirect blocked. Enter the final HTTPS address.
+net.http	The server returned HTTP {code}.
+net.invalid	Unexpected reply. Check the Nextcloud address.
+net.retry	Server busy. Retrying…
+net.cloud	Retrying Nextcloud…
+net.rejoin	Reconnecting to Wi-Fi…
+net.connect	Reconnecting…
+net.ready	Wi-Fi connected
+net.waiting	Waiting for Wi-Fi
+net.hold	Nextcloud asked us to wait. Retrying automatically.
+net.saved	Trying your saved network. Chats will appear when connected.
+net.secure	Secure connection failed. Retrying automatically.
+net.reply	Waiting for Nextcloud to respond. Retrying automatically.
+net.loading	Loading your conversations…
+net.delay	Retry in {n} s
+net.attempt	Attempt {n}
+net.settings	Wi-Fi settings
+net.check	Check Wi-Fi in the reader settings.
+net.join	Connecting to Wi-Fi…
+net.start	Connecting…
+net.sync	Syncing
+chat.too_many	Too many chats to display.
+card.update	Could not update storage. Check your card.
+group.wait	Joining group…
+group.error	Could not join
+group.back	Back to groups
+group.ask	Join this group?
+group.join	Join group
+group.pass	Group password
+group.label	Group
+group.dm	Direct message
+group.need	Group password required
+group.find	Find groups
+group.public	Open groups
+group.empty	No open groups found
+chat.empty	No conversations yet
+chat.hint	Your existing Talk conversations will appear here.
+chat.total.one	{n} conversation
+chat.total.other	{n} conversations
+chat.apps	Apps
+chat.tab	Chats
+chat.saved	Saved chats  ·  Checking
+chat.offline	Saved chats  ·  Waiting for connection
+chat.check	Saved  ·  Checking
+chat.unread	{n} unread in Chats
+chat.first	Newest first
+chat.earlier	Earlier messages
+chat.new	{n} new
+chat.latest	Latest
+chat.wait	Waiting for messages…
+chat.load	Loading messages…
+chat.none	No messages yet
+chat.newer	Newer
+chat.cont	Continue
+chat.older	Older
+chat.start	Start of chat
+chat.readonly	Read-only conversation
+chat.sending	Sending your message…
+chat.write	Write a reply
+chat.draft	Write a reply…
+chat.compose	Write a message
+chat.keep	Keep draft
+chat.long	Too much text for this reader.
+chat.denied	Read access denied.
+chat.na	Chat unavailable
+chat.back	Back to chats
+chat.begin	No earlier messages.
+chat.review	Check history before resending.
+chat.ok	Delivery confirmed.
+chat.ask	Send again?
+chat.resend	Send again
+chat.verify	Check chat
+chat.no_post	Posting is not allowed.
+chat.close	Back to chat
+chat.phone	Open on phone
+chat.no_qr	The QR code could not be created.
+chat.reactions	Reactions
+media.audio	Audio
+media.video	Video
+media.image	Image
+media.file	File
+chat.deleted	[Message deleted]
+chat.call	[Call]
+chat.item	[Item]
+chat.change	[Conversation update]
+chat.other	[Non-text message]
+chat.room	Conversation
+chat.me	You
+chat.who	Participant
+chat.omit	[Text unsupported by reader]
+chat.react	React
+chat.read	Read
+chat.sent	Sent
+chat.unseen	Unread
+chat.icon	[Emoji]
+chat.tail	(cont.)
+lock.retry	Try again in {n} s.
+lock.reset	Cannot read app lock. Reset to sign in again.
+lock.enter	Enter your PIN or password
+lock.wait	Incorrect. Wait {n} s.
+lock.wrong	Incorrect PIN or password.
+lock.fail	Cannot read app lock.
+lock.new	New PIN or password (6+ characters)
+lock.short	Use at least six characters.
+lock.repeat	Confirm PIN or password
+lock.mismatch	Entries did not match. Try again.
+lock.enabled	App lock is on.
+lock.save	Could not save the lock.
+lock.ask	Reset app lock?
+lock.info	This clears the login, caches and previews. Your Nextcloud data and files copied to the card stay in place.
+lock.out	Reset and sign out
+lock.card	Reset failed. Check the card.
+lock.done	Reset complete. Revoke the old login in Nextcloud Security.
+lock.off	App lock is off. Cache cleared.
+lock.disk	Lock is off. Check storage.
+lock.change	Could not change app lock.
+lock.locked	App locked
+lock.tip	Use your Nextink PIN or password.
+lock.open	Unlock
+lock.forgot	Forgot PIN or password?
+app.exit	Exit Nextink
+lock.title	App lock
+lock.on	App lock is on
+lock.disabled	App lock is off
+lock.rule	Ask for a PIN or password each time Nextink opens. Use six or more characters.
+lock.edit	Change PIN or password
+lock.set	Set PIN or password
+lock.stop	Turn off app lock
+lock.now	Lock now
+lock.sleep	Lock and sleep
+lock.privacy	Widgets and sleep screens have their own privacy settings.
+mon.1	January
+mon.2	February
+mon.3	March
+mon.4	April
+mon.5	May
+mon.6	June
+mon.7	July
+mon.8	August
+mon.9	September
+mon.10	October
+mon.11	November
+mon.12	December
+abbr.1	Jan
+abbr.2	Feb
+abbr.3	Mar
+abbr.4	Apr
+abbr.5	May
+abbr.6	Jun
+abbr.7	Jul
+abbr.8	Aug
+abbr.9	Sep
+abbr.10	Oct
+abbr.11	Nov
+abbr.12	Dec
+week.1	Mon
+week.2	Tue
+week.3	Wed
+week.4	Thu
+week.5	Fri
+week.6	Sat
+week.7	Sun
+date.title	{m} {y}
+date.short	{d} {m}
+date.name	{w}, {date}
+date.year	{date} {y}
+date.range	{d} – {last} {m}
+time.am	AM
+time.pm	PM
+time.format	{time} {period}
+time.ongoing	Ongoing
+time.all	All day
+time.night	Overnight
+time.now	Now
+time.today	Today
+time.tomorrow	Tomorrow
+time.minus	− 1 min
+time.plus	+ 1 min
+time.five	5 min
+time.quarter	15 min
+time.hour	1 hour
+time.week	This week
+time.month	This month
+time.clock	Sync the reader clock
+time.sync	Sync the reader clock first.
+cal.denied	Calendar access denied. Check this login.
+cal.dav	CalDAV is unavailable at this address.
+cal.large	Calendar data exceeds reader capacity.
+net.later	Server busy. Retrying later.
+net.offline	Wi-Fi disconnected. Retrying…
+cal.retry	Cannot reach Calendar. Retrying…
+cal.invalid	Cannot read the calendar response.
+cal.missing	No event calendars found.
+cal.show	Choose a calendar to display.
+cal.partial	Some calendars could not load.
+face.save	Could not save the preview.
+cal.fewer	Partial results. Select fewer calendars.
+cal.one	Select at least one calendar.
+face.disk	Check storage and refresh previews.
+cal.remind	Reminder
+cal.invitation	Invitation
+cal.current	You’re up to date
+cal.free	No upcoming events this week
+ui.extra	+{n} more
+cal.none	No events
+cal.empty	No events today
+cal.count	{n} events today
+task.open	Open Tasks to sync
+cal.open	Open Calendar to sync
+sync.last	Last sync  {time}
+sync.at	Synced {time}
+sync.limit	Limited view
+cal.yes	Going
+cal.no	Declined
+cal.maybe	Maybe
+cal.needed	Reply needed
+cal.load	Loading events…
+cal.na	Calendar unavailable
+cal.add_hint	Choose + Event to make plans.
+sync.saved	Saved {time}
+cal.refresh	Updating calendar…
+sync.check	Checking
+cal.invite.one	{n} invitation  ·  Respond
+cal.invite.other	{n} invitations  ·  Respond
+cal.select	Select a date to see its events
+cal.add	+ Event
+cal.lists	Lists
+cal.menu	Calendar menu
+cal.choose	Choose calendars
+cal.back	Back to Calendar
+cal.invites	Invitations
+cal.await	Awaiting your response
+cal.clear	No pending invitations
+cal.alert	Calendar reminder received
+cal.upcoming	Upcoming events
+cal.no_next	No upcoming events
+event.title	Event title
+event.place	Location
+event.name	Enter a title.
+event.choose	Choose a calendar.
+event.year	Choose dates within a year.
+event.denied	No permission to change this event.
+event.gone	Event removed.
+event.replied	Response saved.
+event.saved	Event saved.
+event.read	This calendar is read only.
+event.reply_nc	Reply to this event in Nextcloud.
+event.edit_nc	Edit this event in Nextcloud.
+event.occ	Edit occurrence
+event.edit	Edit event
+event.new	New event
+event.hint	Enter an event title
+event.start	Starts
+event.until	Through
+event.end	Ends
+event.time	Time
+event.where	Add location
+event.notes	Add notes
+event.incl	Dates include the last day
+event.zone	Reader time
+event.refresh	Refresh calendar
+event.save	Save event
+event.from	Start time
+event.to	End time
+event.hour	Hour  ·  24-hour clock
+event.min	Minute
+event.use	Use {time}
+event.type	Event
+event.blank	Untitled event
+event.repeat	Repeats
+event.host	From  {name}
+event.answer	Your reply
+event.earlier	Earlier
+event.rsvp	Respond
+event.update	Change response
+event.series	Your reply applies to the series.
+event.single	Changes affect this occurrence.
+event.manage	Manage this meeting in Nextcloud.
+event.ro	Read-only calendar
+event.deleting	Removing event…
+event.sending	Sending response…
+event.saving	Saving event…
+event.first	Start date
+event.last	End date
+event.today	Use today
+event.calendar	Save to calendar
+event.accept	Accept
+event.decline	Decline
+event.all	Reply to the whole series.
+event.owner	Your response goes to the organizer.
+event.drop	Discard changes?
+event.unsaved	Your changes have not been saved.
+event.discard	Discard changes
+event.send	Send response?
+event.delete_one	Delete occurrence?
+event.delete	Delete event?
+event.organizer	the organizer
+event.confirm	Send “{reply}” to {name}?
+event.confirm_all	Send “{reply}” to {name} for the whole series?
+event.only	Only this occurrence will be removed from {cal}.
+event.everywhere	This removes the event from {cal} on all your devices.
+event.send_now	Send response
+mail.from	From  {name}
+mail.to	To  {name}
+home.off	Offline
+task.tip	Tick a box to finish
+face.login	Enable Stay signed in first.
+face.partial	Some widgets could not update.
+face.updated	Calendar display updated.
+face.retry	Check storage and try again.
+face.error	Cannot update. Refresh Calendar.
+face.first	Refresh Calendar first.
+face.sync	Updating tasks…
+face.tasks	Task preview updated.
+face.open	Open Tasks to refresh the preview.
+home.same	Home unchanged.
+home.na	Home is unavailable.
+face.restore	Previous sleep screen restored.
+face.local	Using saved data only.
+face.power	More checks use more battery.
+face.old	Check storage and remove old previews.
+face.stuck	Could not clear old previews.
+face.clear	Widgets cleared.
+face.remain	Could not clear all widgets.
+face.back	Back to sleep screens
+face.sleep	Sleep screens
+face.lock	Show while locked
+face.wifi	Check Nextcloud over Wi-Fi
+face.off	Off
+face.timer	Checks run on timer wakes if battery and Wi-Fi allow. More checks use more power.
+face.preview	Preview
+face.reset	Restore previous sleep screen
+face.set	Set as sleep screen
+face.desk	Show desk widgets
+face.events	Show event titles outside the app
+face.titles	Show task titles outside the app
+face.private	Visible without your PIN. Private items always hide their titles.
+face.refresh	Update previews
+face.stay	Turn on Stay signed in to update calendar displays after you leave.
+home.live	Live Home
+home.restore	Clear system home screen
+home.set	Set as system home screen
+home.back	Use Back to return to Calendar.
+face.busy	Busy
+face.change	Changed
+face.add	Added
+face.remove	Removed
+face.gone	Event no longer listed
+face.alert	Calendar notification
+face.in	In {n} min
+home.updates	Calendar updates
+home.check	Checking calendar…
+home.open	Open Nextink to connect
+home.clock	Check clock
+home.done	Previous home restored.
+home.retry	Offline. Retrying automatically.
+home.cloud	Checking Nextcloud…
+home.login	Stay signed in for live updates.
+home.shelf	Shelf
+tile.next	Next event
+tile.free	Free
+tile.empty	No plans
+tile.done	No more events
+tile.soon	Soon
+tile.now	Up to date
+tile.tasks	Today's tasks
+tile.left	{n} left
+app.clip	Clip for Nextink Notes
+task.private	Private task
+task.total.one	{n} task left
+task.total.other	{n} tasks left
+task.range	Due or started by today
+task.all_late	All overdue
+task.late	{n} overdue
+task.done	All done for today
+task.check	Checking tasks…
+task.wait	No tasks waiting
+task.show	Open Tasks to see titles.
+task.more	+{n} more in Tasks
+task.denied	Access to Tasks was denied.
+task.large	Task list too large for this reader.
+task.retry	Could not load tasks. Try Refresh.
+task.invalid	Could not read task data.
+task.all	All open
+task.lists	All lists
+task.empty	No open tasks
+task.na	Tasks unavailable
+task.first	Create your first task list.
+task.hint	Choose + Task to add one.
+task.undo	Undo
+task.add_list	+ List
+task.add	+ Task
+task.new	New task
+task.name	Task
+task.title	Enter a title
+task.due	Due date
+task.pick	Choose
+task.list	Task list
+task.create	Add task
+task.choose	Choose a list
+task.back	Back to task
+task.when	Due  {date}
+task.begins	Starts  {date}
+task.no_date	No due date
+task.finish	Mark done
+task.drop	Discard this task?
+task.ask	Create a task list?
+task.make_list	Create list
+task.partial	Partial results. Check Nextcloud.
+task.no_list	Cannot create a list right now.
+task.ro	This task is read only.
+task.cannot	Cannot create a task right now.
+task.sync	Saved. Syncing tasks…
+task.complete	Task completed.
+task.added	Task added.
+task.reopen	Task reopened.
+task.edit_nc	Use Nextcloud to update this task.
+task.conflict	Task changed elsewhere. Refreshing…
+task.list_ro	This list is read only.
+task.failed	Task was not saved.
+task.again	Not saved. Try again.
+task.gone	Task removed elsewhere.
+task.load	Could not open task. Try again.
+task.finish_nc	Complete this task in Nextcloud.
+task.key	Task title
+task.blank	Untitled task
+task.local	{time} local
+task.over	Overdue · {date}
+task.start	Start · {date}
+note.find	Find · {q}
+note.search	Find a note
+note.clips	Clips · {n}
+note.star	Favorite
+note.none	Untitled
+note.loading	Loading notes…
+note.empty	No matches
+note.no_notes	No notes yet
+note.more	Choose More to search the next page.
+note.clear	Use Back to clear your search.
+note.hint	Choose + Note to get started.
+note.check	Checking notes…
+note.partial	Showing a selection of notes.
+note.back	Back for earlier notes
+note.total.one	{n} note
+note.total.other	{n} notes
+note.add	+ Note
+note.excerpts	Reading clips
+note.here	From this reader
+note.cut	The reader shortened this selection.
+note.remove	Remove this clip?
+note.keep	Keep clip
+note.blank	(Empty note)
+note.edit	Edit note
+note.new	New note
+note.first	From the first line
+note.write	Write a note…
+note.append	+ Add text
+note.cat	Category · {cat}
+note.select	Choose category
+note.save	Save note
+note.changed	Note changed elsewhere
+note.unclear	Save unconfirmed
+note.make	Make copy
+note.list	Check list
+note.denied	This login cannot access Notes.
+note.large	Note or list too large for the reader.
+note.open	Opening note…
+note.limit	The reader can edit up to 24 KB.
+note.text	Note text
+note.bad	Cannot read this clip.
+note.need_text	Write some text first.
+note.need_title	Give the note a title.
+note.server	The note changed on Nextcloud.
+note.saved	Saved to Nextcloud.
+note.reading	Reading
+note.ask	Save this clip to {name}?
+note.removed	Clip removed.
+note.held	Could not remove this clip.
+note.query	Find a note or category
+note.title	Note title
+note.category	Category
+note.simple	Use a simple name.
+note.other	Save this as a separate note.
+note.copy	(copy)
+mail.unknown	Unknown sender
+mail.denied	This login cannot access Mail.
+mail.blank	(No subject)
+mail.read	Opening email…
+mail.no_text	No readable text.
+mail.reply_nc	Reply in Nextcloud Mail.
+mail.accounts	Mail accounts
+mail.back	Back to Inbox
+mail.inbox	Inbox
+mail.loading	Checking mail…
+mail.empty	Inbox empty
+mail.plain	Text only  ·  No remote images
+mail.sent	Reply sent.
+mail.later	Wait before retrying.
+mail.drop	Discard your reply?
+mail.pending	Delivery unconfirmed
+mail.return	Back to email
+mail.review	Review reply
+mail.write	Write
+mail.single	Plain text  ·  One recipient
+file.append	Add text
+file.edit	Edit text
+file.large	The file would exceed 64 KB.
+file.opening	Opening file…
+file.over	Text exceeds 128 KB.
+file.folder_name	Folder name
+file.name	File name (.md by default)
+file.simple	Use a simpler name.
+file.shorter	Choose a shorter name.
+file.creating	Creating folder…
+file.used	Name already in use.
+file.separate	Save as a separate file.
+file.shorten	Shorten the file to 64 KB.
+file.new_in	New in Files
+file.into	Create in {folder}
+file.new_text	New text file
+file.new_folder	New folder
+file.back	Back to Files
+file.keep	Keep both versions?
+file.save_as	Save as…
+file.drop	Discard unsaved text?
+file.new	New file
+file.text	Text file
+file.empty	Empty file
+file.page	Edit page
+file.more	+ Text
+file.dirty	Unsaved changes
+file.unknown	Unknown name
+file.no_size	Size unknown
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	Could not read the card.
+file.path	Check the folder path.
+file.init	Creating the Nextink folder…
+file.denied	No access to this folder.
+file.unreadable	Could not read this folder.
+file.saved_nc	Saved to Nextcloud Files.
+file.no_files	Cannot find your Nextcloud files.
+file.book	Book
+file.font	Font
+file.here	On this reader
+file.keep_here	Save to this reader
+file.cancel	Cancel download
+file.copying	Copying…
+file.install	Install
+file.limit	Over the 128 MB limit.
+file.saved_books	Saved books
+file.up	Up
+file.folder	Folder
+file.saved	Saved
+file.checking	Checking files…
+file.no_books	No books saved
+file.unsupported	No supported files
+file.books	Books
+file.add	+ New
+file.available	Available on this reader
+transfer.cancelled	Download cancelled.
+transfer.no_card	No storage card available.
+transfer.again	Try installing again.
+transfer.saved	Saved to {folder}.
+transfer.copy	Copying  {n}%
+transfer.progress	Downloading  {part} / {total}
+transfer.downloading	Downloading…
+transfer.destination	Copying to {folder}…
+transfer.open	Open {folder} from the reader.
+chat.total.few	{n} conversations
+chat.total.many	{n} conversations
+task.total.few	{n} tasks left
+task.total.many	{n} tasks left
+note.total.few	{n} notes
+note.total.many	{n} notes
+cal.invite.few	{n} invitations  ·  Respond
+cal.invite.many	{n} invitations  ·  Respond

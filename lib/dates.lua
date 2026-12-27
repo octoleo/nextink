@@ -1,8 +1,10 @@
 -- Gregorian day numbers and local minutes, all within 32-bit integer range.
 -- Never multiply a future date by 86400 for the reader's 32-bit clock.
+local tr = require("lib.locale").t
 local D = {}
-D.months = {"January","February","March","April","May","June","July","August","September","October","November","December"}
-D.weekdays = {"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}
+local Locale = require("lib.locale")
+local function month(m) return tr("abbr." .. m) end
+function D.weekday(i) return tr("week." .. i) end
 local fmt = string.format
 
 function D.day(y, m, d)
@@ -49,23 +51,41 @@ function D.now(t)
     if t.hour then return day*1440 + t.hour*60 + t.minute end
     return t.local_sec // 60
 end
+-- Keep full and abbreviated names separate. Byte slicing a translated month
+-- can split a glyph and also produces the wrong grammatical form in Russian.
+function D.short(day)
+    local _, m, d = D.parts(day)
+    if Locale.monthFirst then return month(m) .. " " .. d end
+    return tr("date.short", {d=d, m=month(m)})
+end
+local function withYear(text, year)
+    if Locale.yearFirst then return year .. " " .. text end
+    return tr("date.year", {date=text, y=year})
+end
 function D.label(day, year)
-    local y,m,d = D.parts(day)
-    return D.weekdays[(day+3)%7+1] .. ", " .. d .. " " .. D.months[m]:sub(1,3) .. (year and " " .. y or "")
+    local date = D.short(day)
+    if year then date = withYear(date, D.parts(day)) end
+    return tr("date.name", {w=D.weekday((day+3)%7+1), date=date})
 end
 function D.monthLabel(day)
     local y,m = D.parts(day)
-    return D.months[m] .. " " .. y
+    return tr("date.title", {m=tr("mon." .. m), y=y})
 end
 function D.weekLabel(day)
     local first = D.week(day)
-    local y,m,d = D.parts(first)
+    local _,m,d = D.parts(first)
     local yy,mm,dd = D.parts(first+6)
-    return d .. (m == mm and "" or " " .. D.months[m]:sub(1,3)) .. " – " .. dd .. " " .. D.months[mm]:sub(1,3) .. " " .. yy
+    local text
+    if m ~= mm then text = D.short(first) .. " – " .. D.short(first+6)
+    elseif Locale.monthFirst then text = month(m) .. " " .. d .. " – " .. dd
+    else text = tr("date.range", {d=d, last=dd, m=month(m)}) end
+    return withYear(text, yy)
 end
 function D.time(minutes, clock)
     local h, m = minutes//60%24, minutes%60
-    if clock and clock.hour12 then return fmt("%d:%02d %s", (h+11)%12+1, m, h < 12 and "AM" or "PM") end
+    if clock and clock.hour12 then
+        return tr("time.format", {time=fmt("%d:%02d",(h+11)%12+1,m), period=h<12 and tr("time.am") or tr("time.pm")})
+    end
     return fmt("%02d:%02d", h, m)
 end
 function D.offset(minutes)
@@ -113,15 +133,15 @@ function D.order(a,b)
     return (a.path or "") < (b.path or "")
 end
 function D.when(e, day, clock)
-    if e.all then return "All day" end
-    if e.start < day*1440 then return "Ongoing" end
+    if e.all then return tr("time.all") end
+    if e.start < day*1440 then return tr("time.ongoing") end
     return D.time(e.start, clock)
 end
 function D.span(e, clock)
     local date = D.label(e.start//1440)
     local last = (e.finish - (e.all and 1 or 0))//1440
     if e.all then
-        return date .. (last ~= e.start//1440 and " – " .. D.label(last) or "") .. "  ·  All day"
+        return date .. (last ~= e.start//1440 and " – " .. D.label(last) or "") .. "  ·  " .. tr("time.all")
     end
     return date .. "  ·  " .. D.time(e.start,clock) .. " – " ..
         (last ~= e.start//1440 and D.label(last) .. " " or "") .. D.time(e.finish,clock)

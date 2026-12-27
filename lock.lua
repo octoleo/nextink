@@ -10,6 +10,7 @@ local function prepare(ctx,sheet,stale)
 end
 
 function on_load(ctx)
+    require("lib.locale").init(ctx)
     local now=ctx.clock:now()
     local interval=ctx.state.sleepNet or 900
     if interval~=300 and interval~=900 and interval~=3600 then interval=0 end

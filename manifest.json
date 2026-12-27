@@ -1,12 +1,21 @@
 {
-  "api": "2.42",
+  "api": "2.40",
   "app_id": "nextchat-4e6a4805",
   "display_name": "Nextink",
   "display_names": {
     "en": "Nextink",
-    "zh": "Nextink"
+    "zh": "Nextink",
+    "zh-TW": "Nextink",
+    "ru": "Nextink",
+    "fr": "Nextink",
+    "nl": "Nextink",
+    "de": "Nextink",
+    "ja": "Nextink",
+    "es": "Nextink",
+    "it": "Nextink",
+    "sv": "Nextink"
   },
-  "version": "0.4.2",
+  "version": "0.5.0",
   "author": "Llewellyn",
   "description": "Connect your Xteink to Nextcloud. Talk, Calendar, Tasks, Notes, Files and Mail. Optional sleep updates use Wi-Fi.",
   "entry": "index.lua",
@@ -26,6 +35,61 @@
       "name": "NotoEmoji-OFL.txt",
       "format": "txt",
       "max_bytes": 8192
+    },
+    {
+      "name": "guide.en.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.zh.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.zh-TW.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.ru.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.fr.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.nl.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.de.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.ja.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.es.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.it.json",
+      "format": "json",
+      "max_bytes": 16384
+    },
+    {
+      "name": "guide.sv.json",
+      "format": "json",
+      "max_bytes": 16384
     }
   ],
   "permissions": [
@@ -36,8 +100,24 @@
   "reader_actions": [
     {
       "id": "clip",
-      "on": ["word", "text"],
-      "name": "Clip for Nextink Notes"
+      "on": [
+        "word",
+        "text"
+      ],
+      "name": "Clip for Nextink Notes",
+      "names": {
+        "en": "Clip for Nextink Notes",
+        "zh": "摘录到 Nextink 笔记",
+        "zh-TW": "摘錄到 Nextink 筆記",
+        "ru": "В заметки Nextink",
+        "fr": "Extrait pour Nextink",
+        "nl": "Fragment voor Nextink",
+        "de": "Auszug für Nextink",
+        "ja": "Nextink に抜粋",
+        "es": "Recorte para Nextink",
+        "it": "Estratto per Nextink",
+        "sv": "Klipp till Nextink"
+      }
     }
   ],
   "widgets": [
@@ -47,6 +127,19 @@
       "lock": false,
       "layouts": {
         "1x1": "widgets/next.json"
+      },
+      "names": {
+        "en": "Next event",
+        "zh": "下一项活动",
+        "zh-TW": "下一個活動",
+        "ru": "Следующее событие",
+        "fr": "Prochain événement",
+        "nl": "Volgende afspraak",
+        "de": "Nächster Termin",
+        "ja": "次の予定",
+        "es": "Próximo evento",
+        "it": "Prossimo evento",
+        "sv": "Nästa händelse"
       }
     },
     {
@@ -55,6 +148,19 @@
       "lock": false,
       "layouts": {
         "2x1": "widgets/day.json"
+      },
+      "names": {
+        "en": "Today",
+        "zh": "今天",
+        "zh-TW": "今天",
+        "ru": "Сегодня",
+        "fr": "Aujourd’hui",
+        "nl": "Vandaag",
+        "de": "Heute",
+        "ja": "今日",
+        "es": "Hoy",
+        "it": "Oggi",
+        "sv": "Idag"
       }
     },
     {
@@ -63,6 +169,19 @@
       "lock": false,
       "layouts": {
         "2x2": "widgets/week.json"
+      },
+      "names": {
+        "en": "This week",
+        "zh": "本周",
+        "zh-TW": "本週",
+        "ru": "Эта неделя",
+        "fr": "Cette semaine",
+        "nl": "Deze week",
+        "de": "Diese Woche",
+        "ja": "今週",
+        "es": "Esta semana",
+        "it": "Settimana",
+        "sv": "Denna vecka"
       }
     },
     {
@@ -71,6 +190,19 @@
       "lock": false,
       "layouts": {
         "2x2": "widgets/month.json"
+      },
+      "names": {
+        "en": "This month",
+        "zh": "本月",
+        "zh-TW": "本月",
+        "ru": "Этот месяц",
+        "fr": "Ce mois",
+        "nl": "Deze maand",
+        "de": "Dieser Monat",
+        "ja": "今月",
+        "es": "Este mes",
+        "it": "Questo mese",
+        "sv": "Denna månad"
       }
     },
     {
@@ -79,6 +211,19 @@
       "lock": false,
       "layouts": {
         "2x1": "widgets/day.json"
+      },
+      "names": {
+        "en": "Calendar updates",
+        "zh": "日历动态",
+        "zh-TW": "行事曆動態",
+        "ru": "Обновления календаря",
+        "fr": "Actus du calendrier",
+        "nl": "Agenda-updates",
+        "de": "Kalender-Updates",
+        "ja": "カレンダーの更新",
+        "es": "Novedades del calendario",
+        "it": "Novità calendario",
+        "sv": "Kalendernytt"
       }
     },
     {
@@ -88,6 +233,19 @@
       "layouts": {
         "2x1": "widgets/tasks.json",
         "2x2": "widgets/tasks_large.json"
+      },
+      "names": {
+        "en": "Today's tasks",
+        "zh": "今日任务",
+        "zh-TW": "今日任務",
+        "ru": "Задачи на сегодня",
+        "fr": "Tâches du jour",
+        "nl": "Taken voor vandaag",
+        "de": "Aufgaben heute",
+        "ja": "今日のタスク",
+        "es": "Tareas de hoy",
+        "it": "Attività di oggi",
+        "sv": "Dagens uppgifter"
       }
     }
   ],

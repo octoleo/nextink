@@ -1,5 +1,6 @@
 -- Shared by the interactive reader and the optional lock-screen sync.
 -- Every stage releases its one HTTP slot before starting the next stage.
+local tr = require("lib.locale").t
 local DAV = require("lib.caldav")
 local Dates = require("lib.dates")
 local ICal = require("lib.ical")
@@ -10,14 +11,14 @@ local function try(fn,...)
     if ok then return a,b,c,d end
 end
 local function fail(r, fallback)
-    if r.status==401 or r.status==403 then return "Calendar access denied. Check this login." end
-    if r.status==404 or r.status==405 then return "CalDAV is unavailable at this address." end
-    if r.large then return "Calendar data exceeds reader capacity." end
-    if r.status==429 or r.retry then return "Server busy. Retrying later." end
-    if r.code=="no_network" then return "Wi-Fi disconnected. Retrying…" end
-    if r.code=="timeout" then return "Calendar timed out. Retrying…" end
-    if r.temporary then return "Cannot reach Calendar. Retrying…" end
-    return fallback or "Cannot read the calendar response."
+    if r.status==401 or r.status==403 then return tr("cal.denied") end
+    if r.status==404 or r.status==405 then return tr("cal.dav") end
+    if r.large then return tr("cal.large") end
+    if r.status==429 or r.retry then return tr("net.later") end
+    if r.code=="no_network" then return tr("net.offline") end
+    if r.code=="timeout" then return tr("help.cal.slow") end
+    if r.temporary then return tr("cal.retry") end
+    return fallback or tr("cal.invalid")
 end
 -- A collection tag lets an unchanged calendar answer a refresh without
 -- downloading an entire month. Absence of a reliable tag falls back to REPORT.
@@ -124,7 +125,7 @@ function A.load(ctx,base,book,day,send,done,options)
             end
         end
     end
-    if not enabled then return done(ctx,nil,#book.calendars==0 and "No event calendars found." or "Choose a calendar to display.",{noAccess=true}) end
+    if not enabled then return done(ctx,nil,#book.calendars==0 and tr("cal.missing") or tr("cal.show"),{noAccess=true}) end
     local function size(e)
         return #e.path+#(e.recurrence or e.uid)+1+#e.title+#e.notes+#e.location+240
     end
@@ -163,7 +164,7 @@ function A.load(ctx,base,book,day,send,done,options)
             if r.error then
                 if r.temporary or r.status==401 or r.status==403 or #book.calendars==1 then return done(cc,nil,fail(r),r) end
                 result.limited=true
-                result.problem=fail(r,"Some calendars could not load.")
+                result.problem=fail(r,tr("cal.partial"))
                 return nextPage(cc)
             end
             local big=#r.data>24000

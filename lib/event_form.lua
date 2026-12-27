@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local D=require("lib.dates")
 local I=require("lib.ical")
 local DAV=require("lib.caldav")
@@ -19,9 +20,9 @@ end
 local function keyboard(a,ctx,field)
     local c=a.cal
     local d=c.draft
-    local title=({title="Event title",location="Location",notes="Notes"})[field]
+    local title=({title=tr("event.title"),location=tr("event.place"),notes=tr("app.notes")})[field]
     if #d[field]>256 then
-        a.notice="Long field. Edit it in Nextcloud."
+        a.notice=tr("help.event.long")
         a:render(ctx)
         return
     end
@@ -35,13 +36,13 @@ local function keyboard(a,ctx,field)
             a:render(cc)
         end
     end)
-    if err then a.notice="Keyboard unavailable." a:render(ctx) end
+    if err then a.notice=tr("ui.keyboard") a:render(ctx) end
 end
 local function validate(d)
-    if not d.title:find("%S") then return "Enter a title." end
-    if not d.calendar then return "Choose a calendar." end
-    if d.finish<=d.start then return "End must come after start." end
-    if d.finish-d.start>366*1440 then return "Choose dates within a year." end
+    if not d.title:find("%S") then return tr("event.name") end
+    if not d.calendar then return tr("event.choose") end
+    if d.finish<=d.start then return tr("help.event.order") end
+    if d.finish-d.start>366*1440 then return tr("event.year") end
 end
 local function timed(d,start,value)
     if start then
@@ -75,12 +76,12 @@ local function saved(a,ctx,notice,day)
 end
 local function httpProblem(a,c,r)
     if r.status==412 or r.status==409 or r.status==404 then
-        failed(a,c,"Event changed. Refresh first.",true)
-    elseif r.status==403 or r.status==401 then failed(a,c,"No permission to change this event.")
-    elseif r.status==429 then failed(a,c,"Server busy. Try later.")
+        failed(a,c,tr("help.event.changed"),true)
+    elseif r.status==403 or r.status==401 then failed(a,c,tr("event.denied"))
+    elseif r.status==429 then failed(a,c,tr("help.event.busy"))
     elseif not r.notStarted and (not r.status or r.status>=500 or r.status<300) then
-        failed(a,c,"Unconfirmed. Refresh before retrying.",true)
-    else failed(a,c,"Not saved. Check your calendar.") end
+        failed(a,c,tr("help.event.check"),true)
+    else failed(a,c,tr("help.event.failed")) end
 end
 local function write(a,ctx)
     local c=a.cal
@@ -92,31 +93,31 @@ local function write(a,ctx)
     local function commit(x,args)
         a:fetch(x,"davSave",args,function(cc,r)
             if r.error then return httpProblem(a,cc,r) end
-            local message=d.delete and "Event removed." or d.part and "Response saved." or "Event saved."
+            local message=d.delete and tr("event.gone") or d.part and tr("event.replied") or tr("event.saved")
             saved(a,cc,message,(d.start or c.current.start)//1440)
         end)
     end
     local e=c.current
     if not e then
-        if not d.calendar.create then return failed(a,ctx,"This calendar is read only.") end
+        if not d.calendar.create then return failed(a,ctx,tr("event.read")) end
         d.uid=d.uid or (ctx.hex:encode(ctx.random:bytes(16)).."@nextink")
         return commit(ctx,{path=d.calendar.path..d.uid..".ics",method="PUT",create=true,
             body=Writer.create(d.uid,d,ctx.clock:now())})
     end
     if (d.delete and not e.calendar.delete) or (not d.delete and not e.calendar.edit) then
-        return failed(a,ctx,"This calendar is read only.")
+        return failed(a,ctx,tr("event.read"))
     end
     -- Re-fetch the unexpanded original and verify its revision twice. A
     -- concurrent phone edit at either stage must not be overwritten.
     a:fetch(ctx,"davOriginal",{method="GET",path=e.path,optional=true},function(cc,r)
-        if r.error then return failed(a,cc,"Could not load original. Try again.") end
+        if r.error then return failed(a,cc,tr("help.event.reload")) end
         local tag=DAV.tag(r.headers.etag)
-        if not tag or not e.tag or tag~=e.tag then return failed(a,cc,"Event changed. Refresh first.",true) end
+        if not tag or not e.tag or tag~=e.tag then return failed(a,cc,tr("help.event.changed"),true) end
         if e.calendar~=nil and d.part and (not e.attendee or e.external) then
-            return failed(a,cc,"Reply to this event in Nextcloud.")
+            return failed(a,cc,tr("event.reply_nc"))
         end
         local ok,method,body=pcall(Writer.change,r.data,e,d,cc.clock:now())
-        if not ok or not method then return failed(a,cc,"Edit this event in Nextcloud.") end
+        if not ok or not method then return failed(a,cc,tr("event.edit_nc")) end
         commit(cc,{path=e.path,method=method,tag=tag,body=body})
     end)
 end
@@ -132,7 +133,7 @@ function Client:beginEvent(ctx,edit)
     else
         c.current=nil
         local t=D.now(ctx.clock:now())
-        if not t then self.notice="Sync your reader clock." self:render(ctx) return end
+        if not t then self.notice=tr("time.sync") self:render(ctx) return end
         local nextHour=t//1440==c.day and (t//60%24+1) or 9
         local start=c.day*1440+nextHour*60
         c.writable=writable(c.book)

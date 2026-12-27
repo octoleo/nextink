@@ -1,5 +1,6 @@
 -- The Desk runs no app code. Advance the labels with host timelines while
 -- closed, then refresh the underlying events on the next app/home sync.
+local tr = require("lib.locale").t
 local D=require("lib.dates")
 local I=require("lib.ical")
 local Art=require("lib.calendar_art")
@@ -41,12 +42,12 @@ local function nextTile(sheet,now)
     for i=1,24 do
         local e=nextItems(sheet,t)
         local day=t//1440
-        local label="Next event"
-        if e and e.start<=t then label="Now"
+        local label=tr("tile.next")
+        if e and e.start<=t then label=tr("time.now")
         elseif e and e.start//1440~=day then label=D.label(e.start//1440) end
         put(s,"caption",at,label)
-        put(s,"time",at,e and (e.all and "All day" or D.time(e.start,now)) or "Free")
-        put(s,"event",at,e and text(e.title,48) or "No plans")
+        put(s,"time",at,e and (e.all and tr("time.all") or D.time(e.start,now)) or tr("tile.free"))
+        put(s,"event",at,e and text(e.title,48) or tr("tile.empty"))
         if not e then break end
         t=e.start>t and e.start or e.finish
         at=epoch(t,sheet.offset)
@@ -70,11 +71,11 @@ local function dayTile(sheet,now)
             end
         end
         put(s,"date",at,D.label(day))
-        put(s,"count",at,#left==0 and "Free" or #left.." left")
+        put(s,"count",at,#left==0 and tr("tile.free") or tr("tile.left",{n=#left}))
         for i=0,2 do
             local e=left[i+1]
             put(s,"t"..i,at,e and D.when(e,day,now) or "")
-            put(s,"e"..i,at,e and text(e.title,32) or (i==0 and "No more events" or ""))
+            put(s,"e"..i,at,e and text(e.title,32) or (i==0 and tr("tile.done") or ""))
         end
         t=change
         at=epoch(t,sheet.offset)
@@ -91,7 +92,7 @@ local function weekTile(sheet,now)
         local d=first+i
         local _,_,date=D.parts(d)
         local list=D.events(sheet.events,d)
-        s["d"..i]=D.weekdays[i+1].." "..date
+        s["d"..i]=D.weekday(i+1).." "..date
         s["e"..i]=#list>0 and (D.when(list[1],d,now).."  "..text(list[1].title,38)) or "–"
         s["n"..i]=#list>1 and "+"..(#list-1) or ""
         local start,finish=epoch(d*1440,sheet.offset),epoch((d+1)*1440,sheet.offset)
@@ -111,9 +112,9 @@ local function feedTile(sheet,now,F)
         for j=0,2 do
             local r=rows[j+1]
             local name=r and r.label or ""
-            if name:find("^In ") then name="Soon" end
+            if r and r.kind=="soon" then name=tr("tile.soon") end
             put(s,"t"..j,at,name)
-            put(s,"e"..j,at,r and text(r.title,32) or (j==0 and "Up to date" or ""))
+            put(s,"e"..j,at,r and text(r.title,32) or (j==0 and tr("tile.now") or ""))
         end
         local change=(t//1440+1)*1440
         for _,e in ipairs(sheet.events) do
@@ -129,7 +130,7 @@ local function feedTile(sheet,now,F)
         s.expires_at=at
         if t>=(sheet.day+7)*1440 then break end
     end
-    s.date="Updates"
+    s.date=tr("cal.updates")
     s.count=D.time(sheet.minute,now)
     return cleanup(s)
 end

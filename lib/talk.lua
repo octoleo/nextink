@@ -1,4 +1,5 @@
 -- Bounded, display-only records. No chat text or drafts go into ctx.state.
+local tr = require("lib.locale").t
 local Links = require("lib.links")
 local Reactions = require("lib.reactions")
 local T = {}
@@ -67,8 +68,10 @@ local function attachment(p, raw)
     return extensions[name:match("%.([%w]+)$")] or "File"
 end
 
+local labels = {Audio="media.audio", Video="media.video", Image="media.image", File="media.file"}
+
 local function body(raw, limit, preview)
-    if raw.messageType == "comment_deleted" then return "[Message deleted]" end
+    if raw.messageType == "comment_deleted" then return tr("chat.deleted") end
     local params, exact, used = obj(raw.messageParameters), {}, {}
     local budget, kind = limit * 2, nil
     local function label(p)
@@ -79,9 +82,9 @@ local function body(raw, limit, preview)
         local tag = attachment(p, raw)
         if tag then
             kind = tag
-            name = "[" .. tag .. "]" .. (name ~= "" and (" " .. name) or "")
+            name = "[" .. tr(labels[tag]) .. "]" .. (name ~= "" and (" " .. name) or "")
         elseif p.type == "call" then
-            name = "[Call] " .. name
+            name = tr("chat.call") .. " " .. name
         end
         local link = str(p.link or p.url or p.href)
         if link == "" and (p.type == "link" or p.type == "url" or p.type == "website") then link = str(p.id) end
@@ -91,7 +94,7 @@ local function body(raw, limit, preview)
                 name = name == "" and link or name .. "\n" .. link
             end
         end
-        return name ~= "" and name or "[Item]"
+        return name ~= "" and name or tr("chat.item")
     end
     local text = T.cut(raw.message, limit):gsub("\r\n", "\n"):gsub("[%z\1-\8\11-\31]", " ")
     if next(params) then
@@ -116,12 +119,12 @@ local function body(raw, limit, preview)
     end
     if not kind and mediaTypes[raw.messageType] then
         kind = mediaTypes[raw.messageType]
-        text = "[" .. kind .. "]" .. (text:find("%S") and " " .. text or "")
+        text = "[" .. tr(labels[kind]) .. "]" .. (text:find("%S") and " " .. text or "")
     end
     local truncated = #text > limit or #str(raw.message) > limit
     if truncated then text = T.cut(text, limit) .. "…" end
     if not text:find("%S") then
-        return raw.messageType == "system" and "[Conversation update]" or "[Non-text message]"
+        return raw.messageType == "system" and tr("chat.change") or tr("chat.other")
     end
     -- Never present a shortened URL as a scannable destination.
     local links
@@ -152,7 +155,7 @@ function T.room(raw, features, previews, now)
        or not raw.token:match("^[%w_%-]+$") then return nil end
     local name = T.line(raw.displayName)
     if name == "" then name = T.line(raw.name) end
-    if name == "" then name = "Conversation" end
+    if name == "" then name = tr("chat.room") end
     local last = obj(raw.lastMessage)
     local preview
     local expires = tonumber(last.expirationTimestamp)
@@ -197,8 +200,8 @@ function T.message(raw, user, now)
     local expires = tonumber(raw.expirationTimestamp)
     if not id or expired(expires, now) then return nil end
     local author = T.line(raw.actorDisplayName)
-    if raw.actorType == "users" and raw.actorId == user then author = "You"
-    elseif author == "" then author = raw.messageType == "system" and "Talk" or "Participant" end
+    if raw.actorType == "users" and raw.actorId == user then author = tr("chat.me")
+    elseif author == "" then author = raw.messageType == "system" and tr("app.talk") or tr("chat.who") end
     local text, links, media = body(raw, 128000)
     local deleted = raw.messageType == "comment_deleted"
     return {id = id, author = author, mine = raw.actorType == "users" and raw.actorId == user,
@@ -280,27 +283,15 @@ function T.merge(existing, incoming)
     return out, added, false, edited
 end
 
-local days = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
-local months = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
 function T.stamp(now, when)
     if not when or when <= 0 then return "" end
     local localTime = when + (now.offset_minutes or 0) * 60
     local day = localTime // 86400
     local diff = (now.local_sec or now.epoch_sec or localTime) // 86400 - day
-    if diff <= 0 then return string.format("%02d:%02d", (localTime // 3600) % 24, localTime // 60 % 60) end
-    if diff < 7 then return days[(day + 4) % 7 + 1] end
-    local year = 1970
-    local function leap(y) return y % 4 == 0 and (y % 100 ~= 0 or y % 400 == 0) end
-    while day >= (leap(year) and 366 or 365) do
-        day, year = day - (leap(year) and 366 or 365), year + 1
-    end
-    for m, n in ipairs({31, leap(year) and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}) do
-        if day < n then
-            return (day + 1) .. " " .. months[m] .. (diff > 365 and (" '" .. year % 100) or "")
-        end
-        day = day - n
-    end
-    return ""
+    local D = require("lib.dates")
+    if diff <= 0 then return D.time(localTime // 60, now) end
+    if diff < 7 then return D.weekday((day+3)%7+1) end
+    return D.short(day) .. (diff > 365 and (" '" .. D.parts(day) % 100) or "")
 end
 
 return T

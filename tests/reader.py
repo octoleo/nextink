@@ -5,6 +5,8 @@ import hashlib
 import json
 import hmac
 import secrets
+import re
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -40,15 +42,53 @@ def unpack(value):
     return value
 
 
+@lru_cache(maxsize=24)
+def messages(locale):
+    path = ROOT / "lang" / (locale + ".tsv")
+    result = {}
+    if path.is_file():
+        for line in path.read_bytes().splitlines():
+            if not line.startswith(b"#") and b"\t" in line:
+                key, value = line.split(b"\t", 1)
+                result.setdefault(key, value.replace(b"\\n", b"\n"))
+    return result
+
+
+def translate(i18n, key, params=None):
+    loc = i18n.locale.decode()
+    order = (loc, "zh", "en") if loc == "zh-TW" else (loc, "en")
+    for locale in order:
+        if key in messages(locale):
+            result = messages(locale)[key]
+            break
+    else:
+        raise AssertionError(f"Missing translation for {key!r}")
+    if params is None:
+        return result
+
+    def value(match):
+        arg = params[match[1]]
+        if arg is None:
+            raise AssertionError(f"Missing {match[1]!r} for {key!r}")
+        return arg if isinstance(arg, bytes) else str(arg).encode()
+
+    return re.sub(rb"{(\w+)}", value, result)
+
+
 class Reader:
-    def __init__(self, touch=True):
+    def __init__(self, touch=True, locale="en", screen=None):
         # Use the firmware contract's minimum script heap.
         self.lua = LuaRuntime(encoding=None, unpack_returned_tuples=True, max_memory=2*1024*1024)
         self.g = self.lua.globals()
         self.g.package.path = (str(ROOT) + "/?.lua").encode()
         self.lua.execute((ROOT / "tests/host.lua.in").read_bytes())
         host = self.g.host
+        host.i18n = self.table({"locale": locale})
+        host.i18n.t = translate
+        if screen:
+            host.screen.width, host.screen.height = screen
         self.files = {}
+        host.package.read = self.package_read
         host.json.decode = self.decode
         host.json.encode = lambda _, v: json.dumps(unpack(v), ensure_ascii=False).encode()
         host.base64.encode = lambda _, v: base64.b64encode(v)
@@ -67,6 +107,14 @@ class Reader:
 
     def table(self, v):
         return self.lua.table_from(encode(v), recursive=True)
+
+    @staticmethod
+    def package_read(_, name):
+        filename = name.decode()
+        path = ROOT / "data" / filename
+        if filename == path.name and path.is_file():
+            return path.read_bytes()
+        return None, b"not_found"
 
     def decode(self, _, value):
         try:

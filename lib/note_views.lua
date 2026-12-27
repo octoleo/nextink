@@ -1,10 +1,12 @@
+local trn = require("lib.locale").count
+local tr = require("lib.locale").t
 local D=require("lib.dates")
 local U=require("lib.section_ui")
 local I=require("lib.ical")
 local V={}
 local function noteList(s,a,b)
     local p,x,w=s.p,s.x,s.inner
-    s:header("Notes","apps",true)
+    s:header(tr("app.notes"),"apps",true)
     local matches={}
     local find=b.query and b.query:lower()
     for _,e in ipairs(b.entries) do
@@ -12,30 +14,30 @@ local function noteList(s,a,b)
     end
     local count=#matches
     local clips=b.clips and b.clips>0
-    s:button("search",b.query and "Find · "..b.query or "Find a note",x,p(94),w-p(clips and 159 or 0),p(55),false,"meta")
-    if clips then s:button("clips","Clips · "..b.clips,x+w-p(148),p(94),p(148),p(55),false,"meta") end
+    s:button("search",b.query and tr("note.find",{q=b.query}) or tr("note.search"),x,p(94),w-p(clips and 159 or 0),p(55),false,"meta")
+    if clips then s:button("clips",tr("note.clips",{n=b.clips}),x+w-p(148),p(94),p(148),p(55),false,"meta") end
     local start=U.pages(s,b,count,5,p(599),b.cursor)
     s.entries={}
     for i=1,5 do
         local entry=matches[start+i]
         if not entry then break end
         s.entries[i]=entry
-        local y=p(162+(i-1)*86)
-        local info=entry.category~="" and entry.category or "Notes"
+        local y=p(162)+(i-1)*p(86)
+        local info=entry.category~="" and entry.category or tr("app.notes")
         if entry.modified>0 then info=D.label((entry.modified//60+s.now.offset_minutes)//1440).."  ·  "..info end
-        if entry.favorite then info="Favorite  ·  "..info end
-        U.row(s,"row"..i,y,p(86),entry.title~="" and entry.title or "Untitled",info,entry.favorite)
+        if entry.favorite then info=tr("note.star").."  ·  "..info end
+        U.row(s,"row"..i,y,p(86),entry.title~="" and entry.title or tr("note.none"),info,entry.favorite)
     end
     if count==0 then
-        s:center(b.loading and "Loading notes…" or a.notice and "Notes" or find and "No matches" or "No notes yet",p(290),p(92),"chat",true)
+        s:center(b.loading and tr("note.loading") or a.notice and tr("app.notes") or find and tr("note.empty") or tr("note.no_notes"),p(290),p(92),"chat",true)
         if not a.notice and not b.loading then
-            s:center(b.cursor and "Choose More to search the next page." or find and "Use Back to clear your search." or
-                "Choose + Note to get started.",p(390),p(82),"meta")
+            s:center(b.cursor and tr("note.more") or find and tr("note.clear") or
+                tr("note.hint"),p(390),p(82),"meta")
         end
     end
-    local status=a.notice or b.loading and "Checking notes…" or b.limited and "Showing a selection of notes." or
-        (b.chunkStart and "Back for earlier notes" or count..(b.cursor and "+" or "")..(count==1 and " note" or " notes"))
-    U.footer(s,{{"refresh","Refresh"},{"newNote","+ Note"}},"newNote",status)
+    local status=a.notice or b.loading and tr("note.check") or b.limited and tr("note.partial") or
+        (b.chunkStart and tr("note.back") or trn("note.total",count,count..(b.cursor and "+" or "")))
+    U.footer(s,{{"refresh",tr("ui.refresh")},{"newNote",tr("note.add")}},"newNote",status)
 end
 function V.draw(s,a,b,c)
     local p,x,w=s.p,s.x,s.inner
@@ -43,51 +45,51 @@ function V.draw(s,a,b,c)
     if b.page=="list" then return noteList(s,a,b) end
     if b.typing then U.editor(s,b)
     elseif b.page=="clip" then
-        s:header("Reading clips",nil,true)
-        s:text(b.clip.book~="" and b.clip.book or "From this reader",x,p(95),w,p(50),"meta",true)
+        s:header(tr("note.excerpts"),nil,true)
+        s:text(b.clip.book~="" and b.clip.book or tr("note.here"),x,p(95),w,p(50),"meta",true)
         s:rule(p(154))
         U.content(s,b,b.clip.content,p(172),p(415))
-        U.footer(s,{{"back","Back"},{"deleteClip","Remove"},{"useClip","+ Note"}},"useClip",
-            b.clip.truncated and "The reader shortened this selection." or "On this reader until you save a note.")
+        U.footer(s,{{"back",tr("ui.back")},{"deleteClip",tr("ui.remove")},{"useClip",tr("note.add")}},"useClip",
+            b.clip.truncated and tr("note.cut") or tr("help.note.local"))
     elseif b.page=="deleteClip" then
-        s:header("Reading clips",nil,true)
-        s:center("Remove this clip?",p(245),p(86),"chat",true)
-        s:center("Your book and any notes already saved will stay in place.",p(340),p(128),"meta")
-        U.footer(s,{{"back","Keep clip"},{"confirmDelete","Remove"}},"back")
+        s:header(tr("note.excerpts"),nil,true)
+        s:center(tr("note.remove"),p(245),p(86),"chat",true)
+        s:center(tr("help.note.safe"),p(340),p(128),"meta")
+        U.footer(s,{{"back",tr("note.keep")},{"confirmDelete",tr("ui.remove")}},"back")
     elseif b.page=="read" then
         local n=b.selected
-        s:header("Notes",nil,true)
+        s:header(tr("app.notes"),nil,true)
         s:text(n.title,x,p(89),w,p(77),"chat",true,nil,nil,true)
-        s:text(n.category~="" and n.category or "Notes",x,p(168),w,p(39),"small")
+        s:text(n.category~="" and n.category or tr("app.notes"),x,p(168),w,p(39),"small")
         s:rule(p(212),2)
-        U.content(s,b,b.text~="" and b.text or "(Empty note)",p(232),p(355))
+        U.content(s,b,b.text~="" and b.text or tr("note.blank"),p(232),p(355))
         local writable=n.tag and not n.readonly and #b.text<=24576 and #n.title<=256 and #n.category<=256
-        U.footer(s,writable and {{"back","Notes"},{"taskFrom","+ Task"},{"editNote","Edit"}} or {{"back","Notes"},{"taskFrom","+ Task"}},"editNote",
-            a.notice or not writable and "Read only on this reader")
+        U.footer(s,writable and {{"back",tr("app.notes")},{"taskFrom",tr("task.add")},{"editNote",tr("ui.edit")}} or {{"back",tr("app.notes")},{"taskFrom",tr("task.add")}},"editNote",
+            a.notice or not writable and tr("ui.readhere"))
     elseif b.page=="form" then
-        s:header(b.selected and "Edit note" or "New note",nil,true)
-        s:text("Title",x,p(86),w,p(41),"small",true)
-        s:button("title",d.title~="" and d.title or "From the first line",x,p(130),w,p(57),false,"meta")
-        s:text("Text",x,p(204),w,p(43),"small",true)
+        s:header(b.selected and tr("note.edit") or tr("note.new"),nil,true)
+        s:text(tr("ui.title"),x,p(86),w,p(41),"small",true)
+        s:button("title",d.title~="" and d.title or tr("note.first"),x,p(130),w,p(57),false,"meta")
+        s:text(tr("ui.text"),x,p(204),w,p(43),"small",true)
         local edit=U.editable(c,d.content)
         local active=edit and s:hit("body",x,p(253),w,p(236))
         s:rect(x,p(253),w,p(236),p(9),false,15,p(active and 4 or 2))
-        s:text(d.content~="" and I.cut(d.content,1400) or "Write a note…",x+p(13),p(262),w-p(26),p(216),"body",false,nil,nil,true)
-        s:button("append","+ Add text",x,p(501),w,p(54),false,"meta")
-        s:button("category",d.category~="" and "Category · "..d.category or "Choose category",x,p(573),w,p(56),false,"meta")
-        U.footer(s,{{"back","Cancel"},{"saveNote","Save note"}},"saveNote",
-            a.notice or (not edit and "Use Add text to extend a longer note."))
+        s:text(d.content~="" and I.cut(d.content,1400) or tr("note.write"),x+p(13),p(262),w-p(26),p(216),"body",false,nil,nil,true)
+        s:button("append",tr("note.append"),x,p(501),w,p(54),false,"meta")
+        s:button("category",d.category~="" and tr("note.cat",{cat=d.category}) or tr("note.select"),x,p(573),w,p(56),false,"meta")
+        U.footer(s,{{"back",tr("ui.cancel")},{"saveNote",tr("note.save")}},"saveNote",
+            a.notice or (not edit and tr("help.note.extend")))
     elseif b.page=="discard" then
-        s:header("Notes",nil,true)
-        s:center("Discard your changes?",p(272),p(84),"chat",true)
-        U.footer(s,{{"back","Keep editing"},{"discard","Discard"}},"back")
+        s:header(tr("app.notes"),nil,true)
+        s:center(tr("event.drop"),p(272),p(84),"chat",true)
+        U.footer(s,{{"back",tr("ui.editing")},{"discard",tr("ui.discard")}},"back")
     elseif b.page=="conflict" or b.page=="uncertain" then
         local changed=b.page=="conflict"
-        s:header("Notes",nil,true)
-        s:center(changed and "Note changed elsewhere" or "Save unconfirmed",p(210),p(98),"chat",true)
-        s:center(changed and "Your draft is still here. Save it as a separate note to keep both versions." or
-            "Check Notes before trying again. Going to the list closes this draft.",p(325),p(164),"meta")
-        U.footer(s,{{"back","Keep editing"},changed and {"saveCopy","Make copy"} or {"checkNotes","Check list"}},"back")
+        s:header(tr("app.notes"),nil,true)
+        s:center(changed and tr("note.changed") or tr("note.unclear"),p(210),p(98),"chat",true)
+        s:center(changed and tr("help.note.separate") or
+            tr("help.note.confirm"),p(325),p(164),"meta")
+        U.footer(s,{{"back",tr("ui.editing")},changed and {"saveCopy",tr("note.make")} or {"checkNotes",tr("note.list")}},"back")
     end
 end
 return V

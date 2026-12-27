@@ -1,3 +1,4 @@
+local tr = require("lib.locale").t
 local Reactions = require("lib.reactions")
 local Links = require("lib.links")
 local Talk = require("lib.talk")
@@ -118,7 +119,7 @@ function Client:react(ctx, index)
     self:closeOverlay()
     local id, token = box.message.id, self.room.token
     local pending = {id = id, icon = choice.icon, removing = choice.me, active = true,
-        status = choice.me and "Removing…" or "Saving…"}
+        status = choice.me and tr("ui.removing") or tr("ui.saving")}
     self.reaction = pending
     self:render(ctx)
     self:arrangeExpiry(ctx)
@@ -139,17 +140,17 @@ function Client:react(ctx, index)
         self:schedule(c, nil, true)
     end
     local function verified(c, known, reactions)
-        if not known then return finish(c, false, nil, "Unconfirmed") end
+        if not known then return finish(c, false, nil, tr("ui.unconfirmed")) end
         if Reactions.mine(reactions, choice.icon) == choice.me then
-            return finish(c, true, reactions, choice.me and "Not removed" or "Not saved")
+            return finish(c, true, reactions, choice.me and tr("ui.kept") or tr("ui.unsaved"))
         end
         finish(c, true, reactions)
     end
     local function check(c, result)
         if self.reaction ~= pending then return end
-        if result.status == 403 then return finish(c, false, nil, "Not allowed") end
-        if result.status == 404 then return finish(c, false, nil, "Unavailable") end
-        if result.status == 429 then return finish(c, false, nil, "Rate limited") end
+        if result.status == 403 then return finish(c, false, nil, tr("ui.denied")) end
+        if result.status == 404 then return finish(c, false, nil, tr("ui.na")) end
+        if result.status == 429 then return finish(c, false, nil, tr("ui.slow")) end
         if not result.error then
             local reactions = Reactions.parse(result.data, nil, self.room.accountId or self.user)
             if Reactions.mine(reactions, choice.icon) ~= choice.me then return finish(c, true, reactions) end
@@ -166,13 +167,13 @@ function Client:react(ctx, index)
             local reactions = Reactions.parse(result.data, mine, self.room.accountId or self.user)
             if Reactions.mine(reactions, choice.icon) ~= choice.me then return finish(c, true, reactions) end
         elseif result.notStarted or result.status == 400 then
-            return finish(c, false, nil, "Not saved")
+            return finish(c, false, nil, tr("ui.unsaved"))
         elseif result.status == 403 or result.status == 404 or result.status == 429 then
             return check(c, result)
         end
         -- Never repeat an uncertain write. Bound both readbacks so a
         -- connection failure cannot leave a full-screen wait or block sync.
-        pending.status = "Checking…"
+        pending.status = tr("ui.check")
         self:render(c)
         self:fetch(c, "reactions", {room = token, id = id, optional = true}, check)
     end)

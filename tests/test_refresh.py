@@ -58,7 +58,7 @@ class Refresh(unittest.TestCase):
     def test_brand_and_original_identity(self):
         manifest = json.loads((ROOT / "manifest.json").read_text())
         self.assertEqual(manifest["display_name"], "Nextink")
-        self.assertEqual(manifest["display_names"], {"en": "Nextink", "zh": "Nextink"})
+        self.assertEqual(manifest["display_names"], {f.stem: "Nextink" for f in (ROOT / "lang").glob("*.tsv")})
         self.assertEqual(manifest["app_id"], "nextchat-4e6a4805")
         self.assertIn("Nextink", labels(Reader()))
         r = connect()

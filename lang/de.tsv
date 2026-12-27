@@ -1,0 +1,703 @@
+app.tasks	Aufgaben
+app.cal	Kalender
+app.notes	Notizen
+app.files	Dateien
+app.mail	E-Mail
+app.talk	Chat
+app.menu	Apps
+app.all	Nextink-Apps
+app.account	Konto
+app.chats	Chats
+app.widgets	Widgets und Ruhemodus
+app.lock	Konto und App-Sperre
+ui.back	Zurück
+ui.prev	Zurück
+ui.next	Weiter
+ui.more	Mehr
+ui.page	Seite {n}
+ui.refresh	Neu laden
+ui.retry	Erneut
+ui.cancel	Abbrechen
+ui.apply	Anwenden
+ui.save	Speichern
+ui.editing	Weiter bearbeiten
+ui.edit	Bearbeiten
+ui.delete	Löschen
+ui.discard	Verwerfen
+ui.remove	Entfernen
+ui.title	Titel
+ui.text	Text
+ui.keep	Text behalten
+ui.exit	Beenden
+ui.readonly	Schreibgeschützt
+ui.readhere	Hier nur lesbar
+ui.keyboard	Tastatur nicht verfügbar.
+ui.unsupported	[Text nicht unterstützt]
+ui.check	Prüfen…
+ui.removing	Entfernen…
+ui.saving	Speichern…
+ui.sending	Senden…
+ui.unconfirmed	Unbestätigt
+ui.kept	Nicht entfernt
+ui.unsaved	Nicht gespeichert
+ui.denied	Nicht erlaubt
+ui.na	Nicht verfügbar
+ui.slow	Limit erreicht
+ui.updating	Aktualisieren…
+ui.pending	Offen
+ui.reply	Antworten
+ui.send	Senden
+auth.domain	Nextcloud-Domain eingeben
+auth.https	HTTPS wird automatisch ergänzt.
+auth.address	Nextcloud-Adresse
+auth.intro	Xteink mit Nextcloud verbinden
+auth.example	Beispiel   cloud.example.com/nextcloud
+auth.stay	Auf diesem Gerät angemeldet bleiben
+auth.kept	Der Nextcloud-Zugang wird gespeichert.
+auth.once	Nach Sperren oder Beenden erneut anmelden.
+auth.qr	QR anzeigen
+auth.code	QR-Code anzeigen
+auth.tip	Mit dem Handy scannen und im Browser bestätigen. Dein Passwort bleibt vom Reader fern.
+auth.scan	Mit dem Handy scannen
+auth.approve	Im Browser bei Nextcloud anmelden und Nextink zulassen.
+auth.wait	Warte auf Freigabe · noch {n} Min.
+auth.new	Neuer Code
+auth.remember	Angemeldet bleiben
+auth.locked	Sperre aktiv. Vorschau unter „Widgets und Ruhemodus“ einstellen.
+auth.anyone	Jeder mit diesem Gerät kann das Konto öffnen.
+auth.local	Sperren oder Beenden schließt die Sitzung.
+auth.previews	Nachrichtenvorschau zeigen
+auth.lost	Gerät verloren? Zugriff in Nextcloud unter „Sicherheit“ widerrufen.
+auth.out	Abmelden
+auth.confirm	Abmelden?
+auth.erase	Anmeldung, Cache und Entwürfe werden gelöscht, das App-Passwort widerrufen. Kopien auf der Karte bleiben erhalten.
+auth.failed	Anmeldung fehlgeschlagen
+auth.card	Anmeldung auf der Karte nicht lesbar. Löschen und erneut verbinden.
+auth.remove	Anmeldung löschen
+auth.pair	Mit neuem QR-Code verbinden.
+auth.expired	Anmeldung abgelaufen. Neuen Code scannen.
+auth.revoke	Löschen fehlgeschlagen. Zugriff unter „Sicherheit“ in Nextcloud entziehen und Karte prüfen.
+auth.removed	Anmeldung entfernt. Geräte unter „Sicherheit“ in Nextcloud prüfen.
+auth.leaving	Abmelden…
+auth.detach	Gerät wird von Nextcloud getrennt.
+auth.done	Abgemeldet.
+auth.here	Lokal abgemeldet. Nextink in Nextcloud unter „Sicherheit“ entfernen.
+auth.check	Karte prüfen und Nextink in Nextcloud unter „Sicherheit“ entfernen.
+auth.invalid	Domain, Port und Ordner prüfen. Beispiel cloud.example.com.
+auth.fetch	Code abrufen…
+auth.unsafe	Unsicherer Anmeldelink. HTTPS-Adresse prüfen.
+auth.long	Link ist zu lang für einen QR-Code.
+auth.old	Code abgelaufen. „QR-Code anzeigen“ wählen.
+auth.network	Warte auf Netzwerk. Neuer Versuch…
+auth.bad	Ungültige Antwort. Nextcloud-Adresse prüfen.
+auth.open	Chats öffnen…
+auth.no_talk	Talk nicht verfügbar
+auth.talk	Dieses Konto benötigt Nextcloud Talk mit conversation-v4 und chat-v2.
+auth.temp	Anmeldung nicht gespeichert. Nur diese Sitzung.
+cache.ask	Cache leeren?
+cache.info	Entfernt gespeicherte Chats, Kalender, Aufgaben und Vorschauen. Anmeldung und Downloads bleiben.
+cache.clear	Cache leeren
+cache.done	Cache geleert.
+card.check	Speicherkarte prüfen.
+file.read	Lesen
+file.fonts	Schriften
+cal.updates	Updates
+cal.month	Monat
+cal.week	Woche
+cal.day	Tag
+net.wifi	WLAN am Gerät prüfen.
+net.tls	Adresse, WLAN und HTTPS-Zertifikat prüfen.
+net.timeout	Zeitüberschreitung. WLAN prüfen.
+net.busy	Netzwerk belegt. Erneut versuchen.
+net.host	Serveradresse prüfen und erneut versuchen.
+net.ram	Zu wenig Speicher für die Antwort.
+net.big	Zu viele Daten für den Reader.
+net.reject	Anfrage vom Server abgelehnt.
+net.expired	Anmeldung abgelaufen.
+net.denied	Zugriff verweigert.
+net.path	Adresse und Installationsordner prüfen.
+net.chat	Server unterstützt diesen Chat nicht.
+net.other	Andere Sitzung aktiv. Später versuchen.
+net.lobby	Chat ist im Warteraum.
+net.short	Nachricht kürzen und erneut versuchen.
+net.version	Server benötigt eine neuere App-Version.
+net.wait	Zu viele Anfragen. Später versuchen.
+net.down	Server nicht erreichbar oder in Wartung.
+net.clock	Uhr für HTTPS abgleichen.
+net.redirect	Weiterleitung blockiert. HTTPS-Zieladresse eingeben.
+net.http	Server meldet HTTP {code}.
+net.invalid	Unerwartete Antwort. Nextcloud-Adresse prüfen.
+net.retry	Server belegt. Neuer Versuch…
+net.cloud	Verbinde erneut mit Nextcloud…
+net.rejoin	WLAN erneut verbinden…
+net.connect	Erneut verbinden…
+net.ready	WLAN verbunden
+net.waiting	Warten auf WLAN
+net.hold	Nextcloud bittet um Geduld. Automatischer Neuversuch.
+net.saved	Verbinde mit gespeichertem Netzwerk. Danach erscheinen die Chats.
+net.secure	Sichere Verbindung fehlgeschlagen. Automatischer Neuversuch.
+net.reply	Warte auf Antwort von Nextcloud. Automatischer Neuversuch.
+net.loading	Chats laden…
+net.delay	Neuer Versuch in {n} s
+net.attempt	Versuch {n}
+net.settings	WLAN-Einstellungen
+net.check	WLAN in den Geräteeinstellungen prüfen.
+net.join	WLAN verbinden…
+net.start	Verbinden…
+net.sync	Abgleich
+chat.too_many	Zu viele Chats für die Anzeige.
+card.update	Schreiben fehlgeschlagen. Karte prüfen.
+group.wait	Gruppe beitreten…
+group.error	Beitritt fehlgeschlagen
+group.back	Zu den Gruppen
+group.ask	Dieser Gruppe beitreten?
+group.join	Beitreten
+group.pass	Gruppenpasswort
+group.label	Gruppe
+group.dm	Direktnachricht
+group.need	Passwort erforderlich
+group.find	Gruppensuche
+group.public	Offene Gruppen
+group.empty	Keine offenen Gruppen
+chat.empty	Noch keine Chats
+chat.hint	Hier erscheinen deine Talk-Chats.
+chat.total.one	{n} Chat
+chat.total.other	{n} Chats
+chat.apps	Apps
+chat.tab	Chats
+chat.saved	Gespeicherte Chats · Prüfen
+chat.offline	Gespeicherte Chats · Warte auf Netz
+chat.check	Gespeichert · Prüfen
+chat.unread	In Chats ungelesen · {n}
+chat.first	Neueste zuerst
+chat.earlier	Ältere Nachrichten
+chat.new	Neu {n}
+chat.latest	Neueste
+chat.wait	Warte auf Nachrichten…
+chat.load	Nachrichten laden…
+chat.none	Noch keine Nachrichten
+chat.newer	Neuer
+chat.cont	Weiter
+chat.older	Älter
+chat.start	Chatbeginn
+chat.readonly	Chat nur lesbar
+chat.sending	Nachricht senden…
+chat.write	Antwort schreiben
+chat.draft	Antwort schreiben…
+chat.compose	Nachricht schreiben
+chat.keep	Entwurf behalten
+chat.long	Text zu lang für das Gerät.
+chat.denied	Kein Lesezugriff.
+chat.na	Chat nicht verfügbar
+chat.back	Zurück zu den Chats
+chat.begin	Keine älteren Nachrichten.
+chat.review	Vor erneutem Senden Chat prüfen.
+chat.ok	Zustellung bestätigt.
+chat.ask	Erneut senden?
+chat.resend	Erneut senden
+chat.verify	Chat prüfen
+chat.no_post	Senden nicht erlaubt.
+chat.close	Zum Chat
+chat.phone	Am Handy öffnen
+chat.no_qr	QR-Code konnte nicht erstellt werden.
+chat.reactions	Reaktionen
+media.audio	Audio
+media.video	Video
+media.image	Bild
+media.file	Datei
+chat.deleted	[Nachricht gelöscht]
+chat.call	[Anruf]
+chat.item	[Element]
+chat.change	[Chat aktualisiert]
+chat.other	[Kein Text]
+chat.room	Chat
+chat.me	Du
+chat.who	Teilnehmer
+chat.omit	[Text nicht unterstützt]
+chat.react	Reaktion
+chat.read	Gelesen
+chat.sent	Gesendet
+chat.unseen	Ungelesen
+chat.icon	[Emoji]
+chat.tail	(Forts.)
+lock.retry	In {n} s erneut versuchen.
+lock.reset	App-Sperre nicht lesbar. Zurücksetzen und neu anmelden.
+lock.enter	PIN oder Passwort eingeben
+lock.wait	Falsch. {n} s warten.
+lock.wrong	PIN oder Passwort falsch.
+lock.fail	App-Sperre nicht lesbar.
+lock.new	Neue PIN oder Passwort (ab 6 Zeichen)
+lock.short	Mindestens sechs Zeichen.
+lock.repeat	PIN oder Passwort bestätigen
+lock.mismatch	Eingaben verschieden. Erneut versuchen.
+lock.enabled	App-Sperre aktiviert.
+lock.save	Sperre nicht gespeichert.
+lock.ask	App-Sperre zurücksetzen?
+lock.info	Anmeldung, Cache und Vorschauen werden gelöscht. Nextcloud-Daten und Kopien auf der Karte bleiben.
+lock.out	Zurücksetzen und abmelden
+lock.card	Fehler beim Zurücksetzen. Karte prüfen.
+lock.done	Zurückgesetzt. Alten Zugang in Nextcloud unter „Sicherheit“ entziehen.
+lock.off	Sperre aus. Cache geleert.
+lock.disk	Sperre aus. Speicher prüfen.
+lock.change	Sperre nicht geändert.
+lock.locked	App gesperrt
+lock.tip	Nextink-PIN oder Passwort eingeben.
+lock.open	Entsperren
+lock.forgot	PIN oder Passwort vergessen?
+app.exit	Nextink beenden
+lock.title	App-Sperre
+lock.on	App-Sperre aktiv
+lock.disabled	App-Sperre aus
+lock.rule	Bei jedem Start PIN oder Passwort mit mindestens 6 Zeichen abfragen.
+lock.edit	PIN oder Passwort ändern
+lock.set	PIN oder Passwort festlegen
+lock.stop	App-Sperre ausschalten
+lock.now	Jetzt sperren
+lock.sleep	Sperren und Ruhemodus
+lock.privacy	Widgets und Ruhemodus haben eigene Datenschutzeinstellungen.
+mon.1	Januar
+mon.2	Februar
+mon.3	März
+mon.4	April
+mon.5	Mai
+mon.6	Juni
+mon.7	Juli
+mon.8	August
+mon.9	September
+mon.10	Oktober
+mon.11	November
+mon.12	Dezember
+abbr.1	Jan.
+abbr.2	Feb.
+abbr.3	März
+abbr.4	Apr.
+abbr.5	Mai
+abbr.6	Juni
+abbr.7	Juli
+abbr.8	Aug.
+abbr.9	Sept.
+abbr.10	Okt.
+abbr.11	Nov.
+abbr.12	Dez.
+week.1	Mo
+week.2	Di
+week.3	Mi
+week.4	Do
+week.5	Fr
+week.6	Sa
+week.7	So
+date.title	{m} {y}
+date.short	{d}. {m}
+date.name	{w}, {date}
+date.year	{date} {y}
+date.range	{d}.–{last}. {m}
+time.am	AM
+time.pm	PM
+time.format	{time} {period}
+time.ongoing	Läuft
+time.all	Ganztägig
+time.night	Über Nacht
+time.now	Jetzt
+time.today	Heute
+time.tomorrow	Morgen
+time.minus	− 1 Min.
+time.plus	+ 1 Min.
+time.five	5 Min.
+time.quarter	15 Min.
+time.hour	1 Std.
+time.week	Diese Woche
+time.month	Dieser Monat
+time.clock	Uhr abgleichen
+time.sync	Zuerst die Uhr abgleichen.
+cal.denied	Kein Kalenderzugriff. Konto prüfen.
+cal.dav	CalDAV unter dieser Adresse nicht verfügbar.
+cal.large	Kalender zu groß für dieses Gerät.
+net.later	Server belegt. Später neuer Versuch.
+net.offline	WLAN getrennt. Neuer Versuch…
+cal.retry	Kalender nicht erreichbar. Neuer Versuch…
+cal.invalid	Kalenderantwort nicht lesbar.
+cal.missing	Keine Terminkalender gefunden.
+cal.show	Kalender für die Anzeige auswählen.
+cal.partial	Einige Kalender fehlen.
+face.save	Vorschau nicht gespeichert.
+cal.fewer	Unvollständig. Weniger Kalender wählen.
+cal.one	Mindestens einen Kalender wählen.
+face.disk	Speicher prüfen und Vorschau erneuern.
+cal.remind	Erinnerung
+cal.invitation	Einladung
+cal.current	Alles aktuell
+cal.free	Diese Woche keine weiteren Termine
+ui.extra	Weitere {n}
+cal.none	Keine Termine
+cal.empty	Heute keine Termine
+cal.count	Heute {n} Termine
+task.open	Zum Abgleich Aufgaben öffnen
+cal.open	Zum Abgleich Kalender öffnen
+sync.last	Letzter Abgleich {time}
+sync.at	Abgleich {time}
+sync.limit	Teilansicht
+cal.yes	Zugesagt
+cal.no	Abgesagt
+cal.maybe	Vielleicht
+cal.needed	Antwort nötig
+cal.load	Termine laden…
+cal.na	Kalender nicht verfügbar
+cal.add_hint	Mit + Termin etwas planen.
+sync.saved	Gespeichert {time}
+cal.refresh	Kalender aktualisieren…
+sync.check	Prüfen
+cal.invite.one	{n} Einladung · Antworten
+cal.invite.other	{n} Einladungen · Antworten
+cal.select	Datum für Termine auswählen
+cal.add	+ Termin
+cal.lists	Listen
+cal.menu	Kalendermenü
+cal.choose	Kalender wählen
+cal.back	Zum Kalender
+cal.invites	Einladungen
+cal.await	Antwort ausstehend
+cal.clear	Keine offenen Einladungen
+cal.alert	Erinnerung erhalten
+cal.upcoming	Nächste Termine
+cal.no_next	Keine anstehenden Termine
+event.title	Termintitel
+event.place	Ort
+event.name	Titel eingeben.
+event.choose	Kalender wählen.
+event.year	Zeitraum bis zu einem Jahr.
+event.denied	Keine Berechtigung zum Ändern.
+event.gone	Termin gelöscht.
+event.replied	Antwort gespeichert.
+event.saved	Termin gespeichert.
+event.read	Kalender schreibgeschützt.
+event.reply_nc	In Nextcloud antworten.
+event.edit_nc	In Nextcloud bearbeiten.
+event.occ	Einzeltermin ändern
+event.edit	Termin ändern
+event.new	Neuer Termin
+event.hint	Termintitel eingeben
+event.start	Beginn
+event.until	Bis einschl.
+event.end	Ende
+event.time	Uhrzeit
+event.where	Ort hinzufügen
+event.notes	Notizen hinzufügen
+event.incl	Letzter Tag eingeschlossen
+event.zone	Gerätezeit
+event.refresh	Kalender neu laden
+event.save	Termin speichern
+event.from	Startzeit
+event.to	Endzeit
+event.hour	Stunde · 24 Stunden
+event.min	Minute
+event.use	{time} übernehmen
+event.type	Termin
+event.blank	Termin ohne Titel
+event.repeat	Wiederholt
+event.host	Von {name}
+event.answer	Deine Antwort
+event.earlier	Früher
+event.rsvp	Antworten
+event.update	Antwort ändern
+event.series	Antwort gilt für die ganze Serie.
+event.single	Nur dieser Termin wird geändert.
+event.manage	Termin in Nextcloud verwalten.
+event.ro	Kalender schreibgeschützt
+event.deleting	Termin löschen…
+event.sending	Antwort senden…
+event.saving	Termin speichern…
+event.first	Startdatum
+event.last	Enddatum
+event.today	Heute wählen
+event.calendar	In Kalender speichern
+event.accept	Zusagen
+event.decline	Absagen
+event.all	Für die gesamte Serie antworten.
+event.owner	Antwort geht an den Veranstalter.
+event.drop	Änderungen verwerfen?
+event.unsaved	Änderungen nicht gespeichert.
+event.discard	Änderungen verwerfen
+event.send	Antwort senden?
+event.delete_one	Einzeltermin löschen?
+event.delete	Termin löschen?
+event.organizer	den Veranstalter
+event.confirm	„{reply}“ an {name} senden?
+event.confirm_all	„{reply}“ für die ganze Serie an {name} senden?
+event.only	Nur dieser Termin wird aus „{cal}“ gelöscht.
+event.everywhere	Löscht den Termin auf allen Geräten aus „{cal}“.
+event.send_now	Antwort senden
+mail.from	Von {name}
+mail.to	An {name}
+home.off	Offline
+task.tip	Zum Erledigen abhaken
+face.login	Zuerst „Angemeldet bleiben“ einschalten.
+face.partial	Einige Widgets nicht aktualisiert.
+face.updated	Kalenderansicht aktualisiert.
+face.retry	Speicher prüfen und erneut versuchen.
+face.error	Fehler. Kalender neu laden.
+face.first	Zuerst Kalender neu laden.
+face.sync	Aufgaben aktualisieren…
+face.tasks	Aufgabenvorschau aktualisiert.
+face.open	Für neue Vorschau Aufgaben öffnen.
+home.same	Startseite unverändert.
+home.na	Startseite nicht verfügbar.
+face.restore	Vorheriger Ruhebildschirm aktiv.
+face.local	Nur gespeicherte Daten.
+face.power	Häufige Abfragen brauchen mehr Akku.
+face.old	Speicher prüfen und alte Vorschauen löschen.
+face.stuck	Alte Vorschauen nicht gelöscht.
+face.clear	Widgets geleert.
+face.remain	Einige Widgets nicht geleert.
+face.back	Zu den Ruhebildschirmen
+face.sleep	Ruhebildschirme
+face.lock	Bei Sperre anzeigen
+face.wifi	Nextcloud per WLAN prüfen
+face.off	Aus
+face.timer	Prüfung bei zeitgesteuertem Aufwachen, wenn Akku und WLAN es erlauben. Häufigere Abfragen kosten mehr Strom.
+face.preview	Vorschau
+face.reset	Vorherigen Ruhebildschirm nutzen
+face.set	Als Ruhebildschirm nutzen
+face.desk	Desktop-Widgets anzeigen
+face.events	Termintitel außerhalb der App
+face.titles	Aufgabentitel außerhalb der App
+face.private	Ohne PIN sichtbar. Private Titel bleiben verborgen.
+face.refresh	Vorschauen aktualisieren
+face.stay	„Angemeldet bleiben“ für Updates nach dem Schließen aktivieren.
+home.live	Live-Startseite
+home.restore	Systemstartseite wiederherstellen
+home.set	Als Systemstartseite festlegen
+home.back	Mit Zurück zum Kalender.
+face.busy	Belegt
+face.change	Geändert
+face.add	Neu
+face.remove	Entfernt
+face.gone	Termin nicht mehr gelistet
+face.alert	Kalenderhinweis
+face.in	In {n} Min.
+home.updates	Kalender-Updates
+home.check	Kalender prüfen…
+home.open	Zum Verbinden Nextink öffnen
+home.clock	Uhr prüfen
+home.done	Vorherige Startseite aktiv.
+home.retry	Offline. Automatischer Neuversuch.
+home.cloud	Nextcloud prüfen…
+home.login	Für Updates angemeldet bleiben.
+home.shelf	Regal
+tile.next	Nächster Termin
+tile.free	Frei
+tile.empty	Nichts geplant
+tile.done	Keine weiteren Termine
+tile.soon	Bald
+tile.now	Aktuell
+tile.tasks	Aufgaben heute
+tile.left	Noch {n}
+app.clip	Auszug für Nextink
+task.private	Private Aufgabe
+task.total.one	Noch {n} Aufgabe
+task.total.other	Noch {n} Aufgaben
+task.range	Bis heute fällig oder begonnen
+task.all_late	Alle überfällig
+task.late	{n} überfällig
+task.done	Heute alles erledigt
+task.check	Aufgaben prüfen…
+task.wait	Keine offenen Aufgaben
+task.show	Titel unter Aufgaben ansehen.
+task.more	Weitere {n} unter Aufgaben
+task.denied	Kein Zugriff auf Aufgaben.
+task.large	Aufgabenliste zu groß.
+task.retry	Laden fehlgeschlagen. Neu laden.
+task.invalid	Aufgabendaten nicht lesbar.
+task.all	Alle offenen
+task.lists	Alle Listen
+task.empty	Keine offenen Aufgaben
+task.na	Aufgaben nicht verfügbar
+task.first	Erste Aufgabenliste erstellen.
+task.hint	Mit + Aufgabe hinzufügen.
+task.undo	Zurück
+task.add_list	+ Liste
+task.add	+ Aufgabe
+task.new	Neue Aufgabe
+task.name	Aufgabe
+task.title	Titel eingeben
+task.due	Fällig am
+task.pick	Wählen
+task.list	Aufgabenliste
+task.create	Hinzufügen
+task.choose	Liste wählen
+task.back	Zur Aufgabe
+task.when	Fällig  {date}
+task.begins	Beginn  {date}
+task.no_date	Ohne Fälligkeitsdatum
+task.finish	Erledigt
+task.drop	Aufgabe verwerfen?
+task.ask	Aufgabenliste erstellen?
+task.make_list	Liste erstellen
+task.partial	Unvollständig. Nextcloud prüfen.
+task.no_list	Liste derzeit nicht erstellbar.
+task.ro	Aufgabe schreibgeschützt.
+task.cannot	Aufgabe derzeit nicht erstellbar.
+task.sync	Gespeichert. Aufgaben abgleichen…
+task.complete	Aufgabe erledigt.
+task.added	Aufgabe hinzugefügt.
+task.reopen	Aufgabe wieder offen.
+task.edit_nc	Aufgabe in Nextcloud ändern.
+task.conflict	Aufgabe extern geändert. Aktualisiere…
+task.list_ro	Liste schreibgeschützt.
+task.failed	Aufgabe nicht gespeichert.
+task.again	Nicht gespeichert. Erneut versuchen.
+task.gone	Aufgabe extern gelöscht.
+task.load	Öffnen fehlgeschlagen. Erneut versuchen.
+task.finish_nc	In Nextcloud erledigen.
+task.key	Aufgabentitel
+task.blank	Aufgabe ohne Titel
+task.local	{time} Ortszeit
+task.over	Überfällig · {date}
+task.start	Beginn · {date}
+note.find	Suche · {q}
+note.search	Notiz suchen
+note.clips	Auszüge · {n}
+note.star	Favorit
+note.none	Ohne Titel
+note.loading	Notizen laden…
+note.empty	Keine Treffer
+note.no_notes	Noch keine Notizen
+note.more	Mit Mehr auf der nächsten Seite suchen.
+note.clear	Zurück löscht die Suche.
+note.hint	Mit + Notiz beginnen.
+note.check	Notizen prüfen…
+note.partial	Auswahl der Notizen.
+note.back	Zurück zu früheren Notizen
+note.total.one	{n} Notiz
+note.total.other	{n} Notizen
+note.add	+ Notiz
+note.excerpts	Buchauszüge
+note.here	Von diesem Reader
+note.cut	Auszug vom Reader gekürzt.
+note.remove	Auszug entfernen?
+note.keep	Behalten
+note.blank	(Leere Notiz)
+note.edit	Notiz bearbeiten
+note.new	Neue Notiz
+note.first	Aus erster Zeile
+note.write	Notiz schreiben…
+note.append	+ Text anhängen
+note.cat	Kategorie · {cat}
+note.select	Kategorie wählen
+note.save	Notiz speichern
+note.changed	Notiz extern geändert
+note.unclear	Speichern unbestätigt
+note.make	Kopie erstellen
+note.list	Liste prüfen
+note.denied	Kein Zugriff auf Notizen.
+note.large	Notiz oder Liste zu groß.
+note.open	Notiz öffnen…
+note.limit	Bearbeiten bis 24 KB.
+note.text	Notiztext
+note.bad	Auszug nicht lesbar.
+note.need_text	Zuerst Text eingeben.
+note.need_title	Notiztitel eingeben.
+note.server	Notiz in Nextcloud geändert.
+note.saved	In Nextcloud gespeichert.
+note.reading	Lesen
+note.ask	Auszug in {name} speichern?
+note.removed	Auszug entfernt.
+note.held	Auszug nicht entfernt.
+note.query	Notiz oder Kategorie suchen
+note.title	Notiztitel
+note.category	Kategorie
+note.simple	Einfachen Namen wählen.
+note.other	Als eigene Notiz speichern.
+note.copy	(Kopie)
+mail.unknown	Unbekannter Absender
+mail.denied	Kein Zugriff auf E-Mail.
+mail.blank	(Kein Betreff)
+mail.read	E-Mail öffnen…
+mail.no_text	Kein lesbarer Text.
+mail.reply_nc	In Nextcloud Mail antworten.
+mail.accounts	E-Mail-Konten
+mail.back	Zum Posteingang
+mail.inbox	Posteingang
+mail.loading	E-Mail abrufen…
+mail.empty	Posteingang leer
+mail.plain	Nur Text · Keine externen Bilder
+mail.sent	Antwort gesendet.
+mail.later	Später erneut versuchen.
+mail.drop	Antwort verwerfen?
+mail.pending	Zustellung unbestätigt
+mail.return	Zur E-Mail
+mail.review	Antwort prüfen
+mail.write	Schreiben
+mail.single	Nur Text · Ein Empfänger
+file.append	Text anhängen
+file.edit	Text bearbeiten
+file.large	Die Datei würde 64 KB überschreiten.
+file.opening	Datei wird geöffnet…
+file.over	Text ist größer als 128 KB.
+file.folder_name	Ordnername
+file.name	Dateiname (Standard .md)
+file.simple	Einfacheren Namen wählen.
+file.shorter	Kürzeren Namen wählen.
+file.creating	Ordner wird erstellt…
+file.used	Name bereits vergeben.
+file.separate	Als eigene Datei speichern.
+file.shorten	Datei auf 64 KB kürzen.
+file.new_in	Neu in Dateien
+file.into	In „{folder}“ erstellen
+file.new_text	Neue Textdatei
+file.new_folder	Neuer Ordner
+file.back	Zu den Dateien
+file.keep	Beide Versionen behalten?
+file.save_as	Speichern als…
+file.drop	Ungespeicherten Text verwerfen?
+file.new	Neue Datei
+file.text	Textdatei
+file.empty	Leere Datei
+file.page	Bearbeiten
+file.more	+ Text
+file.dirty	Ungespeicherte Änderungen
+file.unknown	Name unbekannt
+file.no_size	Größe unbekannt
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	Karte nicht lesbar.
+file.path	Ordnerpfad prüfen.
+file.init	Ordner Nextink wird erstellt…
+file.denied	Kein Zugriff auf diesen Ordner.
+file.unreadable	Ordner nicht lesbar.
+file.saved_nc	In Nextcloud gespeichert.
+file.no_files	Nextcloud-Dateien nicht gefunden.
+file.book	Buch
+file.font	Schriftart
+file.here	Auf diesem Gerät
+file.keep_here	Auf diesem Gerät speichern
+file.cancel	Download abbrechen
+file.copying	Kopieren…
+file.install	Installieren
+file.limit	Größer als 128 MB.
+file.saved_books	Gespeicherte Bücher
+file.up	Hoch
+file.folder	Ordner
+file.saved	Gespeichert
+file.checking	Dateien werden geprüft…
+file.no_books	Keine Bücher gespeichert
+file.unsupported	Keine unterstützten Dateien
+file.books	Bücher
+file.add	+ Neu
+file.available	Auf diesem Gerät verfügbar
+transfer.cancelled	Download abgebrochen.
+transfer.no_card	Keine Speicherkarte verfügbar.
+transfer.again	Installation erneut versuchen.
+transfer.saved	In {folder} gespeichert.
+transfer.copy	Kopieren  {n} %
+transfer.progress	Download  {part} / {total}
+transfer.downloading	Lädt herunter…
+transfer.destination	Kopiere nach {folder}…
+transfer.open	{folder} auf dem Gerät öffnen.
+chat.total.few	{n} Chats
+chat.total.many	{n} Chats
+task.total.few	Noch {n} Aufgaben
+task.total.many	Noch {n} Aufgaben
+note.total.few	{n} Notizen
+note.total.many	{n} Notizen
+cal.invite.few	{n} Einladungen · Antworten
+cal.invite.many	{n} Einladungen · Antworten

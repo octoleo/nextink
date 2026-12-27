@@ -1,5 +1,6 @@
 -- Parse expanded iCalendar events from CalDAV. The server expands RRULEs
 -- and converts named time zones to UTC. All-day dates are never shifted.
+local tr = require("lib.locale").t
 local D = require("lib.dates")
 local I = {}
 
@@ -102,7 +103,7 @@ function I.event(lines, offset, addresses)
         event.part,event.attendee=nil,nil
     end
     event.finish=math.max(event.start+1, stop or (event.start+(dur or (event.all and 1440 or 1))))
-    if event.title=="" then event.title="Untitled event" end
+    if event.title=="" then event.title=tr("event.blank") end
     return event
 end
 function I.each(raw,offset,addresses,visit)

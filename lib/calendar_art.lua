@@ -1,4 +1,5 @@
 -- One month grid for touch, keys, the desk tile and the sleep page.
+local tr = require("lib.locale").t
 local D = require("lib.dates")
 local Canvas = require("lib.canvas")
 local Art = {}
@@ -10,7 +11,7 @@ function Art.grid(s,day,today,counts,y,height,interactive)
     local function cell(col) return x+(w*col)//7 end
     local names=p(38)
     for i=1,7 do
-        s:text(D.weekdays[i],cell(i-1),y,cell(i)-cell(i-1),names,"small",true,"center")
+        s:text(D.weekday(i),cell(i-1),y,cell(i)-cell(i-1),names,"small",true,"center")
     end
     y=y+names
     s:rule(y,p(2))
@@ -69,20 +70,20 @@ end
 
 function Art.sleep(ctx,sheet,mode,stale)
     local f={}
-    for name,sz in pairs({small=20,meta=22,body=26,chat=29,title=36,brand=56}) do
-        f[name]=ctx.fonts:size(math.min(96,sz*ctx.screen.width//480))
+    for name,sz in pairs({compact=17,small=20,meta=22,body=26,chat=29,title=36,brand=56}) do
+        f[name]=ctx.fonts:size(math.min(96,sz*math.min(ctx.screen.width*100//480,ctx.screen.height*100//800)//100))
     end
     local s=Canvas.new(ctx,{fonts=f,images={}})
     local p,x,w,now=s.p,s.x,s.inner,s.now
     local day=D.today(now)
-    if not day then s:center("Sync the reader clock",s.h//2-p(50),p(100),"chat",true) return s end
+    if not day then s:center(tr("time.clock"),s.h//2-p(50),p(100),"chat",true) return s end
     local events=sheet and sheet.events or {}
     local counts=sheet and sheet.counts or {}
     local y=s.top+p(14)
-    local label=mode=="tasks" and "Tasks" or mode=="updates" and "Updates" or mode=="week" and "This week" or mode=="day" and "Today" or "This month"
+    local label=mode=="tasks" and tr("app.tasks") or mode=="updates" and tr("cal.updates") or mode=="week" and tr("time.week") or mode=="day" and tr("time.today") or tr("time.month")
     s:text("Nextink",x,y,w//2,p(42),"meta",true)
     local warning=sheet and sheet.stream and sheet.stream[1]
-    local notice=warning and (warning.label=="Reminder" or warning.label=="Invitation" or warning.label:find("^In ") or warning.label=="Now")
+    local notice=warning and warning.kind~=nil
     if notice and mode~="updates" then
         s:rect(x+w-p(183),y,p(183),p(42),p(9),true)
         s:text(warning.label,x+w-p(183),y,p(183),p(42),"meta",true,"center",0)
@@ -95,7 +96,7 @@ function Art.sleep(ctx,sheet,mode,stale)
         require("lib.task_faces").draw(s,sheet,y,p(550),6,stale or not sheet)
     elseif mode=="updates" then
         local rows=sheet and sheet.stream or {}
-        if #rows==0 then s:center(sheet and "You’re up to date" or "Calendar",p(320),p(72),"chat",true) end
+        if #rows==0 then s:center(sheet and tr("cal.current") or tr("app.cal"),p(320),p(72),"chat",true) end
         for i=1,math.min(5,#rows) do
             local item=rows[i]
             if i==1 then
@@ -119,11 +120,11 @@ function Art.sleep(ctx,sheet,mode,stale)
             s:text(warning.title,x,y+p(52),w,p(69),"body",true,nil,nil,true)
         elseif nextEvent then
             local date=math.max(day,nextEvent.start//1440)
-            local when=date==day and "Today" or D.label(date)
+            local when=date==day and tr("time.today") or D.label(date)
             s:text(when.."  ·  "..D.when(nextEvent,date,now),x,y+p(14),w,p(37),"small",true)
             s:text(nextEvent.title,x,y+p(52),w,p(69),"body",true,nil,nil,true)
         else
-            s:text(sheet and "No upcoming events this week" or "Calendar",x,y+p(27),w,p(60),"body",true)
+            s:text(sheet and tr("cal.free") or tr("app.cal"),x,y+p(27),w,p(60),"body",true)
         end
     elseif mode=="week" then
         local first=D.week(day)
@@ -132,15 +133,15 @@ function Art.sleep(ctx,sheet,mode,stale)
             local _,_,num=D.parts(d)
             local col=p(91)
             if d==day then s:rect(x,y+p(6),col-p(12),p(62),p(9),true) end
-            s:text(D.weekdays[i+1],x,y+p(6),col-p(12),p(29),"small",true,"center",d==day and 0 or 15)
+            s:text(D.weekday(i+1),x,y+p(6),col-p(12),p(29),"small",true,"center",d==day and 0 or 15)
             s:text(tostring(num),x,y+p(33),col-p(12),p(34),"body",true,"center",d==day and 0 or 15)
             local item=D.events(events,d)[1]
             if item then
                 local more=(counts[d] or 1)-1
-                local note=more>0 and ("   +"..more.." more") or ""
+                local note=more>0 and ("   "..tr("ui.extra",{n=more})) or ""
                 s:text(D.when(item,d,now)..note,x+col,y+p(3),w-col,p(31),"small")
                 s:text(item.title,x+col,y+p(32),w-col,p(38),"meta",true)
-            else s:text(sheet and "No events" or "–",x+col,y,w-col,p(71),"meta") end
+            else s:text(sheet and tr("cal.none") or "–",x+col,y,w-col,p(71),"meta") end
             y=y+p(78)
             s:rule(y)
         end
@@ -148,7 +149,7 @@ function Art.sleep(ctx,sheet,mode,stale)
         local items=D.events(events,day)
         local n=counts[day] or 0
         if n==0 then
-            s:center(sheet and "No events today" or "Calendar",p(320),p(72),"chat",true)
+            s:center(sheet and tr("cal.empty") or tr("app.cal"),p(320),p(72),"chat",true)
         else
             local start=1
             local time=D.now(now)
@@ -161,22 +162,22 @@ function Art.sleep(ctx,sheet,mode,stale)
                 s:text(hours,x,y+p(8),w,p(35),"meta",true)
                 if current then
                     s:rect(x+w-p(73),y+p(6),p(73),p(37),p(8),true)
-                    s:text("Now",x+w-p(73),y+p(6),p(73),p(37),"small",true,"center",0)
+                    s:text(tr("time.now"),x+w-p(73),y+p(6),p(73),p(37),"small",true,"center",0)
                 end
                 s:text(e.title,x,y+p(45),w,p(48),"body",true)
                 y=y+p(101)
                 s:rule(y)
             end
-            if n>5 then s:text(n.." events today",x,y+p(6),w,p(35),"small") end
+            if n>5 then s:text(tr("cal.count",{n=n}),x,y+p(6),w,p(35),"small") end
         end
     end
     local bottom=s.h-p(69)
     s:rule(bottom,p(2))
-    local status=mode=="tasks" and "Open Tasks to sync" or "Open Calendar to sync"
+    local status=mode=="tasks" and tr("task.open") or tr("cal.open")
     if sheet then
-        status=(stale and "Last sync  " or "Synced  ")..(sheet.day==day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,now)
+        status=tr(stale and "sync.last" or "sync.at",{time=(sheet.day==day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,now)})
     end
-    if sheet and sheet.crowded then status=status.."  ·  Limited view" end
+    if sheet and sheet.crowded then status=status.."  ·  "..tr("sync.limit") end
     s:text(status,x,bottom+p(7),w,p(47),"small",false,"left")
     return s
 end

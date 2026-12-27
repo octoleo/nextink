@@ -1,0 +1,703 @@
+app.tasks	Tareas
+app.cal	Calendario
+app.notes	Notas
+app.files	Archivos
+app.mail	Correo
+app.talk	Chat
+app.menu	Apps
+app.all	Apps de Nextink
+app.account	Cuenta
+app.chats	Chats
+app.widgets	Widgets y reposo
+app.lock	Cuenta y bloqueo
+ui.back	Volver
+ui.prev	Anterior
+ui.next	Siguiente
+ui.more	Más
+ui.page	Pág. {n}
+ui.refresh	Actualizar
+ui.retry	Reintentar
+ui.cancel	Cancelar
+ui.apply	Aplicar
+ui.save	Guardar
+ui.editing	Seguir editando
+ui.edit	Editar
+ui.delete	Eliminar
+ui.discard	Descartar
+ui.remove	Quitar
+ui.title	Título
+ui.text	Texto
+ui.keep	Conservar texto
+ui.exit	Salir
+ui.readonly	Solo lectura
+ui.readhere	Solo lectura aquí
+ui.keyboard	Teclado no disponible.
+ui.unsupported	[Texto no compatible]
+ui.check	Comprobando…
+ui.removing	Quitando…
+ui.saving	Guardando…
+ui.sending	Enviando…
+ui.unconfirmed	Sin confirmar
+ui.kept	No se quitó
+ui.unsaved	Sin guardar
+ui.denied	No permitido
+ui.na	No disponible
+ui.slow	Límite alcanzado
+ui.updating	Actualizando…
+ui.pending	Pendiente
+ui.reply	Responder
+ui.send	Enviar
+auth.domain	Escribe tu dominio de Nextcloud
+auth.https	HTTPS se añade automáticamente.
+auth.address	Dirección de Nextcloud
+auth.intro	Conecta tu Xteink a Nextcloud
+auth.example	Ej.   cloud.example.com/nextcloud
+auth.stay	Mantener la sesión en el lector
+auth.kept	Se guardará el acceso a Nextcloud.
+auth.once	Vuelve a entrar al desbloquear o reabrir la app.
+auth.qr	Mostrar QR
+auth.code	Mostrar código QR
+auth.tip	Escanea con el móvil y autoriza en el navegador. El lector no recibe tu contraseña.
+auth.scan	Escanea con el móvil
+auth.approve	Entra en Nextcloud en el navegador y autoriza a Nextink.
+auth.wait	Esperando permiso · quedan {n} min
+auth.new	Otro código
+auth.remember	Mantener sesión
+auth.locked	Bloqueo activo. Ajusta la privacidad en Widgets y reposo.
+auth.anyone	Cualquiera con el lector puede abrir esta cuenta.
+auth.local	Al bloquear o salir se cierra la sesión.
+auth.previews	Vista previa de mensajes
+auth.lost	Si pierdes el lector, revoca el acceso en Seguridad de Nextcloud.
+auth.out	Cerrar sesión
+auth.confirm	¿Cerrar sesión?
+auth.erase	Se borrarán la sesión, la caché y los borradores y se revocará la clave de la app. Los archivos copiados seguirán en la tarjeta.
+auth.failed	No se puede acceder
+auth.card	El lector no puede leer la sesión de la tarjeta. Bórrala y vuelve a vincularlo.
+auth.remove	Borrar sesión guardada
+auth.pair	Usa otro código QR para conectar.
+auth.expired	Sesión caducada. Escanea otro código.
+auth.revoke	No se borró la sesión. Revoca el acceso en Seguridad de Nextcloud y comprueba la tarjeta.
+auth.removed	Sesión borrada. Revisa los dispositivos en Seguridad de Nextcloud.
+auth.leaving	Cerrando sesión…
+auth.detach	Desvinculando el lector de Nextcloud.
+auth.done	Sesión cerrada.
+auth.here	Sesión local cerrada. Revoca Nextink en Seguridad de Nextcloud.
+auth.check	Comprueba la tarjeta y revoca Nextink en Seguridad de Nextcloud.
+auth.invalid	Revisa dominio, puerto y carpeta. Prueba cloud.example.com.
+auth.fetch	Obteniendo código…
+auth.unsafe	Enlace no fiable. Revisa la dirección HTTPS.
+auth.long	Enlace demasiado largo para un código QR.
+auth.old	Código caducado. Pulsa Mostrar código QR.
+auth.network	Esperando red. Reintentando…
+auth.bad	Respuesta no válida. Revisa la dirección de Nextcloud.
+auth.open	Abriendo chats…
+auth.no_talk	Talk no disponible
+auth.talk	Necesitas Nextcloud Talk con conversation-v4 y chat-v2.
+auth.temp	Sesión no guardada. Solo esta vez.
+cache.ask	¿Vaciar caché?
+cache.info	Borra los chats, calendario, tareas y vistas de widgets en caché. Se conservan la sesión y las descargas.
+cache.clear	Vaciar caché
+cache.done	Caché vaciada.
+card.check	Comprueba la tarjeta de memoria.
+file.read	Leer
+file.fonts	Fuentes
+cal.updates	Novedades
+cal.month	Mes
+cal.week	Semana
+cal.day	Día
+net.wifi	Revisa el wifi del lector.
+net.tls	Revisa dirección, wifi y certificado HTTPS.
+net.timeout	Tiempo agotado. Revisa el wifi.
+net.busy	Red ocupada. Reinténtalo.
+net.host	Revisa la dirección y reinténtalo.
+net.ram	Falta memoria para la respuesta.
+net.big	Demasiados datos para el lector.
+net.reject	El servidor rechazó la solicitud.
+net.expired	La sesión ya no es válida.
+net.denied	Acceso denegado.
+net.path	Revisa dirección y carpeta de instalación.
+net.chat	El servidor no admite este chat.
+net.other	Hay otra sesión activa. Inténtalo más tarde.
+net.lobby	Conversación en sala de espera.
+net.short	Acorta el mensaje y reinténtalo.
+net.version	El servidor requiere una versión más nueva.
+net.wait	Demasiadas solicitudes. Espera y reintenta.
+net.down	Servidor no disponible o en mantenimiento.
+net.clock	Sincroniza el reloj antes de usar HTTPS.
+net.redirect	Redirección bloqueada. Introduce la dirección HTTPS final.
+net.http	El servidor devolvió HTTP {code}.
+net.invalid	Respuesta inesperada. Revisa la dirección de Nextcloud.
+net.retry	Servidor ocupado. Reintentando…
+net.cloud	Reconectando a Nextcloud…
+net.rejoin	Reconectando al wifi…
+net.connect	Reconectando…
+net.ready	Wifi conectado
+net.waiting	Esperando wifi
+net.hold	Nextcloud pide esperar. Se reintentará automáticamente.
+net.saved	Conectando a la red guardada. Los chats aparecerán al conectar.
+net.secure	Falló la conexión segura. Se reintentará automáticamente.
+net.reply	Esperando a Nextcloud. Se reintentará automáticamente.
+net.loading	Cargando chats…
+net.delay	Reintento en {n} s
+net.attempt	Intento {n}
+net.settings	Ajustes de wifi
+net.check	Revisa el wifi en los ajustes del lector.
+net.join	Conectando al wifi…
+net.start	Conectando…
+net.sync	Sincroniz.
+chat.too_many	Demasiados chats para mostrar.
+card.update	No se pudo guardar. Revisa la tarjeta.
+group.wait	Entrando al grupo…
+group.error	No se pudo entrar
+group.back	Volver a grupos
+group.ask	¿Unirte a este grupo?
+group.join	Unirse
+group.pass	Contraseña del grupo
+group.label	Grupo
+group.dm	Mensaje directo
+group.need	Se necesita contraseña
+group.find	Buscar grupos
+group.public	Grupos abiertos
+group.empty	Sin grupos abiertos
+chat.empty	Aún no hay chats
+chat.hint	Aquí verás tus chats de Talk.
+chat.total.one	{n} chat
+chat.total.other	{n} chats
+chat.apps	Apps
+chat.tab	Chats
+chat.saved	Chats guardados · comprobando
+chat.offline	Chats guardados · sin conexión
+chat.check	Guardado · comprobando
+chat.unread	Sin leer en chats · {n}
+chat.first	Más recientes primero
+chat.earlier	Mensajes anteriores
+chat.new	Nuevos {n}
+chat.latest	Últimos
+chat.wait	Esperando mensajes…
+chat.load	Cargando mensajes…
+chat.none	Aún no hay mensajes
+chat.newer	Más nuevos
+chat.cont	Continuar
+chat.older	Anteriores
+chat.start	Inicio del chat
+chat.readonly	Chat de solo lectura
+chat.sending	Enviando mensaje…
+chat.write	Escribir respuesta
+chat.draft	Escribir respuesta…
+chat.compose	Escribe un mensaje
+chat.keep	Guardar borrador
+chat.long	Demasiado texto para el lector.
+chat.denied	Lectura denegada.
+chat.na	Chat no disponible
+chat.back	Volver a los chats
+chat.begin	No hay mensajes anteriores.
+chat.review	Revisa el chat antes de reenviar.
+chat.ok	Entrega confirmada.
+chat.ask	¿Enviar otra vez?
+chat.resend	Reenviar
+chat.verify	Revisar chat
+chat.no_post	No puedes enviar mensajes.
+chat.close	Volver al chat
+chat.phone	Abrir en el móvil
+chat.no_qr	No se pudo crear el código QR.
+chat.reactions	Reacciones
+media.audio	Audio
+media.video	Vídeo
+media.image	Imagen
+media.file	Archivo
+chat.deleted	[Mensaje eliminado]
+chat.call	[Llamada]
+chat.item	[Elemento]
+chat.change	[Chat actualizado]
+chat.other	[Mensaje sin texto]
+chat.room	Conversación
+chat.me	Tú
+chat.who	Participante
+chat.omit	[Texto no compatible]
+chat.react	Reacción
+chat.read	Leído
+chat.sent	Enviado
+chat.unseen	Sin leer
+chat.icon	[Emoji]
+chat.tail	(cont.)
+lock.retry	Reintenta en {n} s.
+lock.reset	Bloqueo ilegible. Restablécelo y vuelve a entrar.
+lock.enter	Introduce el PIN o contraseña
+lock.wait	Incorrecto. Espera {n} s.
+lock.wrong	PIN o contraseña incorrectos.
+lock.fail	No se puede leer el bloqueo.
+lock.new	Nuevo PIN o clave (mín. 6 caracteres)
+lock.short	Usa al menos seis caracteres.
+lock.repeat	Confirma el PIN o la contraseña
+lock.mismatch	No coinciden. Inténtalo de nuevo.
+lock.enabled	Bloqueo activado.
+lock.save	No se guardó el bloqueo.
+lock.ask	¿Restablecer el bloqueo?
+lock.info	Borra la sesión, la caché y las vistas previas. Los datos de Nextcloud y las copias en la tarjeta se conservan.
+lock.out	Restablecer y salir
+lock.card	Error al restablecer. Revisa la tarjeta.
+lock.done	Restablecido. Revoca el acceso anterior en Seguridad de Nextcloud.
+lock.off	Bloqueo desactivado. Caché vaciada.
+lock.disk	Bloqueo desactivado. Revisa el almacenamiento.
+lock.change	No se pudo cambiar el bloqueo.
+lock.locked	App bloqueada
+lock.tip	Usa tu PIN o contraseña de Nextink.
+lock.open	Desbloquear
+lock.forgot	¿Olvidaste el PIN o la contraseña?
+app.exit	Salir de Nextink
+lock.title	Bloqueo
+lock.on	Bloqueo activo
+lock.disabled	Bloqueo inactivo
+lock.rule	Pide un PIN o contraseña de al menos 6 caracteres al abrir Nextink.
+lock.edit	Cambiar PIN o contraseña
+lock.set	Definir PIN o contraseña
+lock.stop	Desactivar bloqueo
+lock.now	Bloquear ahora
+lock.sleep	Bloquear y suspender
+lock.privacy	Widgets y reposo tienen ajustes de privacidad propios.
+mon.1	Enero
+mon.2	Febrero
+mon.3	Marzo
+mon.4	Abril
+mon.5	Mayo
+mon.6	Junio
+mon.7	Julio
+mon.8	Agosto
+mon.9	Septiembre
+mon.10	Octubre
+mon.11	Noviembre
+mon.12	Diciembre
+abbr.1	ene
+abbr.2	feb
+abbr.3	mar
+abbr.4	abr
+abbr.5	may
+abbr.6	jun
+abbr.7	jul
+abbr.8	ago
+abbr.9	sep
+abbr.10	oct
+abbr.11	nov
+abbr.12	dic
+week.1	Lun
+week.2	Mar
+week.3	Mié
+week.4	Jue
+week.5	Vie
+week.6	Sáb
+week.7	Dom
+date.title	{m} de {y}
+date.short	{d} {m}
+date.name	{w}, {date}
+date.year	{date} {y}
+date.range	{d} – {last} {m}
+time.am	a. m.
+time.pm	p. m.
+time.format	{time} {period}
+time.ongoing	En curso
+time.all	Todo el día
+time.night	Nocturno
+time.now	Ahora
+time.today	Hoy
+time.tomorrow	Mañana
+time.minus	− 1 min
+time.plus	+ 1 min
+time.five	5 min
+time.quarter	15 min
+time.hour	1 hora
+time.week	Esta semana
+time.month	Este mes
+time.clock	Sincroniza el reloj
+time.sync	Sincroniza primero el reloj.
+cal.denied	Acceso denegado al calendario. Revisa la cuenta.
+cal.dav	CalDAV no disponible en esta dirección.
+cal.large	Calendario demasiado grande.
+net.later	Servidor ocupado. Se reintentará luego.
+net.offline	Wifi desconectado. Reintentando…
+cal.retry	Sin acceso al calendario. Reintentando…
+cal.invalid	Respuesta del calendario ilegible.
+cal.missing	No hay calendarios de eventos.
+cal.show	Elige un calendario que mostrar.
+cal.partial	Faltan algunos calendarios.
+face.save	No se guardó la vista previa.
+cal.fewer	Resultado parcial. Elige menos calendarios.
+cal.one	Elige al menos un calendario.
+face.disk	Revisa el espacio y actualiza las vistas previas.
+cal.remind	Aviso
+cal.invitation	Invitación
+cal.current	Todo al día
+cal.free	Sin más eventos esta semana
+ui.extra	{n} más
+cal.none	Sin eventos
+cal.empty	Hoy no hay eventos
+cal.count	{n} eventos hoy
+task.open	Abre Tareas para sincronizar
+cal.open	Abre Calendario para sincronizar
+sync.last	Última sincronización {time}
+sync.at	Sincronizado {time}
+sync.limit	Vista parcial
+cal.yes	Asistiré
+cal.no	Rechazada
+cal.maybe	Quizás
+cal.needed	Falta responder
+cal.load	Cargando eventos…
+cal.na	Calendario no disponible
+cal.add_hint	Usa + Evento para planificar.
+sync.saved	Guardado {time}
+cal.refresh	Actualizando calendario…
+sync.check	Comprobando
+cal.invite.one	{n} invitación · Responder
+cal.invite.other	{n} invitaciones · Responder
+cal.select	Elige una fecha para ver eventos
+cal.add	+ Evento
+cal.lists	Listas
+cal.menu	Menú del calendario
+cal.choose	Elegir calendarios
+cal.back	Volver al calendario
+cal.invites	Invitaciones
+cal.await	Pendiente de respuesta
+cal.clear	No hay invitaciones pendientes
+cal.alert	Aviso recibido
+cal.upcoming	Próximos eventos
+cal.no_next	Sin próximos eventos
+event.title	Título del evento
+event.place	Lugar
+event.name	Escribe un título.
+event.choose	Elige un calendario.
+event.year	Elige fechas a menos de un año.
+event.denied	Sin permiso para modificar el evento.
+event.gone	Evento eliminado.
+event.replied	Respuesta guardada.
+event.saved	Evento guardado.
+event.read	Calendario de solo lectura.
+event.reply_nc	Responde en Nextcloud.
+event.edit_nc	Edita en Nextcloud.
+event.occ	Editar esta fecha
+event.edit	Editar evento
+event.new	Nuevo evento
+event.hint	Escribe un título
+event.start	Inicio
+event.until	Hasta
+event.end	Fin
+event.time	Hora
+event.where	Añadir lugar
+event.notes	Añadir notas
+event.incl	Incluye el último día
+event.zone	Hora del lector
+event.refresh	Actualizar calendario
+event.save	Guardar evento
+event.from	Hora de inicio
+event.to	Hora de fin
+event.hour	Hora · formato de 24 h
+event.min	Minuto
+event.use	Usar {time}
+event.type	Evento
+event.blank	Evento sin título
+event.repeat	Se repite
+event.host	De {name}
+event.answer	Tu respuesta
+event.earlier	Antes
+event.rsvp	Responder
+event.update	Cambiar respuesta
+event.series	Tu respuesta se aplica a toda la serie.
+event.single	Solo cambia esta fecha.
+event.manage	Gestiona la reunión en Nextcloud.
+event.ro	Calendario de solo lectura
+event.deleting	Eliminando evento…
+event.sending	Enviando respuesta…
+event.saving	Guardando evento…
+event.first	Fecha de inicio
+event.last	Fecha de fin
+event.today	Elegir hoy
+event.calendar	Guardar en calendario
+event.accept	Aceptar
+event.decline	Rechazar
+event.all	Responde a toda la serie.
+event.owner	Se enviará al organizador.
+event.drop	¿Descartar cambios?
+event.unsaved	Cambios sin guardar.
+event.discard	Descartar cambios
+event.send	¿Enviar respuesta?
+event.delete_one	¿Eliminar esta fecha?
+event.delete	¿Eliminar evento?
+event.organizer	el organizador
+event.confirm	¿Enviar «{reply}» a {name}?
+event.confirm_all	¿Enviar «{reply}» a {name} para toda la serie?
+event.only	Solo se quitará esta fecha de «{cal}».
+event.everywhere	Se borrará de «{cal}» en todos tus dispositivos.
+event.send_now	Enviar respuesta
+mail.from	De {name}
+mail.to	Para {name}
+home.off	Sin conexión
+task.tip	Marca para completar
+face.login	Activa Mantener sesión primero.
+face.partial	Algunos widgets no se actualizaron.
+face.updated	Vista del calendario al día.
+face.retry	Revisa el espacio y reintenta.
+face.error	Error. Actualiza el calendario.
+face.first	Actualiza primero el calendario.
+face.sync	Actualizando tareas…
+face.tasks	Vista de tareas al día.
+face.open	Abre Tareas para actualizar la vista.
+home.same	Inicio sin cambios.
+home.na	Inicio no disponible.
+face.restore	Pantalla de reposo anterior restaurada.
+face.local	Solo datos guardados.
+face.power	Más consultas gastan más batería.
+face.old	Revisa el espacio y borra vistas antiguas.
+face.stuck	No se borraron las vistas anteriores.
+face.clear	Widgets borrados.
+face.remain	Quedaron algunos widgets.
+face.back	Volver a reposo
+face.sleep	Pantallas de reposo
+face.lock	Mostrar al bloquear
+face.wifi	Consultar Nextcloud por wifi
+face.off	No
+face.timer	Se consulta al despertar si hay batería y wifi. Más consultas gastan más batería.
+face.preview	Vista previa
+face.reset	Restaurar reposo anterior
+face.set	Usar en reposo
+face.desk	Mostrar widgets de escritorio
+face.events	Mostrar títulos de eventos fuera de la app
+face.titles	Mostrar títulos de tareas fuera de la app
+face.private	Visibles sin PIN. Los títulos privados se ocultan.
+face.refresh	Actualizar vistas previas
+face.stay	Activa Mantener sesión para actualizar el calendario al salir.
+home.live	Inicio en vivo
+home.restore	Restaurar inicio del sistema
+home.set	Usar como inicio del sistema
+home.back	Pulsa Volver para ver el calendario.
+face.busy	Ocupado
+face.change	Cambio
+face.add	Añadido
+face.remove	Eliminado
+face.gone	El evento ya no figura
+face.alert	Aviso del calendario
+face.in	En {n} min
+home.updates	Novedades del calendario
+home.check	Consultando calendario…
+home.open	Abre Nextink para conectar
+home.clock	Revisa la hora
+home.done	Inicio anterior restaurado.
+home.retry	Sin conexión. Reintento automático.
+home.cloud	Consultando Nextcloud…
+home.login	Mantén la sesión para recibir cambios.
+home.shelf	Estante
+tile.next	Próximo evento
+tile.free	Libre
+tile.empty	Sin planes
+tile.done	Sin más eventos
+tile.soon	Pronto
+tile.now	Al día
+tile.tasks	Tareas de hoy
+tile.left	Quedan {n}
+app.clip	Recorte para Nextink
+task.private	Tarea privada
+task.total.one	Queda {n} tarea
+task.total.other	Quedan {n} tareas
+task.range	Con inicio o vencimiento hasta hoy
+task.all_late	Todas vencidas
+task.late	Vencidas {n}
+task.done	Todo listo por hoy
+task.check	Consultando tareas…
+task.wait	Sin tareas pendientes
+task.show	Abre Tareas para ver los títulos.
+task.more	{n} más en Tareas
+task.denied	Acceso a tareas denegado.
+task.large	Lista de tareas demasiado grande.
+task.retry	No se cargaron las tareas. Actualiza.
+task.invalid	Datos de tareas ilegibles.
+task.all	Pendientes
+task.lists	Todas las listas
+task.empty	Sin tareas abiertas
+task.na	Tareas no disponibles
+task.first	Crea tu primera lista de tareas.
+task.hint	Pulsa + Tarea para añadir una.
+task.undo	Deshacer
+task.add_list	+ Lista
+task.add	+ Tarea
+task.new	Nueva tarea
+task.name	Tarea
+task.title	Escribe un título
+task.due	Vencimiento
+task.pick	Elegir
+task.list	Lista de tareas
+task.create	Añadir tarea
+task.choose	Elegir lista
+task.back	Volver a la tarea
+task.when	Vence  {date}
+task.begins	Inicio  {date}
+task.no_date	Sin fecha límite
+task.finish	Completar
+task.drop	¿Descartar la tarea?
+task.ask	¿Crear lista de tareas?
+task.make_list	Crear lista
+task.partial	Vista parcial. Revisa Nextcloud.
+task.no_list	No se puede crear la lista ahora.
+task.ro	Tarea de solo lectura.
+task.cannot	No se puede crear la tarea ahora.
+task.sync	Guardado. Sincronizando tareas…
+task.complete	Tarea completada.
+task.added	Tarea añadida.
+task.reopen	Tarea reabierta.
+task.edit_nc	Actualiza la tarea en Nextcloud.
+task.conflict	Tarea modificada en otro lugar. Actualizando…
+task.list_ro	Lista de solo lectura.
+task.failed	No se guardó la tarea.
+task.again	No se guardó. Reintenta.
+task.gone	Tarea eliminada en otro lugar.
+task.load	No se pudo abrir. Reintenta.
+task.finish_nc	Completa la tarea en Nextcloud.
+task.key	Título de tarea
+task.blank	Tarea sin título
+task.local	{time} local
+task.over	Vencida · {date}
+task.start	Inicio · {date}
+note.find	Buscar · {q}
+note.search	Buscar nota
+note.clips	Recortes · {n}
+note.star	Favorita
+note.none	Sin título
+note.loading	Cargando notas…
+note.empty	Sin resultados
+note.no_notes	Aún no hay notas
+note.more	Pulsa Más para buscar en la página siguiente.
+note.clear	Pulsa Volver para borrar la búsqueda.
+note.hint	Pulsa + Nota para empezar.
+note.check	Consultando notas…
+note.partial	Selección de notas.
+note.back	Volver a notas anteriores
+note.total.one	{n} nota
+note.total.other	{n} notas
+note.add	+ Nota
+note.excerpts	Recortes de lectura
+note.here	De este lector
+note.cut	El lector acortó el recorte.
+note.remove	¿Quitar el recorte?
+note.keep	Conservar
+note.blank	(Nota vacía)
+note.edit	Editar nota
+note.new	Nueva nota
+note.first	Usar primera línea
+note.write	Escribe una nota…
+note.append	+ Añadir texto
+note.cat	Categoría · {cat}
+note.select	Elegir categoría
+note.save	Guardar nota
+note.changed	Nota cambiada en otro lugar
+note.unclear	Guardado sin confirmar
+note.make	Hacer copia
+note.list	Revisar lista
+note.denied	Sin acceso a Notas.
+note.large	Nota o lista demasiado grande.
+note.open	Abriendo nota…
+note.limit	Edición hasta 24 KB.
+note.text	Texto de la nota
+note.bad	Recorte ilegible.
+note.need_text	Primero escribe algo.
+note.need_title	Pon un título a la nota.
+note.server	La nota cambió en Nextcloud.
+note.saved	Guardada en Nextcloud.
+note.reading	Lectura
+note.ask	¿Guardar el recorte en {name}?
+note.removed	Recorte eliminado.
+note.held	No se quitó el recorte.
+note.query	Buscar nota o categoría
+note.title	Título de la nota
+note.category	Categoría
+note.simple	Usa un nombre sencillo.
+note.other	Guarda como nota aparte.
+note.copy	(copia)
+mail.unknown	Remitente desconocido
+mail.denied	Sin acceso al correo.
+mail.blank	(Sin asunto)
+mail.read	Abriendo correo…
+mail.no_text	Sin texto legible.
+mail.reply_nc	Responde en Nextcloud Mail.
+mail.accounts	Cuentas de correo
+mail.back	Volver a entrada
+mail.inbox	Entrada
+mail.loading	Consultando correo…
+mail.empty	Bandeja vacía
+mail.plain	Solo texto · Sin imágenes externas
+mail.sent	Respuesta enviada.
+mail.later	Espera antes de reintentar.
+mail.drop	¿Descartar respuesta?
+mail.pending	Entrega sin confirmar
+mail.return	Volver al correo
+mail.review	Revisar respuesta
+mail.write	Escribir
+mail.single	Texto plano · Un destinatario
+file.append	Añadir texto
+file.edit	Editar texto
+file.large	El archivo superaría los 64 KB.
+file.opening	Abriendo archivo…
+file.over	El texto supera los 128 KB.
+file.folder_name	Nombre de la carpeta
+file.name	Nombre del archivo (.md por defecto)
+file.simple	Usa un nombre más sencillo.
+file.shorter	Usa un nombre más corto.
+file.creating	Creando carpeta…
+file.used	Nombre en uso.
+file.separate	Guarda como archivo aparte.
+file.shorten	Reduce el archivo a 64 KB.
+file.new_in	Crear en Archivos
+file.into	Crear en {folder}
+file.new_text	Nuevo archivo de texto
+file.new_folder	Nueva carpeta
+file.back	Volver a Archivos
+file.keep	¿Conservar ambas versiones?
+file.save_as	Guardar como…
+file.drop	¿Descartar texto sin guardar?
+file.new	Nuevo archivo
+file.text	Archivo de texto
+file.empty	Archivo vacío
+file.page	Editar
+file.more	+ Texto
+file.dirty	Cambios sin guardar
+file.unknown	Nombre desconocido
+file.no_size	Tamaño desconocido
+file.kb	{n} KB
+file.mb	{n} MB
+file.no_card	No se puede leer la tarjeta.
+file.path	Revisa la ruta de la carpeta.
+file.init	Creando la carpeta Nextink…
+file.denied	Sin acceso a esta carpeta.
+file.unreadable	No se puede leer la carpeta.
+file.saved_nc	Guardado en Nextcloud.
+file.no_files	No se encuentran tus archivos de Nextcloud.
+file.book	Libro
+file.font	Fuente
+file.here	En este lector
+file.keep_here	Guardar en este lector
+file.cancel	Cancelar descarga
+file.copying	Copiando…
+file.install	Instalar
+file.limit	Supera el límite de 128 MB.
+file.saved_books	Libros guardados
+file.up	Subir
+file.folder	Carpeta
+file.saved	Guardado
+file.checking	Comprobando archivos…
+file.no_books	No hay libros guardados
+file.unsupported	No hay archivos compatibles
+file.books	Libros
+file.add	+ Nuevo
+file.available	Disponible en este lector
+transfer.cancelled	Descarga cancelada.
+transfer.no_card	No hay tarjeta de memoria disponible.
+transfer.again	Intenta instalar de nuevo.
+transfer.saved	Guardado en {folder}.
+transfer.copy	Copiando  {n} %
+transfer.progress	Descargando  {part} / {total}
+transfer.downloading	Descargando…
+transfer.destination	Copiando a {folder}…
+transfer.open	Abre {folder} en el lector.
+chat.total.few	{n} chats
+chat.total.many	{n} chats
+task.total.few	Quedan {n} tareas
+task.total.many	Quedan {n} tareas
+note.total.few	{n} notas
+note.total.many	{n} notas
+cal.invite.few	{n} invitaciones · Responder
+cal.invite.many	{n} invitaciones · Responder
