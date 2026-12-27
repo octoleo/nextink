@@ -1,6 +1,7 @@
 local trn = require("lib.locale").count
 local tr = require("lib.locale").t
 local Canvas = require("lib.canvas")
+local version = require("lib.api").VERSION
 local Talk = require("lib.talk")
 local Icons = require("lib.icons")
 local Transcript = require("lib.transcript")
@@ -43,6 +44,7 @@ end
 
 function pages.setup(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
+    s:text(version, x+w-p(98), s.top+p(8), p(98), p(40), "compact", false, "right")
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(17), {w = p(150), h = p(150)}) end
     s:center("Nextink", p(163), p(68), "brand", true)
     s:center(tr("auth.intro"), p(232), p(44), "meta")
@@ -104,7 +106,7 @@ end
 
 function pages.account(s, a)
     local p, x, w = s.p, s.x, s.inner
-    s:header(tr("app.account"), nil, true)
+    s:header(tr("app.account"), nil, true, version)
     s:text(Talk.line(a.account.name), x, p(97), w, p(55), "chat", true)
     s:text(a.account.base:sub(9), x, p(153), w, p(63), "meta", false, nil, nil, true)
     s:rule(p(234))

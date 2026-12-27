@@ -12,6 +12,8 @@ Nextink 0.5.0 targets **X4 Pro, X4 Classic, NEO and X6** running Gancao (Licoric
 
 The interface follows the reader's system language. The package includes English, 简体中文 (Simplified Chinese), 繁體中文 (Traditional Chinese), Русский, Français, Nederlands, Deutsch, 日本語, Español, Italiano and Svenska. Other languages fall back to English. Change the language in the reader settings and reopen Nextink. Open Calendar and Tasks to refresh saved previews. Your account stays paired. Keyboard layouts and fonts depend on the firmware.
 
+The sign-in screen and **Account** show the installed Nextink version in the upper-right corner. You can check a pushed update without signing out.
+
 ## Getting started
 
 1. Open **Nextink** on a reader with Wi-Fi configured. Upgrading from NextChat keeps the same XTApp identity and saved-login format. Install over the existing app to keep your settings. Uninstalling it deletes its private storage.

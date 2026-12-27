@@ -177,6 +177,16 @@ class Interaction(unittest.TestCase):
                     self.assertEqual(r.app.panel.page, b"pick")
                     r.assert_bounds()
 
+    def test_installed_version_is_visible_before_and_after_sign_in(self):
+        version = json.loads((ROOT / "manifest.json").read_text())["version"]
+        for lang in LANGUAGES:
+            with self.subTest(language=lang):
+                self.assertIn(version, labels(Reader(locale=lang)))
+                r, go = signed_in(lang, touch=False)
+                go("account")
+                self.assertIn(version, labels(r))
+                r.assert_bounds()
+
     def test_calendar_widgets_and_sleep(self):
         for lang in LANGUAGES:
             with self.subTest(language=lang):

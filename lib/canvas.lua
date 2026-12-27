@@ -115,7 +115,7 @@ function C:check(id, text, y, checked)
     self:text(text, x + p(43), y, self.inner - p(43), p(58), "meta", true)
 end
 
-function C:header(text, action, back)
+function C:header(text, action, back, detail)
     local p, x, y, w = self.p, self.x, self.top, self.inner
     local offset = 0
     if back then
@@ -129,7 +129,7 @@ function C:header(text, action, back)
         self:add("image", self.icon, x - p(5), y + p(10), {w = p(54), h = p(54)})
         offset = p(59)
     end
-    self:text(text, x + offset, y, w - offset - (action and p(61) or 0), p(75), "title", true)
+    self:text(text, x + offset, y, w - offset - (action and p(61) or detail and p(106) or 0), p(75), "title", true)
     if action then
         local mx = x + w - p(47)
         local selected = self:hit(action, mx - p(7), y + p(7), p(63), p(60))
@@ -138,6 +138,8 @@ function C:header(text, action, back)
             local yy = y + p(26 + 11 * i)
             self:line(mx + p(7), yy, mx + p(44), yy, p(4), selected and 0 or 15)
         end
+    elseif detail then
+        self:text(detail, x+w-p(98), y, p(98), p(75), "small", false, "right")
     end
     self:rule(y + p(76), p(3))
 end

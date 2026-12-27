@@ -5,7 +5,8 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "Nextink/0.5.0 (Xteink reader)"
+M.VERSION = "0.5.0"
+local USER_AGENT = "Nextink/" .. M.VERSION .. " (Xteink reader)"
 
 local function cloud(ctx,account,op,o)
     -- A client never follows a response URL with its app password. Only

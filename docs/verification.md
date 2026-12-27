@@ -8,7 +8,7 @@ The suite covers login origin checks, custom installation paths, approval and ex
 
 ## Version 0.5.0
 
-The localization tests run the production Lua with 11 reader languages at all four target profiles. They check QR sign-in, touch and direction-key navigation, the Apps menu, Notes, task entry, the date picker and untranslated user content. Calendar tests check localized actions, desktop timelines and a private event appearing as a translated busy slot on the sleep screen. Separate checks enforce the 32 KiB language file limit, equal key sets and placeholders, input and reader action byte limits, language fallback, plural forms and date labels.
+The localization tests run the production Lua with 11 reader languages at all four target profiles. They compare the version on sign-in and Account against the package manifest. They check QR sign-in, touch and direction-key navigation, the Apps menu, Notes, task entry, the date picker and untranslated user content. Calendar tests check localized actions, desktop timelines and a private event appearing as a translated busy slot on the sleep screen. Separate checks enforce the 32 KiB language file limit, equal key sets and placeholders, input and reader action byte limits, language fallback, plural forms and date labels.
 
 To add a language, copy `lang/en.tsv` and `data/guide.en.json`, use the matching XTApp locale tag and translate the values. Preserve placeholders in the TSV. Longer guidance is loaded on demand without interpolation. Declare the guide in `manifest.json`, add app, reader action and widget names, then update `tests/test_localization.py`. Keep server paths, protocols, user titles and folder names unchanged.
 
