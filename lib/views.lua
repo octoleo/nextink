@@ -24,7 +24,13 @@ local function editor(s, a)
     s:header(address and tr("auth.address") or a.room.name, nil, true)
     if address then
         domainPrompt(s, p(96))
-        s:text(tr("auth.example"), x, p(175), w, p(60), "small", false, nil, nil, true)
+        -- NEO leaves less room above the keyboard than X4 Pro or X6.
+        local hintY = p(167)
+        local room = math.min(p(60), fieldY - hintY - p(9))
+        if room >= s.f.small.line_height then
+            s:text(tr("auth.example"), x, hintY, w, room, "small", false, nil, nil,
+                room >= 2 * s.f.small.line_height + p(3))
+        end
     else
         local top = a.messages[1]
         if top then

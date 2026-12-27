@@ -177,6 +177,28 @@ class Interaction(unittest.TestCase):
                     self.assertEqual(r.app.panel.page, b"pick")
                     r.assert_bounds()
 
+    def test_address_example_stays_between_prompt_and_keyboard_field(self):
+        for lang in LANGUAGES:
+            for name, (touch, screen) in PROFILES.items():
+                if not touch:
+                    continue
+                with self.subTest(language=lang, profile=name):
+                    r = Reader(touch=True, locale=lang, screen=screen)
+                    if name == "NEO":
+                        # Studio reserves extra space above the visible keys.
+                        r.g.host.input.keyboard_h = 394
+                    r.tap("address")
+                    r.assert_bounds()
+                    ops = list(r.app.frame.ops.values())
+                    fields = {op[6].decode(): op for op in ops if op[1] == b"text_box"}
+                    hint = fields[label(lang, "auth.https")]
+                    example = fields[label(lang, "auth.example")]
+                    frame = next(op for op in ops if op[1] == b"rect")
+                    self.assertLessEqual(hint[3] + hint[5], example[3])
+                    self.assertLess(example[3] + example[5], frame[3])
+                    self.assertLessEqual(max(hit.y + hit.h for hit in r.app.frame.hits.values()),
+                                         screen[1] - r.g.host.input.keyboard_h)
+
     def test_installed_version_is_visible_before_and_after_sign_in(self):
         version = json.loads((ROOT / "manifest.json").read_text())["version"]
         for lang in LANGUAGES:
