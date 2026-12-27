@@ -15,7 +15,7 @@
     "it": "Nextink",
     "sv": "Nextink"
   },
-  "version": "0.6.1",
+  "version": "0.6.2",
   "author": "Llewellyn",
   "description": "Connect your Xteink to Nextcloud. Talk, Calendar, Tasks, Notes, Files and Mail. Optional sleep updates use Wi-Fi.",
   "entry": "index.lua",
