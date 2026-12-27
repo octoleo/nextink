@@ -10,12 +10,6 @@ local function updateState(ctx,a)
     end
     a.cal.desk=ctx.widget~=nil
 end
-local function sender(a)
-    return function(c,op,args,cb)
-        args.optional=true
-        a:fetch(c,op,args,cb)
-    end
-end
 local function setPage(a,ctx,page,focus,notice)
     a.cal.page=page
     a.focus,a.notice=focus,notice
@@ -32,18 +26,58 @@ end
 local function canSync(c)
     return c.page=="board" or c.page=="updates" or c.page=="invites"
 end
-local function persist(a,ctx)
-    local c=a.cal
-    if not a.remember or not c.data or c.data.limited then return end
-    local sheet=Faces.project(ctx,c.data,c.snapshot or Faces.read(ctx))
-    if sheet then
-        sheet.alerts=c.alerts or sheet.alerts
-        c.snapshot=sheet
-        if not Faces.save(ctx,sheet) or not Faces.publish(ctx,sheet) then
-            c.faceProblem="Could not update all widgets."
-        else c.faceProblem=nil end
-    end
+local function elapsed(ctx,since)
+    return (ctx.clock:millis()-since)&0x7fffffff
 end
+local function remaining(ctx,hold)
+    return hold and math.max(0,hold.wait-elapsed(ctx,hold.since)) or 0
+end
+local function persist(a,ctx,cal)
+    local data,account=cal.data,a.account
+    if not a.remember or not data or data.limited then return end
+    if a.saveTimer then a.saveTimer:cancel() end
+    a.saveTimer=ctx:after(20,function(c)
+        a.saveTimer=nil
+        if not a.remember or a.account~=account or cal.data~=data then return end
+        c.budget:extend()
+        local old=cal.snapshot
+        local sheet=data.reused and Faces.reuse(c,old,data.revision,data.discovered) or Faces.project(c,data,old)
+        if sheet then
+            sheet.alerts=cal.alerts or sheet.alerts
+            cal.snapshot=sheet
+            cal.faceProblem=nil
+            if not Faces.store(c,sheet,old) then
+                sheet.saved=0
+                cal.faceProblem="Could not save the preview."
+            end
+            Faces.schedule(a,c,sheet,cal)
+        end
+    end)
+end
+local function reminders(a,ctx,cal,send)
+    if not a.remember and cal.page~="updates" then return end
+    if remaining(ctx,a.alertHold)>0 or (cal.page~="updates" and cal.notified and
+        elapsed(ctx,cal.notified)<55000) then return end
+    -- This optional feed must never block a usable calendar or erase it.
+    send(ctx,"reminders",{},function(c,r)
+        if a.cal~=cal then return end
+        if r.error then
+            local pause=r.retry or (r.status==404 and 900 or 60)
+            a.alertHold={since=c.clock:millis(),wait=pause*1000}
+            return
+        end
+        a.alertHold=nil
+        cal.notified=c.clock:millis()
+        local alerts=Faces.alerts(c,r.data)
+        if not alerts then return end
+        local before=cal.alerts or cal.snapshot and cal.snapshot.alerts or {}
+        cal.alerts=alerts
+        if Faces.sameAlerts(before,alerts) then return end
+        persist(a,c,cal)
+        if cal.page=="updates" then a:render(c) end
+    end)
+end
+
 return function(Client)
 function Client:openCalendar(ctx,mode)
     self:stop()
@@ -56,45 +90,101 @@ function Client:openCalendar(ctx,mode)
     if nextEvent then mode="day" end
     local page=(mode=="updates" or mode=="settings") and mode or "board"
     self.cal={day=day,mode=modes[mode] and mode or "month",page=page,index=1,
-        invites={},counts={},tick=0,nextEvent=nextEvent,book=self.calBook,snapshot=self.remember and Faces.read(ctx)}
+        invites={},counts={},nextEvent=nextEvent,book=self.calBook,snapshot=self.remember and Faces.read(ctx)}
     self.focus,self.notice=page=="settings" and "homeToggle" or
         (page=="updates" and "refresh" or self.cal.mode=="week" and "week"..day or
         self.cal.mode=="day" and "day" or "date"..day),nil
     updateState(ctx,self)
     renderData(self)
+    local cached=Faces.present(self.cal.snapshot,t)
+    if not self.cal.data and cached then
+        self.cal.counts=cached.counts
+        self.cal.asOf=cached.minute
+    end
     if not t.valid then self.notice="Sync the reader clock first." self:render(ctx) return end
     self:syncCalendar(ctx,true)
 end
 
 function Client:calendarLater(ctx,wait)
-    local c=self.cal
-    self:later(ctx,wait or (c.page=="updates" and 60000 or 120000),function(x)
-        if self.view~="calendar" or self.cal~=c or self.job then return end
-        if canSync(c) then self:syncCalendar(x,false,true) else self:calendarLater(x,60000) end
+    local cal=self.cal
+    -- Moving between views must not replace a short recovery timer
+    -- with the normal two-minute interval.
+    if not wait and cal.retry then wait=math.max(1,remaining(ctx,cal.retry)) end
+    self:later(ctx,wait or (cal.page=="updates" and 60000 or 120000),function(c)
+        if self.view~="calendar" or self.cal~=cal then return end
+        if self.job or self.calParse or not canSync(cal) then return self:calendarLater(c,15000) end
+        self:syncCalendar(c,true,true)
     end)
 end
-function Client:syncCalendar(ctx,discover,quiet)
+
+function Client:calendarReconnect(ctx,resuming)
+    local cal=self.cal
+    if not cal or cal.writing or self.job or self.calParse or remaining(ctx,self.calHold)>0 then return true end
+    if not canSync(cal) then return false end
+    if cal.failed and not resuming then return true end
+    self:syncCalendar(ctx,true,true)
+    return true
+end
+
+function Client:syncCalendar(ctx,check,quiet)
     local cal=self.cal
     if not cal or cal.writing then return end
-    if cal.hold and ((ctx.clock:millis()-cal.since)&0x7fffffff)<cal.hold then
-        self.notice="Server busy. Retrying later."
-        self:render(ctx)
+    local clock=ctx.clock:now()
+    local first=D.window(cal.day)
+    if cal.loading and (self.job or self.calParse) and first==cal.requestFirst and clock.offset_minutes==cal.requestOffset then
+        -- A second tap or swipe joins the existing load. Cancelling it can
+        -- leave the firmware's sole HTTP slot busy for several seconds.
+        if not quiet then self:render(ctx) end
+        return
+    end
+    local pause=remaining(ctx,self.calHold)
+    if pause>0 then
+        cal.problem="Server busy. Retrying later."
+        self:calendarLater(ctx,pause)
+        if not quiet then self:render(ctx) end
         return
     end
     self:stop()
+    self.calHold=nil
+    cal.requestFirst,cal.requestOffset=first,clock.offset_minutes
     cal.loading,cal.problem=true,nil
-    cal.tick=cal.tick+1
-    if not quiet then self:render(ctx) end
-    local send=sender(self)
+    cal.waking=not ctx.device:radios().wifi_connected
+    if not quiet then
+        if not cal.data or not cal.synced or not A.contains(cal.data,cal.day,clock.offset_minutes) then
+            self:render(ctx)
+        else
+            -- Avoid two slow e-ink refreshes when a warm check takes less
+            -- than one display frame.
+            self.calFeedback=ctx:after(600,function(c)
+                self.calFeedback=nil
+                if self.cal==cal and cal.loading and canSync(cal) then self:render(c) end
+            end)
+        end
+    end
+    local send=self:calendarSender(ctx)
+    local function finish()
+        cal.loading=false
+        if self.calFeedback then self.calFeedback:cancel() self.calFeedback=nil end
+    end
     local function fail(c,message,r)
-        cal.loading,cal.problem=false,message
-        if r and (r.retry or r.status==429) then cal.hold,cal.since=(r.retry or 60)*1000,c.clock:millis() else cal.hold=nil end
-        self:render(c)
-        self:calendarLater(c,cal.hold or (r and r.temporary and 10000 or 60000))
+        finish()
+        cal.problem=message
+        cal.failed=math.min(6,(cal.failed or 0)+1)
+        local delay=60000
+        if r and (r.retry or r.status==429) then
+            delay=(r.retry or 60)*1000
+            self.calHold={wait=delay,since=c.clock:millis()}
+        elseif r and r.temporary then
+            delay=math.min(60000,2000*(1<<(cal.failed-1)))
+        end
+        cal.retry={since=c.clock:millis(),wait=delay}
+        if canSync(cal) then self:render(c) end
+        self:calendarLater(c,delay)
     end
     local function received(c,data,msg,r)
         if not data then return fail(c,msg,r) end
-        cal.loading,cal.hold=false,nil
+        finish()
+        cal.failed,cal.retry=nil,nil
         self.calCache=data
         cal.synced=D.now(c.clock:now())
         if cal.nextEvent and cal.synced then
@@ -115,26 +205,27 @@ function Client:syncCalendar(ctx,discover,quiet)
         end
         renderData(self)
         if data.limited then cal.problem=data.problem or "Partial results. Select fewer calendars." end
-        if self.remember then persist(self,c) end
         if canSync(cal) then self:render(c) end
         self:calendarLater(c)
+        persist(self,c,cal)
+        reminders(self,c,cal,send)
     end
     local function load(c,book,msg,r)
         if not book then return fail(c,msg,r) end
+        cal.waking=false
         self.calBook,cal.book=book,book
-        local function fetch(x)
-            A.load(x,self.account.base,book,cal.day,send,received)
+        if cal.page=="filters" then
+            -- A rename or new share can reorder the list mid-selection.
+            for _,b in ipairs(book.calendars) do
+                if cal.choice[b.key]==nil then cal.choice[b.key]=b.enabled end
+            end
+            self:render(c)
         end
-        if self.remember or cal.page=="updates" then
-            send(c,"reminders",{optional=true},function(cc,alerts)
-                if alerts.status==429 then return fail(cc,"Retrying after a server limit.",alerts) end
-                if not alerts.error then cal.alerts=Faces.alerts(cc,alerts.data) end
-                fetch(cc)
-            end)
-        else fetch(c) end
+        A.load(c,self.account.base,book,cal.day,send,received,
+            {previous=check and cal.data,defer=self:calendarBatch()})
     end
-    if not cal.book or discover or cal.tick%10==0 then
-        A.discover(ctx,self.account.base,self.calHidden or ctx.state.hidden,send,load)
+    if check or not cal.book then
+        A.directory(ctx,self.account,self.calHidden or ctx.state.hidden,cal.book,self.remember,send,load)
     else load(ctx,cal.book) end
 end
 
@@ -142,6 +233,7 @@ function Client:calendarGo(ctx,day,mode,focus)
     local c=self.cal
     c.day,c.mode,c.index,c.returnTo=D.clamp(day),mode or c.mode,1,nil
     c.nextEvent=nil
+    if c.loading and c.requestFirst~=D.window(c.day) then self:stop() end
     c.invites=A.invitations(c.data,c.day)
     self.focus=focus or (c.mode=="month" and "date"..c.day or c.mode=="week" and "week"..c.day or "event1")
     c.page,self.notice="board",nil
@@ -204,14 +296,19 @@ local function changeCalendar(a,ctx)
     local c=a.cal
     if not c.book then return end
     local any,hidden=false,{}
-    for i,b in ipairs(c.book.calendars) do
-        if c.choice[i] then any=true end
-        hidden[b.key]=not c.choice[i]
+    for _,b in ipairs(c.book.calendars) do
+        if c.choice[b.key] then any=true end
+        hidden[b.key]=not c.choice[b.key]
     end
     if not any then a.notice="Select at least one calendar." return a:render(ctx) end
-    for i,b in ipairs(c.book.calendars) do b.enabled=c.choice[i] end
-    c.book.revision=nil
+    a:stop()
+    if a.saveTimer then a.saveTimer:cancel() a.saveTimer=nil end
+    if a.tileTimer then a.tileTimer:cancel() a.tileTimer=nil end
+    a.published=nil
+    for _,b in ipairs(c.book.calendars) do b.enabled=c.choice[b.key] end
+    c.book.revision,c.book.tags=nil,nil
     a.calHidden=hidden
+    c.alerts,c.notified=nil,nil
     local issue
     if a.remember then
         ctx.state.hidden=hidden
@@ -281,12 +378,13 @@ function Client:calendarAction(ctx,id)
             return self:syncCalendar(ctx,true)
         end
         c.choice,c.index={},1
-        for i,b in ipairs(c.book.calendars) do c.choice[i]=b.enabled end
+        for _,b in ipairs(c.book.calendars) do c.choice[b.key]=b.enabled end
         setPage(self,ctx,"filters","cal1")
     elseif id=="apply" then changeCalendar(self,ctx)
     elseif id:match("^cal%d+$") then
         local i=(c.index-1)*7+tonumber(id:sub(4))
-        c.choice[i]=not c.choice[i]
+        local key=c.book.calendars[i].key
+        c.choice[key]=not c.choice[key]
         self.notice=nil
         self:render(ctx)
     elseif id=="add" then self:beginEvent(ctx) end

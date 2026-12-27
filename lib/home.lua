@@ -19,31 +19,41 @@ function Home.start(a,ctx)
     a.homeTarget=nil
     a.returnHome=active
     a.account=active and Session.restore(ctx) or nil
-    a.home={sheet=a.account and Faces.read(ctx) or nil,mode=panel(ctx.state.homeView),cycle=0,active=active}
+    a.home={sheet=a.account and Faces.read(ctx) or nil,mode=panel(ctx.state.homeView),active=active}
     a.view,a.focus,a.notice="home","openApp",nil
+    if a.account then a:wakeWifi(ctx) end
     a:render(ctx)
     Home.refresh(a,ctx)
 end
-function Home.refresh(a,ctx)
+function Home.refresh(a,ctx,disconnected)
     local h=a.home
-    if not h or a.job or a.view~="home" or not a.account then return end
+    if not h or a.job or a.calParse or a.view~="home" or not a.account then return end
     if h.hold and ((ctx.clock:millis()-h.since)&0x7fffffff)<h.hold then return end
-    h.cycle=h.cycle+1
-    if h.cycle%10==0 then h.book=nil end
-    local function send(c,op,args,cb)
-        args.optional=true
-        a:fetch(c,op,args,cb)
-    end
-    Live.sync(ctx,a.account,send,h.sheet,h.book,function(c,sheet,book,pause)
-        h.sheet,h.book,h.stale=sheet or h.sheet,sheet and book or nil,not sheet
-        h.hold,h.since=pause and pause*1000,c.clock:millis()
-        if sheet and (not h.published or sheet.minute-h.published.minute>=15 or
-            not Faces.same(h.published,sheet)) then
-            if Faces.publish(c,sheet) then h.published=sheet end
-        end
+    if disconnected and h.stale and a.wake then return end
+    if a.wake then a.wake:cancel() a.wake=nil end
+    local skip=h.alertWait and ((ctx.clock:millis()-h.alertSince)&0x7fffffff)<h.alertWait
+    local function show(c,sheet)
+        h.stale,h.sheet=false,sheet
         a:render(c)
-        a:later(c,math.max(60000,h.hold or 0),function(cc) Home.refresh(a,cc) end)
-    end)
+        Faces.schedule(a,c,sheet,h)
+    end
+    Live.sync(ctx,a.account,a:calendarSender(ctx),h.sheet,h.book,function(c,sheet,book,pause,alerts)
+        h.book,h.stale=book,not sheet
+        h.hold,h.since=pause and pause*1000,c.clock:millis()
+        if alerts then
+            h.alertWait=alerts.error and (alerts.retry or (alerts.status==404 and 900 or 60))*1000 or nil
+            h.alertSince=h.since
+        end
+        if sheet then
+            if h.sheet~=sheet then show(c,sheet) end
+            h.failures=nil
+        else
+            h.failures=math.min(5,(h.failures or 0)+1)
+            a:render(c)
+        end
+        local wait=h.hold or (h.failures and math.min(60000,5000*(1<<(h.failures-1))) or 60000)
+        a:later(c,wait,function(cc) Home.refresh(a,cc) end)
+    end,show,skip,a:calendarBatch())
 end
 function Home.action(a,ctx,id)
     if id=="shelf" or id=="apps" or id=="menu" then
@@ -52,8 +62,9 @@ function Home.action(a,ctx,id)
         if ctx.system:is_home() then
             ctx.system:clear_home()
             a:stop()
+            a:forgetContent()
             a.account,a.home.active,a.returnHome=nil,false,false
-            a.home.sheet,a.home.book,a.home.published=nil,nil,nil
+            a.home.sheet,a.home.book=nil,nil
             a:render(ctx)
         else
             a.homeTarget="settings"
@@ -61,7 +72,6 @@ function Home.action(a,ctx,id)
         end
     elseif id=="homeRefresh" then
         if not a.account then return Home.enter(a,ctx) end
-        a.home.book=nil
         Home.refresh(a,ctx)
     elseif id:sub(1,5)=="tile_" then
         local h=a.home
@@ -76,6 +86,7 @@ function Home.action(a,ctx,id)
 end
 function Home.enter(a,ctx)
     a:stop()
+    a:forgetContent()
     a.home,a.account=nil,nil
     if not require("lib.guard").load(a,ctx) then a:startSession(ctx) end
 end
@@ -131,7 +142,7 @@ local function updates(s,a,sheet,selected)
     local first=entries[1]
     s:text(first and first.label or "Calendar updates",x+p(20),y+p(13),w-p(40),p(38),"meta",true,nil,0)
     if first then s:text(first.time,x+w-p(212),y+p(13),p(192),p(38),"meta",false,"right",0) end
-    local text=first and first.title or (sheet and "You’re up to date" or a.account and "Checking calendar…" or "Open nextink to connect")
+    local text=first and first.title or (sheet and "You’re up to date" or a.account and "Checking calendar…" or "Open Nextink to connect")
     s:text(text,x+p(20),y+p(54),w-p(40),p(80),"chat",true,nil,0,true)
     y=p(315)
     for i=2,3 do
@@ -149,7 +160,7 @@ function Home.draw(s,a)
     local p,x,w=s.p,s.x,s.inner
     local sheet=Faces.present(h.sheet,s.now)
     local mode=panel(h.mode)
-    s:header("nextink","menu")
+    s:header("Nextink","menu")
     local day=D.today(s.now)
     local date=day and (mode=="month" and D.monthLabel(day) or mode=="week" and D.weekLabel(day) or D.label(day,true))
     s:text(date or "Check clock",x,p(85),w-p(130),p(50),"meta",true)
@@ -183,7 +194,7 @@ function Home.draw(s,a)
     local yy=s.h-p(174)
     s:button("shelf","Shelf",x,yy,span,p(60),false,"meta")
     s:button("apps","Apps",x+span+p(10),yy,span,p(60),false,"meta")
-    s:button("openApp","nextink",x+w-span,yy,span,p(60),true,"meta")
+    s:button("openApp","Nextink",x+w-span,yy,span,p(60),true,"meta")
     s:button("homeToggle",h.active and "Clear system home screen" or "Set as system home screen",x,s.h-p(90),w,p(61),false,"meta")
 end
 return Home

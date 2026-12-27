@@ -34,6 +34,10 @@ end
 -- Each request owns its callback and retry timer. Moving away invalidates
 -- both. A submitted POST is never replayed to recover a network failure.
 function Client:stop()
+    cancel(self.calFeedback)
+    cancel(self.calParse)
+    self.calFeedback,self.calParse=nil,nil
+    if self.cal then self.cal.loading=false end
     self.reconnecting = nil
     cancel(self.probe)
     self.probe = nil
@@ -73,13 +77,29 @@ function Client:fetch(ctx, op, args, done)
         reply.notStarted = true
         return done(ctx, reply)
     end
+    local readDAV = req.method=="PROPFIND" or req.method=="REPORT"
+    local limit
+    if readDAV then
+        -- Only the first call on a sleeping radio needs the association
+        -- allowance. Bound the entire attempt including a busy slot and retry.
+        if not ctx.device:radios().wifi_connected then req.timeout_ms=14000 end
+        limit=math.min(req.timeout_ms+5000, args.remaining or 19000)
+    elseif op=="reminders" then limit=4000 end
     local start
     local function finish(c, reply)
         if self.job ~= job then return end
         if op:sub(1,3)=="dav" or op=="reminders" then c.budget:extend() end
-        self.lastNetwork = c.clock:millis()
         cancel(job.deadline)
         job.handle, job.deadline, job.attempt = nil, nil, nil
+        if readDAV and reply.temporary and not reply.retry and reply.status~=429
+            and job.failures==0 and not reply.notStarted and elapsed(c,job.since)+1800<limit then
+            -- An idle TLS connection may have been dropped. Retry the same
+            -- read once on a fresh connection, never PUT or DELETE.
+            req.headers.Connection="close"
+            job.failures=1
+            job.retry=c:after(400,start)
+            return
+        end
         -- Retry only safe reads. A message POST can have arrived even when
         -- the response was lost. Explicit read receipts have a separate queue.
         -- Startup handles failures on the list. Optional capability checks
@@ -137,6 +157,15 @@ function Client:fetch(ctx, op, args, done)
     end
     start = function(c)
         if self.job ~= job then return end
+        if limit then
+            local remaining=limit-elapsed(c,job.since)
+            if remaining<1000 then
+                local failed=Api.failure(c,"timeout")
+                failed.notStarted=true
+                return finish(c,failed)
+            end
+            req.timeout_ms=math.min(req.timeout_ms,remaining)
+        end
         local attempt = {}
         job.attempt = attempt
         local handle, err = c.net:request(req, function(cc, result)
@@ -146,14 +175,14 @@ function Client:fetch(ctx, op, args, done)
             job.handle = handle
             -- A missed completion must not hold the reader's only slot.
             -- For writes, report an uncertain result without replaying it.
-            job.deadline = c:after(req.timeout_ms + 2000, function(cc)
+            job.deadline = c:after(req.timeout_ms + (limit and 500 or 2000), function(cc)
                 if self.job ~= job or job.attempt ~= attempt then return end
                 job.attempt = nil
                 handle:cancel()
                 finish(cc, Api.failure(cc, "timeout"))
             end)
-        elseif err == "busy" and elapsed(c, job.since) < 22000 then
-            job.retry = c:after(350, start)
+        elseif err == "busy" and elapsed(c, job.since) < (limit and 3000 or 22000) then
+            job.retry = c:after(limit and 180 or 350, start)
         else
             local failure = Api.failure(c, err or "io_error")
             failure.notStarted = true
@@ -161,6 +190,29 @@ function Client:fetch(ctx, op, args, done)
         end
     end
     start(ctx)
+end
+
+-- Only one in-flight calendar cycle per screen. Bound how long a sequence
+-- of successful slices can keep the reader busy, including time to wake.
+function Client:calendarSender(ctx)
+    local started=ctx.clock:millis()
+    return function(c,op,args,done)
+        args.optional=true
+        args.remaining=45000-elapsed(c,started)
+        self:fetch(c,op,args,done)
+    end
+end
+
+-- Large REPORTs should leave room for input between batches. The same
+-- stop() which cancels a request also cancels its pending decode.
+function Client:calendarBatch()
+    return function(c,fn)
+        self.calParse=c:after(1,function(x)
+            self.calParse=nil
+            x.budget:extend()
+            fn(x)
+        end)
+    end
 end
 
 function Client:delay(ctx, reply, normal)
@@ -207,6 +259,10 @@ function Client:setup(ctx, message)
 end
 
 function Client:forgetContent()
+    cancel(self.tileTimer)
+    cancel(self.saveTimer)
+    self.tileTimer,self.saveTimer,self.published=nil,nil,nil
+    self.calHold,self.alertHold=nil,nil
     self.cal,self.calBook,self.calCache,self.calHidden=nil,nil,nil,nil
     self.calOnly,self.calendarAccount=nil,nil
     cancel(self.radioTimer)
@@ -243,8 +299,8 @@ function Client:logout(ctx)
     self:forgetContent()
     self:fetch(ctx, "logout", {}, function(c, r)
         local success = not r.error or r.status == 401
-        local msg = success and "Signed out." or "Signed out here. Revoke nextink under Security in Nextcloud."
-        if not erased then msg = "Check the card and revoke nextink in Nextcloud Security." end
+        local msg = success and "Signed out." or "Signed out here. Revoke Nextink under Security in Nextcloud."
+        if not erased then msg = "Check the card and revoke Nextink in Nextcloud Security." end
         self:clear(c, msg)
     end)
 end
@@ -539,6 +595,9 @@ function Client:setRemember(ctx)
     if ok then
         self.remember = not self.remember
         if not self.remember then
+            cancel(self.tileTimer)
+            cancel(self.saveTimer)
+            self.tileTimer,self.saveTimer,self.published=nil,nil,nil
             if not require("lib.faces").clear(ctx) then ok=false end
         elseif self.calOnly then ctx.state.calendarOnly=true end
     end

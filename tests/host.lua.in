@@ -55,7 +55,7 @@ ctx.lockscreen = {is_default=function() return isSleep==true end,
 function desk()
     tiles={}
     ctx.widget={
-        publish=function(_,id,data) tiles[id]=data return true end,
+        publish=function(_,id,data) publishes=(publishes or 0)+1 tiles[id]=data return true end,
         clear=function(_,id) tiles[id]=nil return true end
     }
     ctx.layers={create=function(_,w,h)
@@ -65,6 +65,8 @@ function desk()
 end
 local pending
 function ctx.net:request(req, cb)
+    attempts = (attempts or 0) + 1
+    if alwaysBusy then return nil, "busy" end
     if rejectBusy then rejectBusy = false return nil, "busy" end
     assert(not pending, "HTTP slot collision")
     pending = cb
@@ -146,6 +148,8 @@ function press(key)
 end
 function leave()
     if app.radioTimer then app.radioTimer:cancel() end
+    if app.saveTimer then app.saveTimer:cancel() end
+    if app.tileTimer then app.tileTimer:cancel() end
     app:stop()
     app:releaseQR(ctx)
     app = nil

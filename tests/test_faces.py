@@ -4,7 +4,7 @@ import json
 import unittest
 
 from reader import ROOT, unpack
-from test_calendar import (BASE, EPOCH, COL, DAV, HOME, WHO, discover, event, fields,
+from test_calendar import (BASE, EPOCH, COL, HOME, directory, event, fields,
                            listing, ready, row, xml)
 from test_client import connect
 from test_startup import hits, labels
@@ -50,14 +50,12 @@ def load_lock(r, net):
 
 
 def lock_reply(r, note, item):
-    assert b"/notifications/api/v2/notifications" in r.req.url
-    r.complete(200, note)
-    assert r.req.url == BASE.encode() + b"/remote.php/dav/"
-    r.complete(207, raw=xml(row(DAV, f"<d:current-user-principal><d:href>{WHO}</d:href></d:current-user-principal>")))
-    r.complete(207, raw=xml(row(WHO, f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>")))
+    assert r.req.url.decode().endswith(HOME)
     r.complete(207, raw=xml(row(COL, fields("Work"))))
     assert r.req.method == b"REPORT"
     r.complete(207, raw=xml(listing(item)))
+    assert b"/notifications/api/v2/notifications" in r.req.url
+    r.complete(200, note)
 
 
 def reminder():
@@ -159,7 +157,7 @@ class LockTests(unittest.TestCase):
         r.tap("unlock")
         r.enter("654321")
         self.assertEqual(r.app.cal.mode, b"week")
-        self.assertEqual(r.op, "davPrincipal")
+        self.assertEqual(r.op, "davList")
 
 
 class CalendarSurfaces(unittest.TestCase):
@@ -301,11 +299,13 @@ class CalendarSurfaces(unittest.TestCase):
         r.g.host.launch = r.table({"source": "home"})
         r.g.open(True)
         self.assertEqual(r.view, "home")
-        self.assertEqual(r.op, "reminders")
-        r.complete(200, [])
-        discover(r)
+        self.assertEqual(r.g.keepWifi, -1)
+        directory(r)
         r.complete(207, raw=xml(listing(event("Remote event"))))
         self.assertIn("Remote event", labels(r))
+        self.assertEqual(r.op, "reminders")
+        r.complete(200, [])
+        r.advance(60)
         self.assertEqual(r.g.tiles.next.event.text, b"Remote event")
         for mode in ("week", "month", "updates", "day"):
             r.tap("tile_" + mode)
@@ -313,11 +313,12 @@ class CalendarSurfaces(unittest.TestCase):
             self.assertEqual(r.app.home.mode, mode.encode())
             r.assert_bounds()
         r.advance(60000)
-        self.assertEqual(r.op, "reminders")
-        r.complete(200, [])
+        directory(r)
         self.assertEqual(r.op, "davEvents")
         r.complete(207, raw=xml(listing(event("Remote edit"))))
         self.assertIn("Remote edit", labels(r))
+        r.complete(200, [])
+        r.advance(60)
         self.assertEqual(r.g.tiles.next.event.text, b"Remote edit")
         r.tap("enterCalendar")
         self.assertEqual(r.view, "locked")
@@ -343,14 +344,14 @@ class CalendarSurfaces(unittest.TestCase):
         r.tap("homeToggle")
         self.assertTrue(r.g.isHome)
         self.assertEqual(r.view, "home")
-        self.assertEqual(r.op, "reminders")
+        self.assertEqual(r.op, "davList")
         r.complete(429, headers={"retry-after": "90"})
         r.tap("homeRefresh")
         self.assertIsNone(r.req)
         r.advance(89999)
         self.assertIsNone(r.req)
         r.advance(1)
-        self.assertEqual(r.op, "reminders")
+        self.assertEqual(r.op, "davList")
         r.key("right")
         self.assertEqual(r.app.home.mode, b"day")
         r.key("down")
@@ -362,8 +363,7 @@ class CalendarSurfaces(unittest.TestCase):
         r.g.leave()
         r.g.host.launch = r.table({"source": "widget", "widget": "next"})
         r.g.open(True)
-        discover(r)
-        r.complete(200, [])
+        directory(r)
         tomorrow = event("Tomorrow", "DTSTART:20261227T133000Z", "DTEND:20261227T150000Z")
         r.complete(207, raw=xml(listing(tomorrow)))
         self.assertEqual(r.app.cal.mode, b"day")
@@ -373,14 +373,14 @@ class CalendarSurfaces(unittest.TestCase):
         r = ready(save=True)
         r.g.host.state.faceTitles = True
         r.tap("refresh")
-        discover(r)
-        r.complete(200, [])
+        directory(r)
         rows = []
         for i in range(24):
             raw = event("Appointment " + str(i) + " ☕" * 15,
                         f"DTSTART:20261226T{i:02d}0000Z", f"DTEND:20261226T{i:02d}4500Z")
             rows.append(listing(raw, COL + f"item{i}.ics"))
         r.complete(207, raw=xml(*rows))
+        r.advance(60)
         for key in (b"day", b"next", b"week", b"updates"):
             tile = unpack(r.g.tiles[key])
             total = len(json.dumps(tile, separators=(",", ":"), ensure_ascii=False).encode())
@@ -414,17 +414,18 @@ class CalendarSurfaces(unittest.TestCase):
         r.g.isHome = True
         r.g.host.launch = r.table({"source": "home"})
         r.g.open(True)
-        self.assertEqual(r.op, "reminders")
-        r.complete(200, [])
-        discover(r, tag="same-v1")
+        directory(r, tag="same-v1")
         self.assertEqual(r.op, "davEvents")
         r.complete(207, raw=xml(listing(event())))
+        self.assertEqual(r.op, "reminders")
+        r.complete(200, [])
         self.assertIsNone(r.req)
         r.advance(60000)
-        r.complete(200, [reminder()])
         self.assertEqual(r.op, "davList")
         self.assertIn(b"getctag", r.req.body)
-        r.complete(207, raw=xml(row(COL, fields("Work") + "<cs:getctag>same-v1</cs:getctag>")))
+        directory(r, tag="same-v1")
+        self.assertEqual(r.op, "reminders")
+        r.complete(200, [reminder()])
         self.assertIsNone(r.req)
         self.assertIn("Reminder", labels(r))
         r.tap("tile_month")
@@ -433,10 +434,10 @@ class CalendarSurfaces(unittest.TestCase):
         r.tap("tile_alert")
         self.assertEqual(r.app.home.mode, b"updates")
         r.advance(60000)
-        r.complete(200, [])
-        r.complete(207, raw=xml(row(COL, fields("Work") + "<cs:getctag>new-v2</cs:getctag>")))
+        directory(r, tag="new-v2")
         self.assertEqual(r.op, "davEvents")
         r.complete(207, raw=xml())
+        r.complete(200, [])
         self.assertIn("Removed", labels(r))
         self.assertNotIn("Reminder", labels(r))
 
@@ -477,9 +478,7 @@ class CalendarSurfaces(unittest.TestCase):
         r.tap("titles")
         r.g.host.state.sleepNet = 300
         load_lock(r, True)
-        r.complete(200, [])
-        r.complete(207, raw=xml(row(DAV, f"<d:current-user-principal><d:href>{WHO}</d:href></d:current-user-principal>")))
-        r.complete(207, raw=xml(row(WHO, f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>")))
+        self.assertTrue(r.req.url.decode().endswith(HOME))
         r.complete(207, raw=xml(row(COL, fields("Work"))))
         data = [listing(event("Earlier", "DTSTART:20261222T090000Z", "DTEND:20261222T093000Z"),
                         COL + f"past{i}.ics") for i in range(103)]
@@ -490,6 +489,9 @@ class CalendarSurfaces(unittest.TestCase):
         self.assertFalse(r.g.finished)
         self.assertIn(b"Coffee", r.g.draw_test())
         r.advance(200)
+        self.assertIn(b"/notifications/api/v2/notifications", r.req.url)
+        r.complete(200, [])
+        r.advance(10)
         self.assertTrue(r.g.finished)
         self.assertIn(b"Upcoming meeting", r.g.draw_test())
         self.assertIn(b"Limited view", r.g.draw_test())

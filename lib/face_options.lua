@@ -24,12 +24,9 @@ local function publish(a,ctx)
     end
     local first,last=D.window(day)
     if c.data and c.data.first<=first and c.data.last>=last and not c.data.limited then return install(ctx,c.data) end
-    if not c.book or a.job then a.notice="Refresh Calendar first." return end
+    if not c.book or a.job or a.calParse then a.notice="Refresh Calendar first." return end
     c.loading=true
-    require("lib.agenda").load(ctx,a.account.base,c.book,day,function(x,op,args,fn)
-        args.optional=true
-        a:fetch(x,op,args,fn)
-    end,install)
+    require("lib.agenda").load(ctx,a.account.base,c.book,day,a:calendarSender(ctx),install,{defer=a:calendarBatch()})
 end
 local function go(a,ctx,page,focus,notice)
     a.cal.page,a.focus,a.notice=page,focus,notice
@@ -37,6 +34,11 @@ local function go(a,ctx,page,focus,notice)
 end
 function O.act(a,ctx,id)
     local c=a.cal
+    if id=="titles" or id=="widgets" or id=="publish" then
+        if a.tileTimer then a.tileTimer:cancel() a.tileTimer=nil end
+        if a.saveTimer then a.saveTimer:cancel() a.saveTimer=nil end
+        a.published=nil
+    end
     if id=="sleep" then return go(a,ctx,"sleep",ctx.state.sleepView or "updates") end
     if id=="preview" then return go(a,ctx,"preview","back") end
     if id=="homeToggle" then

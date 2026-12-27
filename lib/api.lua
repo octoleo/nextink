@@ -4,7 +4,7 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "nextink/0.3.0 (Xteink reader)"
+local USER_AGENT = "Nextink/0.3.2 (Xteink reader)"
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end
@@ -67,6 +67,7 @@ function M.request(ctx, account, op, o)
     elseif o.optional then
         req.timeout_ms = 8000
     end
+    if op=="reminders" then req.timeout_ms=3500 end
     if op == "react" or op == "unreact" or op == "reactions" or op == "reactionMessage" then
         -- A reaction is a small response. Avoid a stale poll connection
         -- and avoid a second copy of the reply in the decompressor.

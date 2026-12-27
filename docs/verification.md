@@ -1,10 +1,33 @@
-# Verifying nextink
+# Verifying Nextink
 
 ## Automated tests
 
 Run the commands in the [README](../README.md). The test harness loads the production Lua modules with Lupa and supplies host callbacks for HTTPS, timers, input, storage and typography. It has no network connection to a Nextcloud account. The host fixture has a non-Lua extension so Studio does not package it.
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
+
+## Version 0.3.2
+
+The Lua test harness limits the interpreter to a 2 MiB script heap. It simulates Wi-Fi going offline and coming back, missing network callbacks, a busy HTTP slot, rate limits, navigation mid-request and repeated taps. A large-calendar test processes 292 events in four slices on three consecutive refreshes. Cancelled parses cannot replace the next month. The tests also check masking, reminder delivery after an event update, storage cleanup, and saved data from a different login, time zone or calendar selection.
+
+### Refresh measurements
+
+The comparison used the production Lua client from commit 48ed00d and the revised client, a local HTTPS adapter, Nextcloud 32.0.15 and the same four enabled calendars. Each version started with a fresh calendar session and a saved test login. Five rounds each included a manual refresh with no change and a manual refresh after an edit on a second client. Times below are medians from the start of the first HTTP exchange until the client had the events available for display. The adapter used a new TLS connection per exchange. These times exclude physical Wi-Fi association, panel latency and subsequent optional work.
+
+| Calendar refresh | Previous requests | New requests | Previous median | New median |
+| --- | ---: | ---: | ---: | ---: |
+| No changes | 8 | 1 | 2.68 s | 0.36 s |
+| One changed calendar | 8 | 2 | 2.62 s | 0.76 s |
+
+The first sync still discovers the account, lists the calendars and fetches the selected month. A saved route avoids the first two requests on a later launch. Full private event data is downloaded after reopening. On the same date, when all four calendars supplied usable change tags, an unchanged Live Home or sleep check made two requests including notifications. Changing a single calendar required three. Missing change tags, an incomplete preview, changed privacy settings, or a new date can require a full download.
+
+The integration checks also created, edited and deleted a disposable appointment. Separate remote edits reached the calendar, then Live Home with its desk widgets, then a network-enabled sleep session. A later offline sleep session kept the latest data. The sleep script never published desk widgets. Home published the new widget on its next start.
+
+### Device checks
+
+1. Update the existing installation on a reader with a saved network. Reopen the app and leave Calendar visible past the old 90-second idle interval. Select Refresh or pull down. Try a second press while a request is running.
+2. Edit one appointment on a phone. Refresh on the reader and check the day, event title and time. Interrupt Wi-Fi, return it to range, and watch for recovery without signing in again.
+3. Choose Live Home and check an edit on the next minute tick. Then test the sleep page with a short interval while charged. Restore the preferred interval after testing. Check that the PIN still gates private details and that private events stay masked.
 
 ## Version 0.3.0
 
@@ -23,7 +46,7 @@ The integration checks used disposable accounts on an isolated HTTPS installatio
 
 ### Checks on a reader
 
-1. Update over a saved NextChat installation. Open nextink and check the saved login. Open Calendar and compare Month, Week and Day against Nextcloud in a browser. Hide a calendar and check that it also disappears from the other displays.
+1. Update over a saved NextChat installation. Open Nextink and check the saved login. Open Calendar and compare Month, Week and Day against Nextcloud in a browser. Hide a calendar and check that it also disappears from the other displays.
 2. Enable a lock. On a personal reader, opt into Live Home and the Updates sleep page. Return to Home, change an event on a second device and check the next sync. Try each panel, then select a private detail and check for the PIN.
 3. Set the sleep interval to five minutes, keep the reader charged and in Wi-Fi range, and sleep it. Set a reminder and edit an event from the second client. Check the next timer wake and the sync time. Repeat with Wi-Fi off, then reconnect. Allow for the firmware's battery, wake timer and reading cover rules.
 4. Check that private appointments still show Busy with public titles enabled. Turn titles off and confirm the same behavior for ordinary appointments. Check that entering a desk tile requires the PIN. Compare a scheduled transition on Dynamic Desk with a new server event, which requires a fresh publication.

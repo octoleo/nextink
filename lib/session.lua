@@ -2,7 +2,9 @@
 -- Login URLs and poll tokens are transient. Never log an auth response.
 local M = {}
 local FILE = "account-v1.bin"
--- Keep the original context for saved sessions after the nextink rename.
+local ROUTE = "calendar-route.bin"
+local ROUTE_AAD = "nextink.calendar.route.v1"
+-- Keep the original context for saved sessions after the Nextink rename.
 local AAD = "NextChat reader login v1"
 
 local function isurl(s)
@@ -121,8 +123,36 @@ function M.restore(ctx)
     return nil, true
 end
 
+-- A saved login can reuse its DAV discovery result on a later launch or
+-- timer wake. Keep it separate so a full card cannot damage the login.
+local function routeKey(ctx, account)
+    local k=key(ctx)
+    if not k or not account.authorization then return end
+    return ctx.hash:sha256(ROUTE_AAD.."\0"..k.."\0"..account.base.."\0"..account.authorization)
+end
+
+function M.saveRoute(ctx, account, route)
+    local k=routeKey(ctx,account)
+    if not k then return end
+    local json=ctx.json:encode(route)
+    if not json or #json>24576 then return end
+    local iv=ctx.random:bytes(12)
+    local cipher=iv and ctx.crypto:aes_gcm_encrypt(k,iv,json,ROUTE_AAD)
+    if cipher then return ctx.storage:write(ROUTE,iv..cipher) end
+end
+
+function M.route(ctx, account)
+    local raw=ctx.storage:read(ROUTE)
+    if not raw or #raw<29 or #raw>24604 then return end
+    local k=routeKey(ctx,account)
+    if not k then return end
+    local plain=ctx.crypto:aes_gcm_decrypt(k,raw:sub(1,12),raw:sub(13),ROUTE_AAD)
+    if plain then return ctx.json:decode(plain) end
+end
+
 function M.forget(ctx)
-    return ctx.storage:remove(FILE) == true
+    local cleared=ctx.storage:remove(FILE)==true
+    return ctx.storage:remove(ROUTE)==true and cleared
 end
 
 return M

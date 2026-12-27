@@ -3,6 +3,7 @@
 local DAV = require("lib.caldav")
 local Dates = require("lib.dates")
 local ICal = require("lib.ical")
+local Session = require("lib.session")
 local A = {}
 local function try(fn,...)
     local ok,a,b = pcall(fn,...)
@@ -12,6 +13,9 @@ local function fail(r, fallback)
     if r.status==401 or r.status==403 then return "Calendar access denied. Check this login." end
     if r.status==404 or r.status==405 then return "CalDAV is unavailable at this address." end
     if r.large then return "Calendar data exceeds reader capacity." end
+    if r.status==429 or r.retry then return "Server busy. Retrying later." end
+    if r.code=="no_network" then return "Wi-Fi disconnected. Retrying…" end
+    if r.code=="timeout" then return "Calendar timed out. Retrying…" end
     if r.temporary then return "Cannot reach Calendar. Retrying…" end
     return fallback or "Cannot read the calendar response."
 end
@@ -22,13 +26,16 @@ function A.collections(ctx,base,hidden,home,addresses,send,done)
         local calendars,limited = try(DAV.getList,base,home,reply.data)
         if reply.error or not calendars then return done(x,nil,fail(reply),reply) end
         if #calendars==0 then return done(x,nil,"No event calendars found.",reply) end
-        local parts,complete={},not limited
+        local parts,tags,complete={},{},not limited
         for _,cal in ipairs(calendars) do
             cal.key=x.hex:encode(x.hash:sha256(cal.path)):sub(1,24)
             if hidden and hidden[cal.key]~=nil then cal.enabled=not hidden[cal.key] end
             if cal.enabled then
                 if not cal.revision or #cal.revision==0 or #cal.revision>512 then complete=false
-                else parts[#parts+1]=cal.key.."="..cal.revision end
+                else
+                    parts[#parts+1]=cal.key.."="..cal.revision
+                    tags[cal.path]=cal.revision
+                end
             end
             cal.revision=nil
         end
@@ -37,7 +44,7 @@ function A.collections(ctx,base,hidden,home,addresses,send,done)
             table.sort(parts)
             revision=x.hex:encode(x.hash:sha256(table.concat(parts,"\0"))):sub(1,32)
         end
-        return done(x,{calendars=calendars,addresses=addresses,limited=limited,home=home,revision=revision,tagged=revision~=nil})
+        return done(x,{calendars=calendars,addresses=addresses,limited=limited,home=home,revision=revision,tags=tags})
     end)
 end
 function A.discover(ctx,base,hidden,send,done)
@@ -52,25 +59,95 @@ function A.discover(ctx,base,hidden,send,done)
     end)
 end
 
+-- Principal and home-set discovery are stable across refreshes. Recheck
+-- membership, privileges and collection tags on every explicit sync.
+function A.directory(ctx,account,hidden,book,remember,send,done)
+    local base,now=account.base,Dates.now(ctx.clock:now())
+    local route=book or (remember and Session.route(ctx,account))
+    local function discover(c)
+        A.discover(c,base,hidden,send,function(x,fresh,err,r)
+            if fresh and now then
+                fresh.discovered=now
+                if remember then
+                    Session.saveRoute(x,account,{home=fresh.home,addresses=fresh.addresses,discovered=now})
+                end
+            end
+            done(x,fresh,err,r)
+        end)
+    end
+    if type(route)~="table" or not DAV.validHome(base,route.home)
+        or type(route.addresses)~="table" or type(route.discovered)~="number"
+        or not now or now<route.discovered or now-route.discovered>=360 then
+        return discover(ctx)
+    end
+    A.collections(ctx,base,hidden,route.home,route.addresses,send,function(c,fresh,err,r)
+        if fresh then
+            fresh.discovered=route.discovered
+        elseif r and not r.retry and (r.status==404 or r.status==410 or r.status==403
+            or r.status==301 or r.status==308 or not r.error) then
+            -- Never follow a redirect with credentials. Start again at
+            -- this installation's root, once, if the old route is stale.
+            return discover(c)
+        end
+        done(c,fresh,err,r)
+    end)
+end
+
 -- For a large calendar split only the requested range. Event resources can
 -- overlap adjacent slices. Deduplicate by calendar, resource and recurrence.
-function A.load(ctx,base,book,day,send,done)
+function A.load(ctx,base,book,day,send,done,options)
+    options=options or {}
+    local old,defer=options.previous,options.defer
     local first,last = Dates.window(day)
-    local offset = ctx.clock:now().offset_minutes
-    local result={first=first,last=last,offset=offset,events={},limited=book.limited,revision=book.revision}
-    -- The tag belongs to one discovery. Never attach it to subsequent
-    -- reads after a write or a change to the local calendar selection.
-    book.revision=nil
+    local clock=ctx.clock:now()
+    local offset,now=clock.offset_minutes,Dates.now(clock)
+    local result={first=first,last=last,offset=offset,events={},limited=book.limited,revision=book.revision,
+        tags=book.tags,checked=now,discovered=book.discovered,retained=options.retained}
+    -- Tags are usable once, directly after PROPFIND. Never attach a stale
+    -- tag to a range fetched after a write, selection change or month turn.
+    book.revision,book.tags=nil,nil
     local todo,seen,requests,spent = {},{},0,0
+    local reuse={}
+    local usable=old and not old.limited and old.first==first and old.last==last and old.offset==offset
+        and old.discovered==book.discovered and old.checked and now and now>=old.checked
+        and now-old.checked<360 and old.tags and result.tags
+    local enabled=false
     for i=#book.calendars,1,-1 do
         local cal=book.calendars[i]
-        if cal.enabled then todo[#todo+1]={cal=cal,a=first,b=last} end
+        if cal.enabled then
+            enabled=true
+            if usable and result.tags[cal.path] and result.tags[cal.path]==old.tags[cal.path] then
+                reuse[cal.path]=cal
+                result.checked=old.checked
+            elseif not (options.retained and options.retained[cal.key]) then
+                todo[#todo+1]={cal=cal,a=first,b=last}
+            end
+        end
     end
-    if #todo==0 then return done(ctx,nil,"Choose a calendar to display.") end
+    if not enabled then return done(ctx,nil,"Choose a calendar to display.") end
+    local function size(e)
+        return #e.path+#(e.recurrence or e.uid)+1+#e.title+#e.notes+#e.location+240
+    end
+    if next(reuse) then
+        -- Keep the previous view intact if another calendar now fails.
+        for _,e in ipairs(old.events) do
+            local cal=reuse[e.calendar.path]
+            if cal then
+                result.events[#result.events+1]=e
+                spent=spent+size(e)
+            end
+        end
+    end
     local function nextPage(c)
         if #todo==0 or requests>=48 or #result.events>=320 or spent>215000 then
             if #todo>0 then result.limited=true end
-            table.sort(result.events, Dates.order)
+            -- A rename or permission change may leave getctag unchanged.
+            -- Rebind only at commit, after every report has succeeded.
+            for _,e in ipairs(result.events) do
+                local current=reuse[e.calendar.path]
+                if current then e.calendar=current end
+            end
+            if requests>0 then table.sort(result.events, Dates.order) else result.reused=true end
             return done(c,result)
         end
         local slice=table.remove(todo)
@@ -92,14 +169,16 @@ function A.load(ctx,base,book,day,send,done)
             local big=#r.data>24000
             if big and cc.gc then cc.gc:collect() end
             local batch=0
+            local pause=big and defer or nil
+            if cc.lock then pause=function(x,fn) x:after(1,fn) end end
+            local batchSize=cc.lock and 8 or 20
             local function visit(path,tag,raw)
                 local valid=ICal.each(raw,offset,book.addresses,function(e)
-                    -- Networked sleep callbacks have a one-second ceiling.
-                    -- Resume a large report in short batches within the same
-                    -- sleep session. The last complete frame stays available.
-                    if cc.lock then
+                    -- Preserve the last complete frame during a large parse.
+                    -- Sleep callbacks have a shorter, one-second budget.
+                    if pause then
                         batch=batch+1
-                        if batch>8 then batch=1 coroutine.yield() end
+                        if batch>batchSize then batch=1 coroutine.yield() end
                     end
                     if e.start>=last*1440 or e.finish<=first*1440 then return end
                     local key=path.."\n"..(e.recurrence or e.uid)
@@ -108,7 +187,7 @@ function A.load(ctx,base,book,day,send,done)
                     seen[key]=true
                     e.path,e.tag,e.calendar=path,tag,cal
                     if cc.lock then e.notes="" end
-                    spent=spent+#key+#e.title+#e.notes+#e.location+240
+                    spent=spent+size(e)
                     result.events[#result.events+1]=e
                 end)
                 if not valid then result.limited=true end
@@ -118,17 +197,16 @@ function A.load(ctx,base,book,day,send,done)
                 r.data=nil
                 if not ok then result.limited=true end
                 if big and x.gc then x.gc:collect() end
-                if big and x.lock then
-                    x:after(1,nextPage)
+                if big and pause then pause(x,nextPage)
                 else nextPage(x) end
             end
-            if not cc.lock then
+            if not pause then
                 return finish(cc,try(DAV.each,base,cal.path,r.data,visit))
             end
             local work=coroutine.create(function() return DAV.each(base,cal.path,r.data,visit) end)
             local function step(x)
                 local running,ok=coroutine.resume(work)
-                if running and coroutine.status(work)=="suspended" then x:after(1,step)
+                if running and coroutine.status(work)=="suspended" then pause(x,step)
                 else finish(x,running and ok) end
             end
             step(cc)

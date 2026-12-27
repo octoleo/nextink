@@ -134,7 +134,7 @@ end
 function G.view(s,a,ctx)
     local p,x,w=s.p,s.x,s.inner
     if a.view=="locked" then
-        s:header("nextink")
+        s:header("Nextink")
         local mid=s.mid
         s:add("arc",mid,p(219),p(32),180,360,{line_width=p(8)})
         s:line(mid-p(32),p(218),mid-p(32),p(243),p(8))
@@ -142,15 +142,15 @@ function G.view(s,a,ctx)
         s:rect(mid-p(53),p(238),p(106),p(83),p(13),true)
         s:rect(mid-p(6),p(265),p(12),p(28),p(5),true,0)
         s:center("App locked",p(349),p(52),"title",true)
-        s:center(a.notice or "Use your nextink PIN or password.",p(420),p(74),"meta")
+        s:center(a.notice or "Use your Nextink PIN or password.",p(420),p(74),"meta")
         s:button("unlock","Unlock",x,p(531),w,p(72),true)
         s:button("resetLock","Forgot PIN or password?",x,p(624),w,p(60),false,"meta")
-        s:button("back","Exit nextink",x,s.h-p(87),w,p(60),false,"meta")
+        s:button("back","Exit Nextink",x,s.h-p(87),w,p(60),false,"meta")
         return
     end
     s:header("App lock",nil,true)
     s:text(a.guard and "App lock is on" or "App lock is off",x,p(115),w,p(54),"chat",true)
-    s:text("Ask for a PIN or password each time nextink opens. Use six or more characters.",x,p(180),w,p(123),"meta",false,nil,nil,true)
+    s:text("Ask for a PIN or password each time Nextink opens. Use six or more characters.",x,p(180),w,p(123),"meta",false,nil,nil,true)
     s:button("changeLock",a.guard and "Change PIN or password" or "Set PIN or password",x,p(328),w,p(66),true,"meta")
     if a.guard then
         s:button("removeLock","Turn off app lock",x,p(414),w,p(62),false,"meta")

@@ -34,7 +34,7 @@ local function stamp(clock)
 end
 function W.create(uid,d,clock)
     local a,b=period(d,clock.offset_minutes)
-    local rows={"BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//nextink//Calendar//EN","BEGIN:VEVENT",
+    local rows={"BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nextink//Calendar//EN","BEGIN:VEVENT",
         "UID:"..uid,"DTSTAMP:"..stamp(clock),a,b,"SUMMARY:"..escape(d.title)}
     if d.location~="" then rows[#rows+1]="LOCATION:"..escape(d.location) end
     if d.notes~="" then rows[#rows+1]="DESCRIPTION:"..escape(d.notes) end

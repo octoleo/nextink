@@ -94,13 +94,15 @@ function pages.board(s,a,c)
             if active and not c.loading then s:center("Choose + Event to make plans.",p(411),p(61),"meta") end
         else rows(s,c,events,p(231),4,p(89),false) end
     end
-    local status=a.notice or c.problem or (c.loading and "Updating calendar…")
+    local cached=c.asOf and not c.data and "Saved "..D.time(c.asOf,s.now).."  ·  " or ""
+    local update=c.waking and "Connecting to Wi-Fi…" or "Updating calendar…"
+    local status=a.notice or c.problem or (c.loading and cached..update)
     local n=#c.invites
     if not status and n>0 then
         s:button("invites",n..(n==1 and " invitation" or " invitations").."  ·  Respond",x,s.h-p(148),w,p(51),true,"small")
     else
-        status=status or (c.mode=="month" and "Select a date to see its events" or
-            (c.synced and "Synced "..D.time(c.synced,s.now).."   ·   "..D.offset(s.now.offset_minutes) or ""))
+        status=status or (c.synced and "Synced "..D.time(c.synced,s.now).."   ·   "..D.offset(s.now.offset_minutes)
+            or "Select a date to see its events")
         s:center(status,s.h-p(154),p(63),"small",c.problem~=nil or a.notice~=nil)
     end
     local add=false
@@ -132,7 +134,7 @@ function pages.filters(s,a,c)
         local b=list[start+i]
         if not b then break end
         local title=b.name..(b.edit and "" or "  ·  Read only")
-        s:check("cal"..i,title,p(151+(i-1)*62),c.choice[start+i])
+        s:check("cal"..i,title,p(151+(i-1)*62),c.choice[b.key])
     end
     if a.notice then s:center(a.notice,p(650),p(48),"small",true) end
     s:button("apply","Apply",x,s.h-p(88),w,p(62),true)

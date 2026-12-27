@@ -42,7 +42,7 @@ end
 function pages.setup(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(17), {w = p(150), h = p(150)}) end
-    s:center("nextink", p(163), p(68), "brand", true)
+    s:center("Nextink", p(163), p(68), "brand", true)
     s:center("Nextcloud Talk and Calendar", p(232), p(44), "body")
     local y = h - p(481)
     domainPrompt(s, y - p(30))
@@ -64,13 +64,13 @@ end
 
 function pages.pair(s, a)
     local p, h = s.p, s.h
-    s:header("nextink")
+    s:header("Nextink")
     s:center("Scan with your phone", p(95), p(53), "title", true)
     s:center(a.account.base:sub(9), p(151), p(54), "meta")
     if a.qr then
         s:add("qr", a.qr, s.mid - a.qr.width // 2, p(210) + (p(352) - a.qr.height) // 2)
     end
-    s:center(a.notice or "Sign in to Nextcloud in your browser and approve nextink.", h - p(226), p(85), "body", false)
+    s:center(a.notice or "Sign in to Nextcloud in your browser and approve Nextink.", h - p(226), p(85), "body", false)
     s:center("Waiting for approval  ·  " .. a.minutes .. " min left", h - p(139), p(42), "small", true)
     local half = (s.inner - p(14)) // 2
     s:button("back", "Cancel", s.x, h - p(83), half, p(62))
@@ -79,19 +79,19 @@ end
 
 function pages.wait(s, a)
     local p = s.p
-    s:header("nextink")
+    s:header("Nextink")
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(177), {w = p(150), h = p(150)}) end
     s:center(a.reconnecting or a.title, p(350), p(84), "title", true)
     s:center(a.notice or "", p(437), p(120), "meta")
     if a.cancel or a.reconnecting then
-        s:button("back", a.cancel and "Cancel" or "Exit nextink", s.x, s.h - p(103), s.inner, p(68))
+        s:button("back", a.cancel and "Cancel" or "Exit Nextink", s.x, s.h - p(103), s.inner, p(68))
     end
 end
 
 function pages.confirm(s, a)
     local p, y, w = s.p, s.p(153), s.inner
     local dialog = a.dialog
-    s:header("nextink")
+    s:header("Nextink")
     s:center(dialog.title, y, p(100), "title", true)
     s:center(dialog.message, y + p(109), p(214), "body")
     if dialog.accept then
@@ -204,13 +204,13 @@ local function opening(s, a)
     else
         s:center("Check Wi-Fi in the reader settings.", p(581), p(70), "small")
     end
-    s:button("back", "Exit nextink", x, s.h - p(93), w, p(63), false, "meta")
+    s:button("back", "Exit Nextink", x, s.h - p(93), w, p(63), false, "meta")
 end
 
 function pages.list(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     local browse = a.browsing
-    s:header(browse and "Find groups" or "nextink", not browse and "account" or nil, browse)
+    s:header(browse and "Find groups" or "Nextink", not browse and "account" or nil, browse)
     if not browse and a.connection then return opening(s, a) end
     local rooms = browse and a.listed or a.rooms
     local count, start = #rooms, (a.listPage - 1) * 5

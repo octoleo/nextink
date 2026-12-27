@@ -56,6 +56,7 @@ local function failed(a,ctx,reason,stale)
     if stale then
         c.pending=nil
         c.requireSync=true
+        if c.data then c.data.tags=nil end
     end
     local screen=c.draft and "form" or "detail"
     open(a,ctx,screen,stale and "refreshEvent" or "back",reason)

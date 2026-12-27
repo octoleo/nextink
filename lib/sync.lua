@@ -18,36 +18,53 @@ local function due(c, item)
 end
 
 return function(Client)
--- The first normal request wakes a saved network. While reading a static
--- account or QR screen, reconnect only to the user's own installation.
+-- XTApp section 14. The first real request wakes the saved network.
+-- A session lease keeps it up without competing heartbeat requests.
 function Client:wakeWifi(ctx)
-    -- Refresh the same finite lease used by the original client. Normal
-    -- polling renews it long before it can lapse. On static pages, a small
-    -- request to this account's server also keeps the connection alive.
-    ctx.net:keep_wifi(90000)
+    ctx.net:keep_wifi(-1)
     if self.radioTimer then self.radioTimer:cancel() self.radioTimer = nil end
     if not self.account or not self.account.authorization then return end
-    self.lastNetwork = ctx.clock:millis()
+    local connected=ctx.device:radios().wifi_connected
     local function check(c)
+        if not self.account or not self.account.authorization then return end
         local online = c.device:radios().wifi_connected
-        if self.job or self.probe then self.lastNetwork = c.clock:millis() end
         if self.connection and self.view == "list" then
             self:checkConnection(c, online)
-        elseif not self.job and not self.probe and self.account and self.account.authorization
-           and (not online or ((c.clock:millis() - self.lastNetwork) & 0x7fffffff) >= 60000) then
-            self.lastNetwork = c.clock:millis()
+        elseif online and not connected and not self.job then
+            if self.view=="calendar" and self.cal.failed then self:calendarReconnect(c,true)
+            elseif self.view=="home" and self.home.stale then require("lib.home").refresh(self,c) end
+        elseif not online and not self.job and not self.probe then
             if self.view == "chat" and self.loaded then
                 self:updates(c)
             elseif self.view == "list" and not self.browsing then
                 self:loadList(c, false)
+            elseif self.view == "home" then
+                require("lib.home").refresh(self,c,true)
+            elseif self.view == "calendar" and self:calendarReconnect(c) then
+                -- The scheduled Calendar read takes priority, even on backoff.
             else
-                self.probe = c.net:request({method = "HEAD", url = self.account.base .. "/status.php",
-                    timeout_ms = 15000}, function() self.probe = nil end)
+                -- Static screens have no poll of their own. Send no credentials.
+                local job
+                job = c.net:request({method = "HEAD", url = self.account.base .. "/status.php",
+                    timeout_ms = 9000}, function() if self.probe==job then self.probe=nil end end)
+                self.probe = job
             end
         end
+        connected=online
         self.radioTimer = c:after(4000, check)
     end
     self.radioTimer = ctx:after(4000, check)
+end
+
+function Client:resume(ctx)
+    if not self.account or not self.account.authorization then return end
+    self:wakeWifi(ctx)
+    if self.view=="home" then
+        require("lib.home").refresh(self,ctx)
+    elseif self.view=="calendar" then
+        self:render(ctx)
+        if not self.job then self:calendarReconnect(ctx,true) end
+    end
 end
 
 -- This query only counts unread messages in other conversations. It never

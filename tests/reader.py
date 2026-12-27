@@ -42,7 +42,8 @@ def unpack(value):
 
 class Reader:
     def __init__(self, touch=True):
-        self.lua = LuaRuntime(encoding=None, unpack_returned_tuples=True)
+        # Use the firmware contract's minimum script heap.
+        self.lua = LuaRuntime(encoding=None, unpack_returned_tuples=True, max_memory=2*1024*1024)
         self.g = self.lua.globals()
         self.g.package.path = (str(ROOT) + "/?.lua").encode()
         self.lua.execute((ROOT / "tests/host.lua.in").read_bytes())

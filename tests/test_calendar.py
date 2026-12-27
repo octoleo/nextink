@@ -58,7 +58,12 @@ def discover(r, more=(), tag=""):
     assert r.op == "davHome" and r.req.url.decode().endswith(WHO)
     r.complete(207, raw=xml(row(WHO, f"<c:calendar-home-set><d:href>{HOME}</d:href></c:calendar-home-set>"
                                  '<c:calendar-user-address-set><d:href>mailto:me@example.org</d:href></c:calendar-user-address-set>')))
+    directory(r, more, tag)
+
+
+def directory(r, more=(), tag=""):
     assert r.op == "davList" and r.req.headers.Depth == b"1"
+    assert r.req.url.decode().endswith(HOME)
     rev = f"<cs:getctag>{tag}</cs:getctag>" if tag else ""
     r.complete(207, raw=xml(row(COL, fields("Work &amp; play") + rev), *more))
 
@@ -74,11 +79,13 @@ def ready(contents=None, save=False, more=(), touch=True):
         r.app.keys = True
     r.tap("calendar")
     discover(r, more)
-    if save:
-        r.complete(200, [])
     assert r.op == "davEvents" and r.req.method == b"REPORT"
     assert b"c:expand" in r.req.body and b"VEVENT" in r.req.body
     r.complete(207, raw=xml(listing(contents or event())))
+    if save:
+        assert not r.app.cal.loading and r.op == "reminders"
+        r.complete(200, [])
+        r.advance(60)
     return r
 
 
@@ -140,7 +147,7 @@ class Calendar(unittest.TestCase):
         r.key("back")
         self.assertEqual(r.app.cal.mode,b"week")
         r.g.swipe(b"swipe_down")
-        self.assertEqual(r.op, "davPrincipal")
+        self.assertEqual(r.op, "davList")
         r.key("back")
         self.assertEqual(r.op, "rooms")
 

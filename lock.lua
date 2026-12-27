@@ -24,13 +24,28 @@ function on_load(ctx)
     local started=ctx.clock:millis()
     local function send(c,op,args,cb)
         local req=Api.request(c,account,op,args)
-        local left=25900-((c.clock:millis()-started)&0x7fffffff)
-        if not req or left<1200 then c.lock:done() return end
-        req.timeout_ms=math.min(op=="reminders" and 9000 or 12000,left)
-        local job=c.net:request(req,function(cc,result)
-            cb(cc,Api.response(cc,op,result))
-        end)
-        if not job then c.lock:done() end
+        local function attempt(x,retry)
+            local left=25900-((x.clock:millis()-started)&0x7fffffff)
+            if not req or left<1200 then return cb(x,Api.failure(x,"timeout")) end
+            -- The first actual CalDAV request wakes Wi-Fi for this session.
+            -- No keep_wifi setting or desktop widget methods run in sleep.
+            local online=x.device:radios().wifi_connected
+            local limit=op=="reminders" and 3200 or not online and 14000 or req.timeout_ms
+            req.timeout_ms=math.min(limit,left)
+            local job,err=x.net:request(req,function(cc,result)
+                local reply=Api.response(cc,op,result)
+                if not retry and op~="reminders" and reply.code=="io_error" and reply.temporary
+                    and ((cc.clock:millis()-started)&0x7fffffff)<22000 then
+                    req.headers.Connection="close"
+                    cc:after(300,function(y) attempt(y,true) end)
+                else cb(cc,reply) end
+            end)
+            if job then return end
+            if err=="busy" and not retry then
+                x:after(250,function(y) attempt(y,true) end)
+            else cb(x,Api.failure(x,err or "io_error")) end
+        end
+        attempt(c,false)
     end
     Live.sync(ctx,account,send,sheet,nil,function(c,fresh)
         prepare(c,fresh or sheet,not fresh)

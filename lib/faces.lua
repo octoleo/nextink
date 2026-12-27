@@ -64,6 +64,43 @@ end
 local function hash(ctx,s)
     return ctx.hex:encode(ctx.hash:sha256(s)):sub(1,16)
 end
+
+-- The account's address set, selected calendars, day and privacy switch
+-- must all agree before a saved preview can participate in a refresh.
+local function fresh(ctx,old,discovered)
+    local clock=ctx.clock:now()
+    local minute=D.now(clock)
+    if not minute or not old or old.day~=D.today(clock)
+        or old.offset~=clock.offset_minutes or old.titles~=(ctx.state.faceTitles==true)
+        or old.filter~=selection(ctx) or not old.checked or minute<old.minute
+        or minute-old.checked>=360 or old.discovered~=discovered then return end
+    return minute
+end
+
+function F.reuse(ctx,old,revision,discovered)
+    local minute=fresh(ctx,old,discovered)
+    if not minute or not revision or old.revision~=revision then return end
+    local sheet={}
+    for k,v in pairs(old) do sheet[k]=v end
+    sheet.minute,sheet.saved=minute,nil
+    return sheet
+end
+
+-- Sleep starts a new VM on every wake. Use only privacy-filtered events
+-- and per-day counts from intact, tagged calendars. A truncated shortlist
+-- must always be rebuilt in full when the calendar set changes.
+function F.unchanged(ctx,old,book)
+    if not book.revision or not fresh(ctx,old,book.discovered)
+        or not old.parts or old.crowded then return end
+    local keep={}
+    for _,cal in ipairs(book.calendars) do
+        local part=cal.enabled and old.parts[cal.key]
+        local tag=book.tags and book.tags[cal.path]
+        if part and tag and part.tag==hash(ctx,tag) then keep[cal.key]=part end
+    end
+    if next(keep) then return keep end
+end
+
 local function display(ctx,e)
     return ctx.state.faceTitles and not e.private and I.cut(e.title:gsub("%s+"," "),96) or "Busy"
 end
@@ -105,35 +142,80 @@ function F.project(ctx,data,old)
     local first,last=D.window(day)
     if data.first>first or data.last<last then return end
     local t=D.now(clock)
-    local sheet={day=day,minute=t,checked=t,revision=data.revision,first=data.first,last=data.last,offset=data.offset,
-        filter=selection(ctx),counts={},events={},invitations=0,changes={},known={},titles=ctx.state.faceTitles==true}
-    local counts=Art.count(data.events,data.first,data.last)
-    for n=data.first,data.last-1 do sheet.counts[#sheet.counts+1]=counts[n] or 0 end
+    local sheet={day=day,minute=t,checked=data.checked or t,revision=data.revision,first=data.first,last=data.last,
+        offset=data.offset,discovered=data.discovered,filter=selection(ctx),counts={},events={},invitations=0,
+        changes={},known={},titles=ctx.state.faceTitles==true}
     if old and (old.titles~=sheet.titles or old.offset~=sheet.offset or old.filter~=sheet.filter or
         not old.known or old.minute>t or t-old.minute>2880) then old=nil end
+    local candidates=data.events
+    if data.retained then
+        -- A wake that crossed midnight cannot safely merge two days.
+        if not fresh(ctx,old,data.discovered) then return end
+        sheet.checked=old.checked
+        candidates={}
+        for _,e in ipairs(data.events) do candidates[#candidates+1]=e end
+        for _,e in ipairs(old.events) do
+            if data.retained[e.source] then candidates[#candidates+1]=e end
+        end
+        table.sort(candidates,D.order)
+    end
+    if data.revision and data.tags then
+        -- Store digests, never a calendar URL, account, address, or raw tag.
+        local groups={}
+        sheet.parts={}
+        for path,tag in pairs(data.tags) do
+            local key=ctx.hex:encode(ctx.hash:sha256(path)):sub(1,24)
+            sheet.parts[key]=data.retained and data.retained[key] or {tag=hash(ctx,tag),counts={}}
+        end
+        for _,e in ipairs(data.events) do
+            local key=e.calendar.key
+            groups[key]=groups[key] or {}
+            groups[key][#groups[key]+1]=e
+        end
+        local count=0
+        for key,part in pairs(sheet.parts) do
+            local group=groups[key]
+            if group then
+                part.size=#group
+                local byDay=Art.count(group,data.first,data.last)
+                for d=data.first,data.last-1 do part.counts[d-data.first+1]=byDay[d] or 0 end
+            end
+            count=count+(part.size or 0)
+            for i=1,data.last-data.first do sheet.counts[i]=(sheet.counts[i] or 0)+(part.counts[i] or 0) end
+        end
+        if count>320 then return end
+    else
+        local counts=Art.count(data.events,data.first,data.last)
+        for n=data.first,data.last-1 do sheet.counts[#sheet.counts+1]=counts[n] or 0 end
+    end
     local seen,changed={},{}
     local function change(id,kind,title,start)
         if changed[id] or #sheet.changes>=4 then return end
         changed[id]=true
         sheet.changes[#sheet.changes+1]={id=id,kind=kind,title=title,at=t,start=start}
     end
-    local visible,crowded=shortlist(data.events,day,t)
+    local visible,crowded=shortlist(candidates,day,t)
     sheet.crowded=crowded
     for _,e in ipairs(visible) do
-        local id=hash(ctx,e.path.."\0"..(e.recurrence or e.uid))
-        local signature=hash(ctx,table.concat({e.title,e.start,e.finish,e.location or "",e.part or "",tostring(e.all),tostring(e.private)},"\0"))
-        local title=display(ctx,e)
-        local invited=e.part=="NEEDS-ACTION"
-        if invited and e.finish>t and not seen[e.path] then
-            sheet.invitations=sheet.invitations+1
-            seen[e.path]=true
+        local entry,signature
+        if e.id and e.source then
+            entry,signature=e,old.known[e.id]
+        else
+            local id=hash(ctx,e.path.."\0"..(e.recurrence or e.uid))
+            signature=hash(ctx,table.concat({e.title,e.start,e.finish,e.location or "",e.part or "",tostring(e.all),tostring(e.private)},"\0"))
+            entry={start=e.start,finish=e.finish,all=e.all,title=display(ctx,e),invited=e.part=="NEEDS-ACTION",
+                id=id,alarm=hash(ctx,e.uid),source=sheet.parts and e.calendar.key}
         end
-        sheet.events[#sheet.events+1]={start=e.start,finish=e.finish,all=e.all,
-            title=title,invited=invited,id=id,alarm=hash(ctx,e.uid)}
+        local id=entry.id
+        if entry.invited and entry.finish>t and not seen[entry.alarm] then
+            sheet.invitations=sheet.invitations+1
+            seen[entry.alarm]=true
+        end
+        sheet.events[#sheet.events+1]=entry
         sheet.known[id]=signature
         if old and not old.crowded and e.finish>t and old.known[id]~=signature
-            and e.start<(old.day+8)*1440 and not invited then
-            change(id,old.known[id] and "Changed" or "Added",title,e.start)
+            and e.start<(old.day+8)*1440 and not entry.invited then
+            change(id,old.known[id] and "Changed" or "Added",entry.title,e.start)
         end
     end
     if old then
@@ -161,17 +243,32 @@ end
 -- from rewriting the card and rasterizing a month on every minute tick.
 function F.same(old,sheet)
     if not old or not sheet or old.day~=sheet.day or old.offset~=sheet.offset
-        or old.titles~=sheet.titles or old.minute>sheet.minute
+        or old.titles~=sheet.titles or old.filter~=sheet.filter or old.minute>sheet.minute
         or #old.events~=#sheet.events or #old.counts~=#sheet.counts then return false end
     for i,n in ipairs(old.counts) do if sheet.counts[i]~=n then return false end end
     for i,v in ipairs(old.events) do
         local id=sheet.events[i].id
         if v.id~=id or old.known[id]~=sheet.known[id] then return false end
     end
-    local a,b=old.alerts or {},sheet.alerts or {}
+    return F.sameAlerts(old.alerts,sheet.alerts)
+end
+
+function F.sameAlerts(first,last)
+    local a,b=first or {},last or {}
     if #a~=#b then return false end
     for i,v in ipairs(a) do if v.at~=b[i].at or v.alarm~=b[i].alarm then return false end end
     return true
+end
+
+-- Do not touch the SD card every time someone presses Refresh.
+function F.store(ctx,sheet,old)
+    local saved=old and (old.saved or old.minute)
+    if saved and not ctx.lock and old.revision==sheet.revision and old.discovered==sheet.discovered
+        and sheet.minute-saved<15 and F.same(old,sheet) then
+        sheet.saved=saved
+        return true
+    end
+    return F.save(ctx,sheet)
 end
 
 function F.counts(sheet)
@@ -257,6 +354,23 @@ function F.present(sheet,t)
         return {day=sheet.day,minute=sheet.minute,crowded=sheet.crowded,counts=F.counts(sheet),events=sheet.events,stream=F.stream(sheet,t)}
     end
 end
+-- Drawing the month bitmap and writing five tiles can cost a whole
+-- frame. Publish after the foreground view, and only when it is useful.
+function F.schedule(a,ctx,sheet,owner)
+    if a.tileTimer then a.tileTimer:cancel() a.tileTimer=nil end
+    if ctx.lock or not ctx.widget or ctx.state.noWidgets then return end
+    local old=a.published
+    if old and sheet.minute-old.minute<15 and F.same(old,sheet) then return end
+    local account=a.account
+    a.tileTimer=ctx:after(30,function(c)
+        a.tileTimer=nil
+        if not account or a.account~=account or c.state.noWidgets
+            or sheet.titles~=(c.state.faceTitles==true) or sheet.filter~=selection(c) then return end
+        if F.publish(c,sheet) then a.published=sheet
+        else owner.faceProblem="Could not update all widgets." end
+    end)
+end
+
 function F.publish(ctx,sheet)
     if ctx.lock or not ctx.widget or ctx.state.noWidgets then return true end
     if not sheet then return false end

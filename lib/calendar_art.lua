@@ -80,7 +80,7 @@ function Art.sleep(ctx,sheet,mode,stale)
     local counts=sheet and sheet.counts or {}
     local y=s.top+p(14)
     local label=mode=="updates" and "Updates" or mode=="week" and "This week" or mode=="day" and "Today" or "This month"
-    s:text("nextink",x,y,w//2,p(42),"meta",true)
+    s:text("Nextink",x,y,w//2,p(42),"meta",true)
     local warning=sheet and sheet.stream and sheet.stream[1]
     local notice=warning and (warning.label=="Reminder" or warning.label=="Invitation" or warning.label:find("^In ") or warning.label=="Now")
     if notice and mode~="updates" then

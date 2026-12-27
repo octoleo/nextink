@@ -9,7 +9,7 @@ class Sync(unittest.TestCase):
         r = connect(remember=True)
         r.g.leave()
         r.g.open(True)
-        self.assertEqual(r.g.keepWifi, 90000)
+        self.assertEqual(r.g.keepWifi, -1)
         self.assertEqual(r.op, "rooms")
         r.complete(None, error="no_network")
         self.assertEqual(r.view, "list")

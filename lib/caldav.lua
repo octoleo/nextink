@@ -36,6 +36,12 @@ function M.href(base, raw, parent, folder)
     return parent .. segment .. (folder and "/" or "")
 end
 
+function M.validHome(base, home)
+    if type(home)~="string" or not starts(home,CR) then return false end
+    local prefix=base:match("^https://[^/]+(.*)$")
+    return M.href(base,prefix..home,CR,true)==home
+end
+
 local function props(path, names, depth)
     return {method="PROPFIND", path=path, depth=depth or "0",
         body="<d:propfind" .. ns .. "><d:prop>" .. names .. "</d:prop></d:propfind>"}
@@ -66,7 +72,7 @@ function M.request(account, args, agent)
     if not M.safe(path) or #account.base+#path>1024 then return nil end
     local xml = method == "REPORT" or method == "PROPFIND"
     local headers = {["User-Agent"]=agent, Authorization=account.authorization,
-        ["Cache-Control"]="no-store", ["Accept-Encoding"]="identity",
+        ["Cache-Control"]="no-store", ["Accept-Encoding"]=xml and "gzip" or "identity",
         Accept=xml and "application/xml, text/xml" or "text/calendar, */*"}
     if xml then
         headers.Depth = args.depth
@@ -81,7 +87,10 @@ function M.request(account, args, agent)
         elseif M.tag(args.tag) then headers["If-Match"]=args.tag
         else return nil end
     elseif method ~= "GET" then return nil end
-    return {url=account.base .. path, method=method, headers=headers, body=args.body, timeout_ms=20000}
+    -- The deadline also covers association and DHCP. Give a cold radio
+    -- longer than an already-connected collection check. Writes stay at 20s.
+    local deadline=xml and (method=="REPORT" and 10000 or 6500) or 20000
+    return {url=account.base .. path, method=method, headers=headers, body=args.body, timeout_ms=deadline}
 end
 
 -- No external entities, DTDs or general-purpose document tree. Extract one

@@ -1,8 +1,12 @@
 {
   "api": "2.42",
   "app_id": "nextchat-4e6a4805",
-  "display_name": "nextink",
-  "version": "0.3.0",
+  "display_name": "Nextink",
+  "display_names": {
+    "en": "Nextink",
+    "zh": "Nextink"
+  },
+  "version": "0.3.2",
   "author": "Llewellyn",
   "description": "Nextcloud Talk and Calendar with widgets, optional app lock and calendar sleep screens. Optional sleep sync uses Wi-Fi.",
   "entry": "index.lua",
@@ -14,7 +18,8 @@
   "preload_assets": [
     "cloud",
     "wordmark",
-    "avatars"
+    "avatars",
+    "app_icon_l_2"
   ],
   "data_files": [
     {
@@ -73,5 +78,6 @@
     "interval_sec": 300,
     "net": true,
     "net_interval_sec": 300
-  }
+  },
+  "app_icon_l": "app_icon_l_2"
 }
