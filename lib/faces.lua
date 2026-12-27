@@ -19,6 +19,7 @@ local function selection(ctx)
     table.sort(list)
     return ctx.hex:encode(ctx.hash:sha256(table.concat(list))):sub(1,16)
 end
+F.selection=selection
 function F.save(ctx,sheet)
     local k=key(ctx)
     if not k then return false end
@@ -56,10 +57,12 @@ function F.erase(ctx)
     return F.clearWidgets(ctx) and ok==true
 end
 function F.clear(ctx)
+    ctx.state.tasksOn,ctx.state.taskTitles,ctx.state.taskList,ctx.state.reopenFiles=nil,nil,nil,nil
+    local cleared=require("lib.task_faces").clear(ctx)
     ctx.state.mode,ctx.state.hidden,ctx.state.calendarOnly,ctx.state.resumeCalendar=nil,nil,nil,nil
     ctx.state.faceTitles,ctx.state.sleepNet,ctx.state.noWidgets=nil,nil,nil
     ctx.state.homeView,ctx.state.sleepView=nil,nil
-    return F.erase(ctx)
+    return F.erase(ctx) and cleared
 end
 local function hash(ctx,s)
     return ctx.hex:encode(ctx.hash:sha256(s)):sub(1,16)

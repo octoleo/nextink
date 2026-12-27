@@ -90,37 +90,37 @@ function pages.board(s,a,c)
     else
         local events=D.events(list,c.day)
         if #events==0 then
-            s:center(c.loading and "Loading events…" or active and "No events" or "Calendar unavailable",p(337),p(76),"chat",true)
+            s:center(active and "No events" or c.loading and "Loading events…" or "Calendar unavailable",p(337),p(76),"chat",true)
             if active and not c.loading then s:center("Choose + Event to make plans.",p(411),p(61),"meta") end
         else rows(s,c,events,p(231),4,p(89),false) end
     end
-    local cached=c.asOf and not c.data and "Saved "..D.time(c.asOf,s.now).."  ·  " or ""
+    local cached=c.asOf and "Saved "..(c.asOf//1440==D.today(s.now) and D.time(c.asOf,s.now) or D.label(c.asOf//1440)) or ""
     local update=c.waking and "Connecting to Wi-Fi…" or "Updating calendar…"
-    local status=a.notice or c.problem or (c.loading and cached..update)
+    local status=a.notice or c.problem or (c.loading and (cached~="" and cached..(c.waking and "  ·  Connecting to Wi-Fi…" or "  ·  Checking") or update))
     local n=#c.invites
     if not status and n>0 then
         s:button("invites",n..(n==1 and " invitation" or " invitations").."  ·  Respond",x,s.h-p(148),w,p(51),true,"small")
     else
         status=status or (c.synced and "Synced "..D.time(c.synced,s.now).."   ·   "..D.offset(s.now.offset_minutes)
-            or "Select a date to see its events")
+            or cached~="" and cached or "Select a date to see its events")
         s:center(status,s.h-p(154),p(63),"small",c.problem~=nil or a.notice~=nil)
     end
     local add=false
     for _,cal in ipairs(c.book and c.book.calendars or {}) do
         if cal.create and cal.enabled then add=true break end
     end
-    local actions={{"today","Today"},{"refresh","Refresh"}}
-    if add then actions[3]={"add","+ Event"} else actions[3]={"filters","Calendars"} end
+    local actions={{"today","Today"},{"tasks","Tasks"},{"refresh","Refresh"}}
+    if add then actions[4]={"add","+ Event"} else actions[4]={"filters","Lists"} end
     byId(s,actions,x,w,s.h-p(78),p(61),"add","small")
 end
 function pages.menu(s,a,c)
     local x,w,p=s.x,s.inner,s.p
     s:header("Calendar menu",nil,true)
-    local buttons={{"filters","Choose calendars"},{"invites","Invitations  ·  "..#c.invites},{"updates","Updates"},
+    local buttons={{"apps","Nextink apps"},{"filters","Choose calendars"},{"invites","Invitations  ·  "..#c.invites},{"updates","Updates"},
         {"settings","Widgets and sleep"},{"account","Account and app lock"}}
     if not a.calOnly then buttons[#buttons+1]={"chats","Chats"} end
     for i,b in ipairs(buttons) do
-        s:button(b[1],b[2],x,p(104+(i-1)*83),w,p(65),false,"meta")
+        s:button(b[1],b[2],x,p(100+(i-1)*82),w,p(64),false,"meta")
     end
     s:button("back","Back to Calendar",x,s.h-p(88),w,p(63),true,"meta")
 end

@@ -92,9 +92,11 @@ function G.act(a,ctx,id)
         if id=="unlock" then
             check(a,ctx,function(c) a:startSession(c) end)
         elseif id=="resetLock" then
-            a:ask(ctx,"Reset app lock?","This removes the saved login and calendar previews on this reader. Sign in again with a QR code. Your Nextcloud data stays on the server.",
+            a:ask(ctx,"Reset app lock?","This clears the login, caches and previews. Your Nextcloud data and files copied to the card stay in place.",
                 "Reset and sign out",function(c)
-                    if not Session.forget(c) or not require("lib.faces").clear(c) or not c.storage:remove(file) then
+                    local forgotten=Session.forget(c)
+                    local cleared=require("lib.faces").clear(c)
+                    if not forgotten or not cleared or not c.storage:remove(file) then
                         a:screen(c,"locked","unlock","Reset failed. Check the card.")
                         return
                     end
@@ -115,7 +117,7 @@ function G.act(a,ctx,id)
             if c.storage:remove(file) then
                 a.guard,c.state.gate=nil,nil
                 c:save_state()
-                a.notice="App lock is off."
+                a.notice=a:clearCache(c) and "App lock is off. Cache cleared." or "Lock is off. Check storage."
             else a.notice="Could not change app lock." end
             a:render(c)
         end)
@@ -160,7 +162,7 @@ function G.view(s,a,ctx)
             s:button("lockSleep","Lock and sleep",x+w-half,p(493),half,p(62),true,"small")
         else s:button("lockNow","Lock now",x,p(493),w,p(62),false,"meta") end
     end
-    s:center(a.notice or "Calendar widgets and sleep screens use their own visibility settings.",p(580),p(104),"meta",a.notice~=nil)
+    s:center(a.notice or "Widgets and sleep screens have their own privacy settings.",p(580),p(104),"meta",a.notice~=nil)
     s:button("back","Account",x,s.h-p(85),w,p(61),false,"meta")
 end
 return G

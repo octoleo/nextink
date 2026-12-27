@@ -32,6 +32,7 @@ end
 local function stamp(clock)
     return D.utc(D.now(clock),clock.offset_minutes,clock.second or 0)
 end
+W.escape,W.encode,W.stamp=escape,encode,stamp
 function W.create(uid,d,clock)
     local a,b=period(d,clock.offset_minutes)
     local rows={"BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nextink//Calendar//EN","BEGIN:VEVENT",

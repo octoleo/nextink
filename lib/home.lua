@@ -6,8 +6,8 @@ local D=require("lib.dates")
 local Faces=require("lib.faces")
 local Live=require("lib.live")
 local Home={}
-local panels={"updates","day","week","month"}
-local titles={"Updates","Day","Week","Month"}
+local panels={"updates","day","week","month","tasks"}
+local titles={"Updates","Day","Week","Month","Tasks"}
 local function panel(id)
     for _,v in ipairs(panels) do if v==id then return v end end
     return "updates"
@@ -20,6 +20,9 @@ function Home.start(a,ctx)
     a.returnHome=active
     a.account=active and Session.restore(ctx) or nil
     a.home={sheet=a.account and Faces.read(ctx) or nil,mode=panel(ctx.state.homeView),active=active}
+    if a.account and (ctx.state.tasksOn or a.home.mode=="tasks") then
+        a.home.tasks=require("lib.task_faces").read(ctx,a.account)
+    end
     a.view,a.focus,a.notice="home","openApp",nil
     if a.account then a:wakeWifi(ctx) end
     a:render(ctx)
@@ -37,7 +40,25 @@ function Home.refresh(a,ctx,disconnected)
         a:render(c)
         Faces.schedule(a,c,sheet,h)
     end
-    Live.sync(ctx,a.account,a:calendarSender(ctx),h.sheet,h.book,function(c,sheet,book,pause,alerts)
+    local send=a:calendarSender(ctx)
+    if h.mode=="tasks" then
+        ctx.state.tasksOn=true
+        return require("lib.task_faces").live(ctx,a.account,h.book,h.tasks,send,a:calendarBatch(),function(c,sheet,book,r,discard)
+            if discard then h.tasks=nil end
+            h.tasks,h.book,h.stale=sheet or h.tasks,book or h.book,not sheet
+            if sheet then h.failures=nil else h.failures=math.min(5,(h.failures or 0)+1) end
+            local hold=r and (r.retry or r.status==429 and 60)
+            h.hold,h.since=hold and hold*1000,c.clock:millis()
+            local wait=h.hold or (h.failures and math.min(60000,5000*(1<<(h.failures-1))) or 60000)
+            a:render(c)
+            a:later(c,wait,function(x) Home.refresh(a,x) end)
+        end)
+    end
+    Live.sync(ctx,a.account,send,h.sheet,h.book,function(c,sheet,book,pause,alerts,discard)
+        if discard then
+            h.sheet=nil
+            if a.tileTimer then a.tileTimer:cancel() a.tileTimer=nil end
+        end
         h.book,h.stale=book,not sheet
         h.hold,h.since=pause and pause*1000,c.clock:millis()
         if alerts then
@@ -52,7 +73,20 @@ function Home.refresh(a,ctx,disconnected)
             a:render(c)
         end
         local wait=h.hold or (h.failures and math.min(60000,5000*(1<<(h.failures-1))) or 60000)
-        a:later(c,wait,function(cc) Home.refresh(a,cc) end)
+        local function again(cc)
+            a:later(cc,wait,function(x) Home.refresh(a,x) end)
+        end
+        if sheet and c.state.tasksOn and not c.state.noWidgets and c.widget and not pause
+            and not (h.taskWait and ((c.clock:millis()-h.taskSince)&0x7fffffff)<h.taskWait) then
+            -- Share the calendar directory. A task error never blanks Home.
+            require("lib.task_faces").live(c,a.account,book,h.tasks,send,a:calendarBatch(),function(x,t,_,reply,discard)
+                if discard then h.tasks=nil end
+                h.tasks=t or h.tasks
+                h.taskSince=x.clock:millis()
+                h.taskWait=reply and (reply.retry or 60)*1000
+                again(x)
+            end,true)
+        else again(c) end
     end,show,skip,a:calendarBatch())
 end
 function Home.action(a,ctx,id)
@@ -64,7 +98,7 @@ function Home.action(a,ctx,id)
             a:stop()
             a:forgetContent()
             a.account,a.home.active,a.returnHome=nil,false,false
-            a.home.sheet,a.home.book=nil,nil
+            a.home.sheet,a.home.book,a.home.tasks=nil,nil,nil
             a:render(ctx)
         else
             a.homeTarget="settings"
@@ -75,9 +109,17 @@ function Home.action(a,ctx,id)
         Home.refresh(a,ctx)
     elseif id:sub(1,5)=="tile_" then
         local h=a.home
+        local prior=h.mode
         h.mode=panel(id:sub(6))
         ctx.state.homeView=h.mode
         a.focus="tile_"..h.mode
+        if (prior=="tasks")~=(h.mode=="tasks") and a.account then
+            if not h.hold or ((ctx.clock:millis()-h.since)&0x7fffffff)>=h.hold then
+                a:stop()
+                h.stale,h.failures=nil,nil
+                Home.refresh(a,ctx)
+            end
+        end
         a:render(ctx)
     else
         a.homeTarget=id=="openApp" and "chats" or panel(a.home.mode)
@@ -93,7 +135,7 @@ end
 function Home.turn(a,ctx,dir)
     local mode=panel(a.home.mode)
     for i,v in ipairs(panels) do
-        if v==mode then return Home.action(a,ctx,"tile_"..panels[(i-1+dir)%4+1]) end
+        if v==mode then return Home.action(a,ctx,"tile_"..panels[(i-1+dir)%#panels+1]) end
     end
 end
 
@@ -166,16 +208,21 @@ function Home.draw(s,a)
     s:text(date or "Check clock",x,p(85),w-p(130),p(50),"meta",true)
     s:button("homeRefresh","Refresh",x+w-p(123),p(88),p(123),p(46),false,"small")
     local selected=s:hit("enterCalendar",x,p(144),w,p(340))
-    if not sheet or mode=="updates" then updates(s,a,sheet,selected)
+    if mode=="tasks" then
+        sheet=h.tasks
+        if sheet and sheet.day~=day then sheet=nil end
+        require("lib.task_faces").draw(s,sheet,p(148),p(332),3,h.stale or not a.account)
+        if selected then s:rect(x-p(7),p(141),w+p(14),p(345),p(9),false,15,p(3)) end
+    elseif not sheet or mode=="updates" then updates(s,a,sheet,selected)
     else
         schedule(s,sheet,mode,day,D.now(s.now))
         if selected then s:rect(x-p(7),p(141),w+p(14),p(345),p(9),false,15,p(3)) end
     end
     local xx=x
     for i,name in ipairs(panels) do
-        local width=i==1 and p(125) or (w-p(149))//3
+        local width=({p(102),p(64),p(75),p(86),w-p(351)})[i]
         s:button("tile_"..name,titles[i],xx,p(496),width,p(59),name==mode,"small")
-        xx=xx+width+p(8)
+        xx=xx+width+p(6)
     end
     local span=(w-p(20))//3
     local status
@@ -186,7 +233,7 @@ function Home.draw(s,a)
     elseif h.stale then status="Offline. Retrying automatically."
     elseif a.account then status="Checking Nextcloud…"
     else status="Stay signed in for live updates." end
-    local item=sheet and sheet.stream[1]
+    local item=sheet and sheet.stream and sheet.stream[1]
     if not h.stale and mode~="updates" and item and
         (item.label=="Reminder" or item.label=="Invitation" or item.label:find("^In ")) then
         s:button("tile_alert",item.label.."  ·  "..item.title,x,p(564),w,p(48),true,"small")

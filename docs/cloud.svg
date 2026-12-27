@@ -1,8 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
-  <title>Nextink cloud and speech balloon</title>
-  <rect width="88" height="88" fill="white"/>
-  <path d="M23 64C13 63 6 55 6 45C6 36 12 29 21 27C25 17 33 11 44 11C57 11 67 20 69 32C77 34 82 40 82 48C82 58 74 65 64 65H44L25 77Q22 79 22 75Z" fill="black"/>
-  <g fill="white">
-    <circle cx="27" cy="45" r="5"/><circle cx="44" cy="45" r="5"/><circle cx="61" cy="45" r="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Nextink</title>
+  <desc>Three linked octagonal rings. The large middle ring connects two smaller rings.</desc>
+  <rect width="512" height="512" fill="#0082c9"/>
+  <g id="nextink">
+    <g fill="#fff" fill-rule="evenodd">
+      <path d="M62 204H106L136 234V278L106 308H62L32 278V234ZM71 226H97L114 243V269L97 286H71L54 269V243Z"/>
+      <path d="M213 152H299L360 213V299L299 360H213L152 299V213ZM225 182H287L330 225V287L287 330H225L182 287V225Z"/>
+      <path d="M406 204H450L480 234V278L450 308H406L376 278V234ZM415 226H441L458 243V269L441 286H415L398 269V243Z"/>
+      <path d="M135 245H153V267H135ZM359 245H377V267H359Z"/>
+    </g>
   </g>
 </svg>

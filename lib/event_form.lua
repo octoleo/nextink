@@ -55,6 +55,7 @@ local function failed(a,ctx,reason,stale)
     c.writing=false
     if stale then
         c.pending=nil
+        require("lib.cache").drop(a,ctx,"month")
         c.requireSync=true
         if c.data then c.data.tags=nil end
     end
@@ -66,6 +67,7 @@ local function saved(a,ctx,notice,day)
     c.writing,c.requireSync=false,nil
     c.draft,c.pending,c.current,c.previous=nil,nil,nil,nil
     c.page,c.mode,c.day,c.index="board","day",D.clamp(day),1
+    require("lib.cache").drop(a,ctx,"month")
     c.data,c.counts,c.invites,a.calCache=nil,{},{},nil
     a.focus,a.notice="event1",notice
     if a.remember then ctx.state.mode="day" end

@@ -64,6 +64,7 @@ function Client:editField(ctx, kind)
 end
 
 function Client:back(ctx)
+    if self.panel then require("lib.sections").act(self,ctx,"back") return true end
     if self.view=="home" then return false end
     if (self.view=="list" and not self.browsing or self.view=="locked") and self.returnHome and ctx.system:is_home() then
         require("lib.home").start(self,ctx)
@@ -142,6 +143,11 @@ end
 
 function Client:act(ctx, id)
     if not id or self.sending then return end
+    if self.panel then return require("lib.sections").act(self,ctx,id) end
+    if id=="apps" and (self.view=="list" or self.view=="calendar")
+        or id=="tasks" and self.view=="calendar" and self.cal.page=="board" then
+        return require("lib.sections").open(self,ctx,id)
+    end
     if self.view=="home" then return require("lib.home").action(self,ctx,id) end
     if self.view=="calendar" then return self:calendarAction(ctx,id) end
     if self.view=="locked" or self.view=="guard" then return require("lib.guard").act(self,ctx,id) end
@@ -178,9 +184,15 @@ function Client:act(ctx, id)
         self.previews = not self.previews
         ctx.state.previews = self.previews
         if not self.previews then
+            require("lib.cache").drop(self,ctx,"talk")
             for _, room in ipairs(self.rooms) do room.preview = nil end
         end
         self:render(ctx)
+    elseif id=="clearCache" then
+        self:ask(ctx,"Clear cache?","Remove saved chats, calendar, tasks and widget previews. Your login and downloaded files stay on this reader.",
+            "Clear cache",function(c)
+                self:accountPage(c,self:clearCache(c) and "Cache cleared." or "Check your storage card.")
+            end,function(c) self:accountPage(c) end)
     elseif id == "logout" then
         self:confirmLogout(ctx, function(c) self:accountPage(c) end)
     elseif id == "retryConnection" then self:retryConnection(ctx)
@@ -203,6 +215,7 @@ end
 function Client:input(ctx, ev)
     if ev.phase ~= "up" then return false end
     self.lastAction = ctx.clock:millis()
+    if self.panel and require("lib.sections").input(self,ctx,ev) then return true end
     if self.view=="calendar" and self:calendarInput(ctx,ev) then return true end
     local frame = self.frame
     if ev.type == "key" then

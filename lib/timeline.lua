@@ -47,7 +47,8 @@ function Client:openRoom(ctx, room)
     self.draft, self.failures, self.newCount = self:draftFor(room), 0, 0
     self.messages, self.pos, self.trail, self.windows = {}, top(), {}, {}
     self.window, self.older, self.future, self.loaded, self.marked = nil, nil, nil, false, nil
-    self.headChecks = 0
+    self.headChecks,self.connection=0,nil
+    if self.remember then require("lib.chat_cache").restore(self,ctx) end
     self:history(ctx, nil)
 end
 
@@ -61,6 +62,10 @@ end
 function Client:inaccessible(ctx, r)
     if r.status ~= 404 and r.status ~= 403 then return false end
     self:closeOverlay()
+    require("lib.cache").drop(self,ctx,"talk")
+    for i=#self.rooms,1,-1 do
+        if self.rooms[i].token==self.room.token then table.remove(self.rooms,i) end
+    end
     self.messages, self.draft.text = {}, ""
     self:ask(ctx, "Chat unavailable", shortError(r), nil, nil,
         function(c) self:showList(c, false) end, "Back to chats")
@@ -115,7 +120,8 @@ function Client:history(ctx, before, direction, limit, seek)
             end
             Talk.applyReactions(batch, batch.changes)
             batch.high, batch.low, batch.changes, batch.size, batch.lookup = nil, nil, nil, nil, nil
-            self.loaded, self.messages, self.window = true, batch, before
+            self.loaded,self.messages,self.window,self.savedChat=true,batch,before,nil
+            if not before and self.remember then require("lib.chat_cache").capture(self,c) end
             self:readStatus(r, self.room)
             local last = batch[#batch]
             self.older = offset or (last and last.id)
@@ -138,7 +144,7 @@ function Client:history(ctx, before, direction, limit, seek)
 end
 
 function Client:turnChat(ctx, direction)
-    if not self.loaded or self.busy or self.sending or self.edit then return end
+    if not self.savedChat and (not self.loaded or self.busy) or self.sending or self.edit then return end
     if direction > 0 then
         if self.frame.more then
             self.trail[#self.trail + 1] = self.pos
@@ -233,6 +239,7 @@ function Client:updates(ctx, limit, checkHead)
                 end
             end
         end
+        if changed and self.remember then require("lib.chat_cache").capture(self,c) end
         if changed or self.notice ~= old then
             self:render(c)
             self:arrangeExpiry(c)
@@ -289,6 +296,7 @@ function Client:send(ctx, explicitRetry)
             self:readStatus(r, self.room)
             local merged, _, trimmed = Talk.merge(self.messages, {msg})
             self.messages, self.focus = merged, "reply"
+            if self.remember then require("lib.chat_cache").capture(self,c) end
             if trimmed then self.older = merged[#merged].id end
         end
         self:render(c)

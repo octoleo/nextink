@@ -6,8 +6,8 @@ local ICal = require("lib.ical")
 local Session = require("lib.session")
 local A = {}
 local function try(fn,...)
-    local ok,a,b = pcall(fn,...)
-    if ok then return a,b end
+    local ok,a,b,c,d = pcall(fn,...)
+    if ok then return a,b,c,d end
 end
 local function fail(r, fallback)
     if r.status==401 or r.status==403 then return "Calendar access denied. Check this login." end
@@ -23,9 +23,8 @@ end
 -- downloading an entire month. Absence of a reliable tag falls back to REPORT.
 function A.collections(ctx,base,hidden,home,addresses,send,done)
     send(ctx,"davList",DAV.list(home),function(x,reply)
-        local calendars,limited = try(DAV.getList,base,home,reply.data)
+        local calendars,limited,lists,listsLimited = try(DAV.getList,base,home,reply.data)
         if reply.error or not calendars then return done(x,nil,fail(reply),reply) end
-        if #calendars==0 then return done(x,nil,"No event calendars found.",reply) end
         local parts,tags,complete={},{},not limited
         for _,cal in ipairs(calendars) do
             cal.key=x.hex:encode(x.hash:sha256(cal.path)):sub(1,24)
@@ -44,7 +43,8 @@ function A.collections(ctx,base,hidden,home,addresses,send,done)
             table.sort(parts)
             revision=x.hex:encode(x.hash:sha256(table.concat(parts,"\0"))):sub(1,32)
         end
-        return done(x,{calendars=calendars,addresses=addresses,limited=limited,home=home,revision=revision,tags=tags})
+        return done(x,{calendars=calendars,addresses=addresses,limited=limited,home=home,revision=revision,tags=tags,
+            lists=lists,listsLimited=listsLimited})
     end)
 end
 function A.discover(ctx,base,hidden,send,done)
@@ -63,7 +63,7 @@ end
 -- membership, privileges and collection tags on every explicit sync.
 function A.directory(ctx,account,hidden,book,remember,send,done)
     local base,now=account.base,Dates.now(ctx.clock:now())
-    local route=book or (remember and Session.route(ctx,account))
+    local route=book and not book.cached and book or (remember and Session.route(ctx,account))
     local function discover(c)
         A.discover(c,base,hidden,send,function(x,fresh,err,r)
             if fresh and now then
@@ -124,7 +124,7 @@ function A.load(ctx,base,book,day,send,done,options)
             end
         end
     end
-    if not enabled then return done(ctx,nil,"Choose a calendar to display.") end
+    if not enabled then return done(ctx,nil,#book.calendars==0 and "No event calendars found." or "Choose a calendar to display.",{noAccess=true}) end
     local function size(e)
         return #e.path+#(e.recurrence or e.uid)+1+#e.title+#e.notes+#e.location+240
     end
@@ -161,7 +161,7 @@ function A.load(ctx,base,book,day,send,done,options)
                 return nextPage(cc)
             end
             if r.error then
-                if r.temporary or r.status==401 or #book.calendars==1 then return done(cc,nil,fail(r),r) end
+                if r.temporary or r.status==401 or r.status==403 or #book.calendars==1 then return done(cc,nil,fail(r),r) end
                 result.limited=true
                 result.problem=fail(r,"Some calendars could not load.")
                 return nextPage(cc)

@@ -150,9 +150,32 @@ function M.route(ctx, account)
     if plain then return ctx.json:decode(plain) end
 end
 
+-- Small private settings and preview files share login binding. The
+-- purpose is authenticated separately, so two files are not interchangeable.
+function M.storeFor(ctx,account,file,value,limit)
+    local k=routeKey(ctx,account)
+    if not k then return false end
+    local json=ctx.json:encode(value)
+    if not json or #json>(limit or 24576) then return false end
+    local iv=ctx.random:bytes(12)
+    local cipher=iv and ctx.crypto:aes_gcm_encrypt(k,iv,json,"Nextink/"..file)
+    return cipher and ctx.storage:write(file,iv..cipher)==true
+end
+function M.readFor(ctx,account,file,limit)
+    local raw=ctx.storage:read(file)
+    if not raw or #raw<29 or #raw>(limit or 24576)+28 then return end
+    local k=routeKey(ctx,account)
+    if not k then return end
+    local plain=ctx.crypto:aes_gcm_decrypt(k,raw:sub(1,12),raw:sub(13),"Nextink/"..file)
+    if plain then return ctx.json:decode(plain) end
+end
+function M.clearCache(ctx)
+    local erased=require("lib.cache").erase(ctx)
+    return ctx.storage:remove(ROUTE)==true and erased
+end
 function M.forget(ctx)
     local cleared=ctx.storage:remove(FILE)==true
-    return ctx.storage:remove(ROUTE)==true and cleared
+    return M.clearCache(ctx) and cleared
 end
 
 return M

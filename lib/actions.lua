@@ -99,6 +99,7 @@ function Client:lookupReaction(ctx, id)
         local m = findMessage(self.messages, id)
         if found and m and not Reactions.same(m.reactions, reactions) then
             m.reactions = reactions
+            if self.remember then require("lib.chat_cache").capture(self,c) end
             self:refreshPicker()
             self:render(c)
         end
@@ -125,7 +126,10 @@ function Client:react(ctx, index)
     local function finish(c, known, reactions, problem)
         if self.reaction ~= pending then return end
         local m = findMessage(self.messages, id)
-        if m and known then m.reactions = reactions end
+        if m and known then
+            m.reactions=reactions
+            if self.remember then require("lib.chat_cache").capture(self,c) end
+        end
         if problem then
             pending.status, pending.active = problem, false
         else

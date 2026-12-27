@@ -283,10 +283,19 @@ class CalendarSurfaces(unittest.TestCase):
         r.g.host.state.sleepNet = 3600
         load_lock(r, True)
         self.assertEqual(r.g.interval, 3600)
-        r.complete(401)
+        r.complete(503)
         self.assertTrue(r.g.finished)
         self.assertIn(b"Last sync", r.g.draw_test())
         self.assertIn(b"Busy", r.g.draw_test())
+
+    def test_calendar_sleep_denied_clears_private_cache_and_preview(self):
+        r = ready(save=True)
+        load_lock(r, True)
+        r.complete(401)
+        self.assertTrue(r.g.finished)
+        self.assertNotIn(b"Busy", r.g.draw_test())
+        self.assertNotIn(CACHE, r.files)
+        self.assertNotIn(b"calendar-month.bin", r.files)
 
     def test_live_home_panels_updates_and_exit_gate(self):
         r = ready(save=True)

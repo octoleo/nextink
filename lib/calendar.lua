@@ -1,6 +1,7 @@
 local D = require("lib.dates")
 local A = require("lib.agenda")
 local Faces = require("lib.faces")
+local Cache = require("lib.dav_cache")
 local Art = require("lib.calendar_art")
 local modes={month=true,week=true,day=true}
 local function updateState(ctx,a)
@@ -80,6 +81,8 @@ end
 
 return function(Client)
 function Client:openCalendar(ctx,mode)
+    if mode=="tasks" then return require("lib.sections").open(self,ctx,"tasks",self.returnHome and "home" or "calendar") end
+    self.panel=nil
     self:stop()
     self.calendarAccount=nil
     self.room,self.messages,self.draft,self.reaction=nil,{},nil,nil
@@ -95,6 +98,12 @@ function Client:openCalendar(ctx,mode)
         (page=="updates" and "refresh" or self.cal.mode=="week" and "week"..day or
         self.cal.mode=="day" and "day" or "date"..day),nil
     updateState(ctx,self)
+    local localMonth=t.valid and Cache.get(self,ctx,"month")
+    if localMonth then
+        self.calCache=localMonth.data
+        self.cal.book=self.cal.book or localMonth.book
+        self.cal.asOf=localMonth.at
+    elseif not A.contains(self.calCache,day,t.offset_minutes) then self.calCache=nil end
     renderData(self)
     local cached=Faces.present(self.cal.snapshot,t)
     if not self.cal.data and cached then
@@ -168,6 +177,14 @@ function Client:syncCalendar(ctx,check,quiet)
     end
     local function fail(c,message,r)
         finish()
+        if r and (r.status==401 or r.status==403 or r.noAccess) then
+            require("lib.cache").drop(self,c,"month")
+            cal.data,cal.book,cal.asOf,cal.invites,cal.counts=nil,r.noAccess and cal.book or nil,nil,{},{}
+            cal.snapshot,self.calBook=nil,nil
+            if self.tileTimer then self.tileTimer:cancel() self.tileTimer=nil end
+            if self.saveTimer then self.saveTimer:cancel() self.saveTimer=nil end
+            Faces.erase(c)
+        end
         cal.problem=message
         cal.failed=math.min(6,(cal.failed or 0)+1)
         local delay=60000
@@ -185,7 +202,9 @@ function Client:syncCalendar(ctx,check,quiet)
         if not data then return fail(c,msg,r) end
         finish()
         cal.failed,cal.retry=nil,nil
+        Cache.save(self,c,"month",data,cal.book)
         self.calCache=data
+        cal.asOf=nil
         cal.synced=D.now(c.clock:now())
         if cal.nextEvent and cal.synced then
             cal.nextEvent=nil
@@ -224,7 +243,7 @@ function Client:syncCalendar(ctx,check,quiet)
         A.load(c,self.account.base,book,cal.day,send,received,
             {previous=check and cal.data,defer=self:calendarBatch()})
     end
-    if check or not cal.book then
+    if check or not cal.book or cal.book.cached then
         A.directory(ctx,self.account,self.calHidden or ctx.state.hidden,cal.book,self.remember,send,load)
     else load(ctx,cal.book) end
 end
@@ -233,12 +252,24 @@ function Client:calendarGo(ctx,day,mode,focus)
     local c=self.cal
     c.day,c.mode,c.index,c.returnTo=D.clamp(day),mode or c.mode,1,nil
     c.nextEvent=nil
+    local t=ctx.clock:now()
     if c.loading and c.requestFirst~=D.window(c.day) then self:stop() end
+    if not A.contains(c.data,c.day,t.offset_minutes) and D.today(t) and D.window(c.day)==D.window(D.today(t)) then
+        local item=Cache.get(self,ctx,"month")
+        if item then
+            self.calCache=item.data
+            c.book,c.asOf,c.problem,c.synced=c.book or item.book,item.at,nil,nil
+            renderData(self)
+        end
+    end
     c.invites=A.invitations(c.data,c.day)
     self.focus=focus or (c.mode=="month" and "date"..c.day or c.mode=="week" and "week"..c.day or "event1")
     c.page,self.notice="board",nil
     updateState(ctx,self)
-    if not A.contains(c.data,c.day,ctx.clock:now().offset_minutes) then return self:syncCalendar(ctx,false) end
+    if not A.contains(c.data,c.day,t.offset_minutes) then
+        c.asOf,c.synced=nil,nil
+        return self:syncCalendar(ctx,false)
+    end
     self:render(ctx)
     if not self.job then self:calendarLater(ctx) end
 end
@@ -315,6 +346,7 @@ local function changeCalendar(a,ctx)
         local saved=ctx:save_state()
         if not Faces.erase(ctx) or not saved then issue="Check storage and refresh previews." end
     end
+    require("lib.cache").drop(a,ctx,"month")
     a.calCache,c.data,c.snapshot,c.invites,c.counts=nil,nil,nil,{},{}
     c.page,c.index="board",1
     a.notice=issue

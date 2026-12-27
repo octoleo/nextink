@@ -43,7 +43,7 @@ function pages.setup(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     if a.logo then s:add("image", a.logo, s.mid - p(75), p(17), {w = p(150), h = p(150)}) end
     s:center("Nextink", p(163), p(68), "brand", true)
-    s:center("Nextcloud Talk and Calendar", p(232), p(44), "body")
+    s:center("Connect your Xteink to Nextcloud", p(232), p(44), "meta")
     local y = h - p(481)
     domainPrompt(s, y - p(30))
     local selected = s:hit("address", x, y + p(48), w, p(72))
@@ -107,7 +107,7 @@ function pages.account(s, a)
     s:text(a.account.base:sub(9), x, p(153), w, p(63), "meta", false, nil, nil, true)
     s:rule(p(234))
     s:check("saveLogin", "Stay signed in", p(246), a.remember)
-    s:text(a.remember and (a.guard and "App lock is on. Calendar previews have separate privacy settings." or
+    s:text(a.remember and (a.guard and "App lock is on. Choose preview privacy in Widgets and sleep." or
         "Anyone with the reader can open this account.") or "Locking or exiting ends this local session.",
         x, p(305), w, p(58), "small", false, nil, nil, true)
     s:check("previews", "Show message previews", p(378), a.previews)
@@ -115,7 +115,8 @@ function pages.account(s, a)
     local half=(w-p(14))//2
     s:button("guard","App lock",x,p(482),half,p(64),false,"meta")
     s:button("calendar","Calendar",x+w-half,p(482),half,p(64),false,"meta")
-    s:button("logout", "Sign out", x, p(563), w, p(64))
+    s:button("clearCache","Clear cache",x,p(563),half,p(64),false,"meta")
+    s:button("logout","Sign out",x+w-half,p(563),half,p(64),false,"meta")
     s:center(a.notice or "To revoke a lost reader, open Security in your Nextcloud account settings.", p(637), p(85), "small", false)
     s:button("back", a.calendarAccount and "Back to Calendar" or "Back to chats", x, s.h - p(74), w, p(57), true, "meta")
 end
@@ -165,7 +166,7 @@ end
 
 local function opening(s, a)
     local p, x, w, link = s.p, s.x, s.inner, a.connection
-    s:text("Chats", x, p(94), w-p(162), p(55), "chat", true)
+    s:button("apps","Apps",x,p(94),p(144),p(55),false,"meta")
     s:button("calendar","Calendar",x+w-p(160),p(94),p(160),p(55),false,"meta")
     local label = link.online and "Wi-Fi connected" or "Waiting for Wi-Fi"
     local status
@@ -211,16 +212,17 @@ function pages.list(s, a)
     local p, x, w, h = s.p, s.x, s.inner, s.h
     local browse = a.browsing
     s:header(browse and "Find groups" or "Nextink", not browse and "account" or nil, browse)
-    if not browse and a.connection then return opening(s, a) end
+    if not browse and a.connection and not a.savedRooms then return opening(s, a) end
     local rooms = browse and a.listed or a.rooms
     local count, start = #rooms, (a.listPage - 1) * 5
     if browse then
         s:text("Open groups", x, p(92), w - p(157), p(55), "chat", true)
     else
-        s:text("Chats",x,p(92),p(100),p(55),"chat",true)
-        s:button("calendar","Calendar",x+p(106),p(92),w-p(261),p(55),false,"meta")
+        s:text("Chats",x,p(92),p(82),p(55),"body",true)
+        s:button("calendar","Calendar",x+p(87),p(92),w-p(310),p(55),false,"small")
+        s:button("apps","Apps",x+w-p(213),p(92),p(86),p(55),true,"small")
     end
-    s:button("refresh", a.busy and "Checking…" or "Refresh", x + w - p(142), p(92), p(142), p(55), false, "small")
+    s:button("refresh", a.busy and "Syncing" or "Refresh", x+w-p(117),p(92),p(117),p(55),false,"small")
     if count > 0 then
         for i = 1, 5 do
             if not rooms[i + start] then break end
@@ -235,8 +237,9 @@ function pages.list(s, a)
             if not browse and a.features.discover then s:button("discover", "Find groups", x, p(513), w, p(66), true) end
         end
     end
-    if a.notice or a.reconnecting and count > 0 then
-        s:center(a.reconnecting or a.notice, h - p(109), p(54), "small", true)
+    local saved=not browse and a.savedRooms and (a.busy and "Saved chats  ·  Checking" or "Saved chats  ·  Waiting for connection")
+    if a.notice or saved or a.reconnecting and count > 0 then
+        s:center(a.reconnecting or a.notice or saved, h - p(109), p(54), "small", true)
     elseif count > 5 then
         s:center(a.listPage .. " / " .. ((count + 4) // 5), h - p(99), p(36), "small")
     end
@@ -260,7 +263,7 @@ function pages.chat(s, a)
     local fresh = a.pos.row == 1 and a.pos.byte == 1 and not a.window
     local pending = a.newCount > 0
     s:header(a.room.name, "chats")
-    local state = a.reconnecting or a.notice or (a.sending and "Sending…") or (a.busy and "Checking…")
+    local state = a.savedChat and (a.reconnecting or a.notice or "Saved  ·  Checking") or a.reconnecting or a.notice or (a.sending and "Sending…") or (a.busy and "Checking…")
     if not state and a.otherUnread > 0 then
         local n = a.otherUnread > 99 and "99+" or tostring(a.otherUnread)
         s:button("otherChats", n .. " unread in Chats", x, p(88), w - p(146), p(52), true, "small")
@@ -272,7 +275,7 @@ function pages.chat(s, a)
     s:button("latest", label, x + w - p(131), p(88), p(131), p(52), pending, "small")
     if #a.messages > 0 then
         Transcript.draw(s, a)
-        if fresh and not pending and not a.busy and not a.sending then s.seen = s.topId end
+        if fresh and a.loaded and not a.savedChat and not pending and not a.busy and not a.sending then s.seen = s.topId end
     else
         s:center(a.reconnecting and "Waiting for messages…" or a.busy and "Loading messages…" or (a.loaded and "No messages yet" or "Chat unavailable"),
             p(291), p(98), "chat", true)
@@ -318,7 +321,8 @@ end
 
 function V.build(ctx, a)
     local s = Canvas.new(ctx, a)
-    if a.view=="home" then require("lib.home").draw(s,a)
+    if a.panel then require("lib.sections").draw(s,a,ctx)
+    elseif a.view=="home" then require("lib.home").draw(s,a)
     elseif a.view=="calendar" then require("lib.calendar_views").draw(s,a,ctx)
     elseif a.view=="locked" or a.view=="guard" then require("lib.guard").view(s,a,ctx)
     elseif a.link then Overlays.link(s, a.link)

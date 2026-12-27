@@ -6,6 +6,31 @@ Run the commands in the [README](../README.md). The test harness loads the produ
 
 The suite covers login origin checks, custom installation paths, approval and expiration, saved sessions, damaged or moved card data, revocation, unsupported servers, group discovery, read-only rooms, text rendering, long IDs, paging, dropped connections and Classic controls. The font approximation is for pagination assertions. Use Studio or a reader for actual typography.
 
+## Version 0.4.2
+
+The 173 automated tests include complete task creation, date selection, completion and undo using only direction, OK and Back keys. They check conditional updates, unauthorized access, calendar filters, large reports, widget privacy, midnight expiration, offline restarts, account cleanup and chat history that cannot mark messages read. They also cover reading clips, multi-page Unicode edits, metadata paging, mail account switching, reply confirmation, range errors and native storage destinations.
+
+For the integration checks the production Lua modules ran against a disposable Nextcloud 32.0.15 installation over local HTTPS. A host adapter implemented the reader callbacks with a 2 MiB Lua heap. The accounts, IMAP folders and SMTP destination were confined to the test environment.
+
+| Check | Result |
+| --- | --- |
+| Tasks 0.18.1 | Created a VTODO, checked it off, checked the server's completed status, restored its original resource with Undo and confirmed it was open again. |
+| Home, widget and sleep | A second client changed a task. Live Home and its desk snapshot picked up the change. A further change appeared in a network-enabled sleep session and remained available on an offline wake. The sleep session left the desk snapshot alone. |
+| Calendar and task caches | Both displayed saved entries on a cold offline restart with a remembered login. The current month survived a visit to a different month. Turning off the saved login removed the cached data. |
+| Notes 5.0.2 | Read existing notes, searched by title, created and edited a categorized note, and saved a copy after a second client changed the original. The other client's edit remained intact. |
+| Mail 5.9.3 | Listed two accounts. A failed IMAP connection on one account did not block the other inbox. Read plain and HTML mail there. A text reply reached an isolated mail sink with one recipient and the original message reference. |
+| Nextcloud Files | Opened a folder by name, created subfolders, edited Markdown and saved a TXT copy following an edit conflict. A sample EPUB reached the simulated shelf intact and remained readable offline. |
+| Large transfer | A 9,500,022-byte file matched the original after three range responses. Cancelling after the first range and a simulated timeout on the second left neither a public copy nor a staged file. |
+| XTApp Studio | The release started on X4 Pro and X4 Classic without diagnostics. The app declared six desktop widgets, including the 2×1 and 2×2 task layouts. Studio showed the unpopulated widgets without a signed-in account. |
+
+### Reader checks for this version
+
+1. Update over the previous install. Check the new octagons in the launcher and sign-in view. Verify a remembered account still opens. On Classic, reach every Apps tile with the keys.
+2. Add a task, finish it, undo and refresh from a second client. Compare Today with All open. Check that a private title never appears on the desktop, Live Home or sleep screen.
+3. Leave Live Home visible while changing a task from another device. Then test a timer wake with the Tasks sleep page selected. Check actual Wi-Fi latency and battery use on each model.
+4. Use a small EPUB, image and trusted package from the Nextink folder. Check the physical shelf, image picker and Downloads. A file copy does not confirm that a specific firmware can decode or install that file.
+5. Reopen Calendar offline, then reconnect. Confirm fresh data replaces the cached month. Check that clearing the cache and signing out leave intentionally copied files intact.
+
 ## Version 0.3.2
 
 The Lua test harness limits the interpreter to a 2 MiB script heap. It simulates Wi-Fi going offline and coming back, missing network callbacks, a busy HTTP slot, rate limits, navigation mid-request and repeated taps. A large-calendar test processes 292 events in four slices on three consecutive refreshes. Cancelled parses cannot replace the next month. The tests also check masking, reminder delivery after an event update, storage cleanup, and saved data from a different login, time zone or calendar selection.

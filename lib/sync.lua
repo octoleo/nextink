@@ -31,10 +31,13 @@ function Client:wakeWifi(ctx)
         if self.connection and self.view == "list" then
             self:checkConnection(c, online)
         elseif online and not connected and not self.job then
-            if self.view=="calendar" and self.cal.failed then self:calendarReconnect(c,true)
+            if self.panel and self.panel.controller and self.panel.controller.resume then self.panel.controller.resume(self,c,self.panel)
+            elseif self.view=="calendar" and self.cal.failed then self:calendarReconnect(c,true)
             elseif self.view=="home" and self.home.stale then require("lib.home").refresh(self,c) end
         elseif not online and not self.job and not self.probe then
-            if self.view == "chat" and self.loaded then
+            if self.panel and self.panel.controller and self.panel.controller.resume then
+                self.panel.controller.resume(self,c,self.panel,true)
+            elseif self.view == "chat" and self.loaded then
                 self:updates(c)
             elseif self.view == "list" and not self.browsing then
                 self:loadList(c, false)
@@ -59,7 +62,9 @@ end
 function Client:resume(ctx)
     if not self.account or not self.account.authorization then return end
     self:wakeWifi(ctx)
-    if self.view=="home" then
+    if self.panel and self.panel.controller and self.panel.controller.resume then
+        self.panel.controller.resume(self,ctx,self.panel)
+    elseif self.view=="home" then
         require("lib.home").refresh(self,ctx)
     elseif self.view=="calendar" then
         self:render(ctx)

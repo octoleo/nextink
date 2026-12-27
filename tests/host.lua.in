@@ -63,6 +63,62 @@ function desk()
         return {width=w,height=h,draw=function(_,f) f(graphics) end,release=function() end}
     end}
 end
+function storageCard()
+    local function folder(files)
+        return {
+            list=function()
+                local list={}
+                for name,body in pairs(files) do list[#list+1]={name=name,size=#body} end
+                return list
+            end,
+            exists=function(_,name) return files[name]~=nil end,
+            size=function(_,name) return files[name] and #files[name] end,
+            read=function(_,name,pos,n) return files[name] and files[name]:sub(1+pos,pos+n) end,
+            write=function(_,name,body)
+                assert(not files[name] and #body<=262144)
+                files[name]=body
+                return true
+            end,
+            append=function(_,name,body)
+                assert(files[name] and #body<=262144)
+                files[name]=files[name]..body
+                return true
+            end,
+            remove=function(_,name) files[name]=nil return true end
+        }
+    end
+    downloads={}
+    books={}
+    shared={["Pushed Books"]=books,["Pushed Images"]={},["Pushed Fonts"]={},Downloads={}}
+    ctx.files=folder(downloads)
+    ctx.files.folder=function(_,name) return folder(assert(shared[name])) end
+    ctx.reader={library=function(_,options)
+        local list={}
+        for name,data in pairs(books) do list[#list+1]={file=name,size=#data,id=name} end
+        return {books=list,total=#list}
+    end}
+    ctx.system.can_open=function(_,target,opts)
+        return target=="book" and books[opts.id]~=nil or target=="files" or target=="settings.font"
+            or target=="shelf" or target=="settings.wifi" and not noSettings
+    end
+    ctx.system.open=function(_,target,opts)
+        opened,openedFile=target,opts and (opts.name or opts.id)
+    end
+end
+function saveDownloaded(name,data)
+    assert(not downloads[name],"attempted to overwrite an existing file")
+    downloads[name]=data
+end
+function readerClips(items)
+    ctx.inbox={
+        list=function(_,n) local list={} for i=1,math.min(n,#items) do list[i]=items[i] end return list end,
+        count=function() return #items end,
+        ack=function(_,seq)
+            while items[1] and items[1].seq<=seq do table.remove(items,1) end
+            return true
+        end
+    }
+end
 local pending
 function ctx.net:request(req, cb)
     attempts = (attempts or 0) + 1
@@ -147,6 +203,7 @@ function press(key)
     return app:input(ctx, {type = "key", key = key, phase = "up"})
 end
 function leave()
+    app:dropCache()
     if app.radioTimer then app.radioTimer:cancel() end
     if app.saveTimer then app.saveTimer:cancel() end
     if app.tileTimer then app.tileTimer:cancel() end

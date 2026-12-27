@@ -14,6 +14,7 @@ local function validSegment(s)
     local decoded = s:gsub("%%(%x%x)", function(n) return string.char(tonumber(n,16)) end)
     return decoded ~= "." and decoded ~= ".." and not decoded:find("[/\\?#%c]") and not decoded:find("%%%x%x")
 end
+M.validSegment=validSegment
 function M.safe(path)
     if type(path) ~= "string" or #path > 1024 or not starts(path,M.root) or path:find("//",1,true) then return false end
     for s in path:gmatch("[^/]+") do if not validSegment(s) then return false end end
@@ -27,12 +28,20 @@ function M.href(base, raw, parent, folder)
         if not authority or Session.base(authority) ~= origin then return end
         raw = p
     end
-    if not starts(raw, prefix .. parent) then return end
+    if not starts(raw, prefix .. M.root) then return end
     local path = raw:sub(#prefix+1)
     if not M.safe(path) or #base+#path>1024 then return end
-    local segment = path:sub(#parent+1)
-    if folder then segment = segment:gsub("/$","") end
-    if not validSegment(segment) then return end
+    if folder then path=path:gsub("/$","") end
+    local ancestor,segment=path:match("^(.*/)([^/]+)$")
+    if not ancestor or not validSegment(segment) then return end
+    -- Nextcloud installations can return a literal @ for a user whose
+    -- ID we sent with %40. Compare only validated, direct ancestors.
+    if ancestor~=parent then
+        local function decoded(s)
+            return (s:gsub("%%(%x%x)",function(v) return string.char(tonumber(v,16)) end))
+        end
+        if not M.safe(parent) or decoded(ancestor)~=decoded(parent) then return end
+    end
     return parent .. segment .. (folder and "/" or "")
 end
 
@@ -70,12 +79,32 @@ end
 function M.request(account, args, agent)
     local method,path = args.method, args.path
     if not M.safe(path) or #account.base+#path>1024 then return nil end
-    local xml = method == "REPORT" or method == "PROPFIND"
+    local xml = method == "REPORT" or method == "PROPFIND" or method == "MKCOL"
     local headers = {["User-Agent"]=agent, Authorization=account.authorization,
         ["Cache-Control"]="no-store", ["Accept-Encoding"]=xml and "gzip" or "identity",
         Accept=xml and "application/xml, text/xml" or "text/calendar, */*"}
+    local shelf=path:match("^/remote%.php/dav/files/[^/]+/Nextink/")
+    if args.textFile then
+        if not shelf or not (path:lower():match("%.md$") or path:lower():match("%.txt$")) then return end
+        headers.Accept="text/plain, text/markdown, */*"
+        if method=="PUT" then
+            if not args.body or #args.body>65536 then return end
+            headers["Content-Type"]=path:lower():match("%.md$") and "text/markdown; charset=utf-8" or "text/plain; charset=utf-8"
+            if args.create then headers["If-None-Match"]="*"
+            elseif M.tag(args.tag) then headers["If-Match"]=args.tag
+            else return end
+        elseif method~="GET" then return end
+        return {url=account.base..path,method=method,headers=headers,body=args.body,timeout_ms=16000}
+    end
     if xml then
-        headers.Depth = args.depth
+        if method=="MKCOL" and args.shelf then
+            if not shelf or path:sub(-1)~="/" then return nil end
+            headers["If-None-Match"]="*"
+            return {url=account.base..path,method=method,headers=headers,timeout_ms=16000}
+        elseif method=="MKCOL" then
+            if not starts(path,CR) or not path:match("/nextink%-%x+/$") then return nil end
+            headers["If-None-Match"]="*"
+        else headers.Depth = args.depth end
         headers["Content-Type"] = "application/xml; charset=utf-8"
     elseif method == "PUT" or method == "DELETE" then
         if not starts(path,CR) or not path:match("/[^/]+$") then return end
@@ -90,6 +119,14 @@ function M.request(account, args, agent)
     -- The deadline also covers association and DHCP. Give a cold radio
     -- longer than an already-connected collection check. Writes stay at 20s.
     local deadline=xml and (method=="REPORT" and 10000 or 6500) or 20000
+    if args.download then
+        if method~="GET" or not shelf or not require("lib.transfer").destination(path) then return end
+        headers.Accept="application/octet-stream, */*"
+        if args.range then headers.Range=args.range end
+        if M.tag(args.tag) then headers["If-Match"]=args.tag end
+        return {url=account.base..path,method=method,headers=headers,timeout_ms=60000,
+            save={to="files",name=args.download}}
+    end
     return {url=account.base .. path, method=method, headers=headers, body=args.body, timeout_ms=deadline}
 end
 
@@ -122,7 +159,7 @@ local function document(body)
         if body:find("<!",1,true) then return nil end
     end
     local xml = body:gsub("(<%/?)[%w_%.%-]+:", "%1")
-    if not has(xml,"multistatus") or not xml:find("</multistatus>%s*$") then return nil end
+    if not has(xml,"multistatus") or not (xml:find("</multistatus>%s*$") or xml:find("<multistatus[^>]*/>%s*$")) then return nil end
     return xml
 end
 local function good(response)
@@ -151,15 +188,16 @@ function M.getList(base, home, body)
     local xml = document(body)
     if not xml then return nil end
     local result, seen, limited = {}, {}
+    local lists,listsLimited={},false
     for row in xml:gmatch("<response[%s>](.-)</response>") do
         local path = M.href(base,text(row,"href"),home,true)
         if path and not seen[path] then
             local props = good(row)
             local component = inside(props,"supported%-calendar%-component%-set")
             local kind = inside(props,"resourcetype") or ""
-            if (has(kind,"calendar") or has(kind,"subscribed"))
-                and (not component or component:match('name%s*=%s*["\']VEVENT["\']')) then
-                if #result>=32 then limited=true break end
+            local events=not component or component:match('name%s*=%s*["\']VEVENT["\']')
+            local tasks=not component or component:match('name%s*=%s*["\']VTODO["\']')
+            if (has(kind,"calendar") or has(kind,"subscribed")) and (events or tasks) then
                 seen[path]=true
                 local priv = inside(props,"current%-user%-privilege%-set") or ""
                 local writable = has(priv,"all") or has(priv,"write")
@@ -167,17 +205,43 @@ function M.getList(base, home, body)
                 if name=="" then name=path:match("([^/]+)/$") end
                 if #name>180 then name=name:sub(1,utf8.offset(name,0,181)-1) end
                 local sub = has(kind,"subscribed")
-                result[#result+1] = {path=path,name=name,revision=text(props,"getctag"), enabled=text(props,"calendar%-enabled")~="0",
+                local cal = {path=path,name=name,revision=text(props,"getctag"), enabled=text(props,"calendar%-enabled")~="0",
                     edit=not sub and (writable or has(priv,"write%-content")),
                     create=not sub and (writable or has(priv,"bind")),
                     delete=not sub and (writable or has(priv,"unbind"))}
+                if events then
+                    if #result>=32 then limited=true else result[#result+1]=cal end
+                end
+                -- Nextcloud can hide a task list in Calendar. Its event
+                -- visibility setting does not control the Tasks app.
+                if tasks and not sub then
+                    if #lists>=32 then listsLimited=true
+                    else lists[#lists+1]={path=path,name=name,edit=cal.edit,create=cal.create,revision=cal.revision} end
+                end
             end
         end
     end
-    table.sort(result,function(a,b) return a.name:lower()<b.name:lower() end)
-    return result,limited
+    local function order(a,b)
+        if a.name:lower()==b.name:lower() then return a.path<b.path end
+        return a.name:lower()<b.name:lower()
+    end
+    table.sort(result,order)
+    table.sort(lists,order)
+    return result,limited,lists,listsLimited
 end
-function M.each(base,path,body,visit)
+-- WebDAV file listings share the same origin and XML checks.
+function M.files(base,parent,body,visit)
+    local xml=document(body)
+    if not xml then return nil end
+    for response in xml:gmatch("<response[%s>](.-)</response>") do
+        local p=good(response)
+        local folder=has(inside(p,"resourcetype") or "","collection")
+        local url=M.href(base,text(response,"href"),parent,folder)
+        if url and p~="" and visit(url,folder,tonumber(text(p,"getcontentlength")),M.tag(text(p,"getetag")))==false then return false end
+    end
+    return true
+end
+function M.each(base,path,body,visit,pathsOnly)
     local xml = document(body)
     if not xml then return false end
     local complete = true
@@ -185,7 +249,7 @@ function M.each(base,path,body,visit)
         local url = M.href(base,text(response,"href"),path,false)
         local ok = good(response)
         local data = text(ok,"calendar%-data")
-        if url and data then
+        if url and (data or pathsOnly) then
             if visit(url,M.tag(text(ok,"getetag")),data)==false then return false end
         else complete=false end
     end

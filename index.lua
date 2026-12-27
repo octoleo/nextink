@@ -21,6 +21,7 @@ end
 
 function on_leave(ctx)
     if app.radioTimer then app.radioTimer:cancel() end
+    app:dropCache()
     app:stop()
     app:closeOverlay()
     app:releaseQR(ctx)

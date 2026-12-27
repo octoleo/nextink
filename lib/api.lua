@@ -4,7 +4,55 @@ local TALK = "/ocs/v2.php/apps/spreed/api"
 local ROOM = TALK .. "/v4/room"
 local CHAT = TALK .. "/v1/chat/"
 local PUBLIC = { login = true, poll = true }
-local USER_AGENT = "Nextink/0.3.2 (Xteink reader)"
+local USER_AGENT = "Nextink/0.4.2 (Xteink reader)"
+
+local function cloud(ctx,account,op,o)
+    -- A client never follows a response URL with its app password. Only
+    -- these installation-relative routes can be used by optional apps.
+    local id=require("lib.talk").id(o.id)
+    local notes="/index.php/apps/notes/api/v1/notes"
+    local mail="/ocs/v2.php/apps/mail"
+    local method,path,params,body="GET"
+    if op=="ncNotes" then path,params=notes,{exclude="content,internalPath,shareTypes",chunkSize=100,chunkCursor=o.cursor}
+    elseif op=="ncNote" and id then path=notes.."/"..id
+    elseif op=="ncCreate" or op=="ncUpdate" and id and require("lib.caldav").tag(o.tag) then
+        path=notes..(op=="ncUpdate" and "/"..id or "")
+        method=op=="ncCreate" and "POST" or "PUT"
+        body=ctx.json:encode(o.note)
+        if not body or #body>65536 then return end
+    elseif op=="ncAccounts" then path=mail.."/account/list"
+    elseif op=="ncBoxes" and id then path,params=mail.."/ocs/mailboxes",{accountId=id}
+    elseif op=="ncInbox" and id then
+        path=mail.."/ocs/mailboxes/"..id.."/messages"
+        params={limit=15,view="singleton",cursor=o.cursor}
+    elseif op=="ncMessage" and id then path=mail.."/message/"..id
+    elseif op=="ncReply" and id then
+        -- A response to exactly one reviewed address on a configured
+        -- Nextcloud account. Do not pass through arbitrary mail fields.
+        method,path="POST",mail.."/message/send"
+        local reply=o.reply
+        if not reply or not reply.to or not reply.from or not reply.subject or
+            type(o.text)~="string" or not o.text:find("%S") or #o.text>4096 then return end
+        body=ctx.json:encode({accountId=id,fromEmail=reply.from,subject=reply.subject,
+            body=o.text,isHtml=false,to={{email=reply.to}},references=reply.reference})
+        if not body or #body>65536 then return end
+    elseif op=="ncUser" then path="/ocs/v2.php/cloud/user"
+    else return end
+    local headers={["User-Agent"]=USER_AGENT,["Cache-Control"]="no-store",["Accept-Encoding"]="gzip",
+        Accept="application/json",Authorization=account.authorization}
+    if path:sub(1,5)=="/ocs/" then
+        headers["OCS-APIRequest"]="true"
+        params=params or {}
+        params.format="json"
+    end
+    if body then headers["Content-Type"]="application/json" end
+    if op=="ncUpdate" then headers["If-Match"]=o.tag end
+    local query=params and ctx.url:query(params)
+    if params and not query then return end
+    local url=account.base..path..(query and "?"..query or "")
+    if #url>1024 then return end
+    return {method=method,url=url,headers=headers,body=body,timeout_ms=16000}
+end
 
 local function route(op, o)
     if op == "login" then return "POST", "/index.php/login/v2" end
@@ -46,6 +94,7 @@ local function route(op, o)
 end
 
 function M.request(ctx, account, op, o)
+    if op:sub(1,2)=="nc" then return cloud(ctx,account,op,o) end
     if op:sub(1,3)=="dav" then return require("lib.caldav").request(account,o,USER_AGENT) end
     local method, path, data = route(op, o)
     local url = op == "poll" and o.endpoint or (account.base .. path)
@@ -128,8 +177,12 @@ local function decode(ctx, op, r)
     if not r.ok or r.err then return fail(r.err or "io_error") end
     if op:sub(1,3)=="dav" then
         if not status or status<200 or status>=300 then return fail(status) end
+        if op=="davDownload" then
+            if not r.saved or (status~=200 and status~=206) then return fail("io_error") end
+            return {status=status,bytes=r.bytes,headers=headers,saved=true}
+        end
         local raw = r.body or ""
-        if raw:sub(1,2) == "\31\139" then raw = ctx.zlib:decompress(raw) end
+        if op~="davFileRead" and raw:sub(1,2) == "\31\139" then raw = ctx.zlib:decompress(raw) end
         if not raw or #raw > 131072 then return fail("limit_exceeded") end
         return {status=status,headers=headers,data=raw}
     end
@@ -153,9 +206,17 @@ local function decode(ctx, op, r)
         -- Preserve the signed-in user's and the conversation's read cursors too.
         raw = raw:gsub('("last%a-ReadMessage"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])', '%1"%2"%3')
     end
+    if op:sub(1,2)=="nc" then
+        if #raw>131072 then return fail("limit_exceeded") end
+        for _,name in ipairs({"id","databaseId"}) do
+            raw=raw:gsub('("'..name..'"%s*:%s*)(%d%d%d%d%d%d%d%d%d%d+)(%s*[,}])','%1"%2"%3')
+        end
+    end
     local payload = ctx.json:decode(raw)
     if type(payload) ~= "table" then return fail("invalid_reply") end
-    if PUBLIC[op] then return {data = payload, status = status, headers = headers} end
+    if PUBLIC[op] or op=="ncNotes" or op=="ncNote" or op=="ncCreate" or op=="ncUpdate" then
+        return {data=payload,status=status,headers=headers}
+    end
     local ocs = payload.ocs
     if type(ocs) ~= "table" or type(ocs.meta) ~= "table" then return fail("invalid_reply") end
     local code = tonumber(ocs.meta.statuscode)
@@ -165,7 +226,7 @@ local function decode(ctx, op, r)
         if effective and effective >= 400 and effective <= 599 then failure.status = effective end
         return failure
     end
-    if op ~= "read" and op ~= "logout" and type(ocs.data) ~= "table" then return fail("invalid_reply") end
+    if op~="ncReply" and op ~= "read" and op ~= "logout" and type(ocs.data) ~= "table" then return fail("invalid_reply") end
     return {status = status, headers = headers, data = ocs.data}
 end
 

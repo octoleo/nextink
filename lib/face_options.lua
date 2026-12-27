@@ -2,7 +2,7 @@ local D=require("lib.dates")
 local Faces=require("lib.faces")
 local Art=require("lib.calendar_art")
 local O={}
-local views={month=true,week=true,day=true,updates=true}
+local views={month=true,week=true,day=true,updates=true,tasks=true}
 local minutes={net0=0,net5=300,net15=900,net60=3600}
 local function publish(a,ctx)
     local c=a.cal
@@ -31,6 +31,19 @@ end
 local function go(a,ctx,page,focus,notice)
     a.cal.page,a.focus,a.notice=page,focus,notice
     a:render(ctx)
+end
+local function tasks(a,ctx)
+    if not a.remember then a.notice="Turn on Stay signed in first." return end
+    local c=a.cal
+    a:stop()
+    ctx.state.tasksOn=true
+    local face=require("lib.task_faces")
+    a.notice="Updating tasks…"
+    face.live(ctx,a.account,c.book,face.read(ctx,a.account),a:calendarSender(ctx),a:calendarBatch(),function(x,sheet)
+        if a.cal~=c then return end
+        a.notice=sheet and "Task preview updated." or "Open Tasks to refresh the preview."
+        a:render(x)
+    end)
 end
 function O.act(a,ctx,id)
     local c=a.cal
@@ -69,9 +82,15 @@ function O.act(a,ctx,id)
     elseif views[id] then
         ctx.state.sleepView=id
         a.notice=nil
+        if id=="tasks" then tasks(a,ctx) end
     elseif minutes[id]~=nil then
         ctx.state.sleepNet=minutes[id]
         a.notice=minutes[id]==0 and "Using saved data only." or "More checks use more battery."
+    elseif id=="taskTitles" and a.remember then
+        ctx.state.taskTitles=not ctx.state.taskTitles
+        local cleared=require("lib.task_faces").clear(ctx)
+        tasks(a,ctx)
+        if not cleared then a.notice="Check storage and remove old previews." end
     elseif id=="titles" and a.remember then
         ctx.state.faceTitles=not ctx.state.faceTitles
         if not Faces.erase(ctx) then a.notice="Could not clear old previews." end
@@ -80,9 +99,15 @@ function O.act(a,ctx,id)
     elseif id=="widgets" and a.remember then
         ctx.state.noWidgets=not ctx.state.noWidgets
         if ctx.state.noWidgets then
-            a.notice=Faces.clearWidgets(ctx) and "Widgets cleared." or "Could not clear all widgets."
-        else publish(a,ctx) end
-    elseif id=="publish" then publish(a,ctx)
+            local cleared=require("lib.task_faces").clearTile(ctx)
+            a.notice=Faces.clearWidgets(ctx) and cleared and "Widgets cleared." or "Could not clear all widgets."
+        else
+            publish(a,ctx)
+            if ctx.state.tasksOn then tasks(a,ctx) end
+        end
+    elseif id=="publish" then
+        publish(a,ctx)
+        if ctx.state.tasksOn and not a.job and not a.calParse then tasks(a,ctx) end
     elseif id=="account" then
         a.calendarAccount=true
         a.cal=nil
@@ -95,15 +120,18 @@ function O.draw(s,a,c,byId,ctx)
     local x,w,p=s.x,s.inner,s.p
     local mode=ctx.state.sleepView or "updates"
     if c.page=="preview" then
-        local sheet=c.snapshot or (a.remember and Faces.read(ctx)) or Faces.project(ctx,c.data)
-        local canvas=Art.sleep(ctx,Faces.present(sheet,s.now),mode,false)
+        local sheet
+        if mode=="tasks" then
+            if a.remember then sheet=require("lib.task_faces").read(ctx,a.account) end
+        else sheet=Faces.present(c.snapshot or (a.remember and Faces.read(ctx)) or Faces.project(ctx,c.data),s.now) end
+        local canvas=Art.sleep(ctx,sheet,mode,false)
         s.ops=canvas.ops
         s:rect(x,s.h-p(73),w,p(72),0,true,0)
         s:button("back","Back to sleep screens",x,s.h-p(63),w,p(52),false,"meta")
     elseif c.page=="sleep" then
         s:header("Sleep screens",nil,true)
         s:text("Show while locked",x,p(95),w,p(45),"body",true)
-        byId(s,{{"updates","Updates"},{"day","Day"}},x,w,p(154),p(57),mode)
+        byId(s,{{"updates","Updates"},{"day","Day"},{"tasks","Tasks"}},x,w,p(154),p(57),mode,"small")
         byId(s,{{"week","Week"},{"month","Month"}},x,w,p(224),p(57),mode)
         s:text("Check Nextcloud over Wi-Fi",x,p(305),w,p(45),"meta",true)
         local interval=ctx.state.sleepNet or 900
@@ -117,10 +145,11 @@ function O.draw(s,a,c,byId,ctx)
         s:header("Widgets and sleep",nil,true)
         s:button("sleep","Sleep screens",x,p(98),w,p(60),false,"meta")
         if a.remember then
-            if c.desk then s:check("widgets","Show calendar widgets",p(168),not ctx.state.noWidgets) end
-            s:check("titles","Show titles outside the app",p(229),ctx.state.faceTitles==true)
-            s:text("These previews are visible without your app PIN. Private events always say Busy.",x,p(291),w,p(89),"small",false,nil,nil,true)
-            s:button("publish","Update previews",x,p(388),w,p(52),false,"meta")
+            if c.desk then s:check("widgets","Show desk widgets",p(161),not ctx.state.noWidgets) end
+            s:check("titles","Show event titles outside the app",p(219),ctx.state.faceTitles==true)
+            s:check("taskTitles","Show task titles outside the app",p(277),ctx.state.taskTitles==true)
+            s:text("Visible without your PIN. Private items always hide their titles.",x,p(336),w,p(64),"small",false,nil,nil,true)
+            s:button("publish","Update previews",x,p(402),w,p(52),false,"meta")
         else
             s:center("Turn on Stay signed in to update calendar displays after you leave.",p(177),p(114),"meta")
             s:button("account","Account",x,p(317),w,p(58),false,"meta")

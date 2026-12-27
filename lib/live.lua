@@ -10,7 +10,12 @@ function L.sync(ctx,account,send,old,book,done,show,skipAlerts,defer)
 
     local function failed(c,r)
         local wait=r and (r.retry or (r.status==429 and 60))
-        done(c,nil,book,wait)
+        local discard=r and (r.status==401 or r.status==403 or r.noAccess)
+        if discard then
+            Faces.erase(c)
+            c.storage:remove("calendar-month.bin")
+        end
+        done(c,nil,book,wait,nil,discard)
     end
     Agenda.directory(ctx,account,ctx.state.hidden,book,true,send,function(c,directory,err,r)
         if not directory then return failed(c,r) end

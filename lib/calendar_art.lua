@@ -79,7 +79,7 @@ function Art.sleep(ctx,sheet,mode,stale)
     local events=sheet and sheet.events or {}
     local counts=sheet and sheet.counts or {}
     local y=s.top+p(14)
-    local label=mode=="updates" and "Updates" or mode=="week" and "This week" or mode=="day" and "Today" or "This month"
+    local label=mode=="tasks" and "Tasks" or mode=="updates" and "Updates" or mode=="week" and "This week" or mode=="day" and "Today" or "This month"
     s:text("Nextink",x,y,w//2,p(42),"meta",true)
     local warning=sheet and sheet.stream and sheet.stream[1]
     local notice=warning and (warning.label=="Reminder" or warning.label=="Invitation" or warning.label:find("^In ") or warning.label=="Now")
@@ -91,7 +91,9 @@ function Art.sleep(ctx,sheet,mode,stale)
     s:rule(y,p(3))
     s:text(mode=="month" and D.monthLabel(day) or D.label(day,true),x,y+p(6),w,p(81),"title",true)
     y=y+p(96)
-    if mode=="updates" then
+    if mode=="tasks" then
+        require("lib.task_faces").draw(s,sheet,y,p(550),6,stale or not sheet)
+    elseif mode=="updates" then
         local rows=sheet and sheet.stream or {}
         if #rows==0 then s:center(sheet and "You’re up to date" or "Calendar",p(320),p(72),"chat",true) end
         for i=1,math.min(5,#rows) do
@@ -170,7 +172,7 @@ function Art.sleep(ctx,sheet,mode,stale)
     end
     local bottom=s.h-p(69)
     s:rule(bottom,p(2))
-    local status="Open Calendar to sync"
+    local status=mode=="tasks" and "Open Tasks to sync" or "Open Calendar to sync"
     if sheet then
         status=(stale and "Last sync  " or "Synced  ")..(sheet.day==day and "" or D.label(sheet.day).."  ")..D.time(sheet.minute,now)
     end

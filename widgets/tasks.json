@@ -1,0 +1,15 @@
+{"frame":true,"nodes":[
+  {"type":"text","x":18,"y":6,"w":287,"h":46,"value":"Today's tasks","style":"title","valign":"middle"},
+  {"type":"text","x":300,"y":8,"w":120,"h":44,"field":"count","align":"right","style":"caption","valign":"middle"},
+  {"type":"line","x":18,"y":55,"w":404,"h":2},
+  {"type":"text","x":24,"y":66,"w":392,"h":134,"field":"empty","align":"center","valign":"middle","lines":3,"style":"label"},
+  {"type":"box","x":19,"y":76,"w":22,"h":22,"stroke":2,"radius":4,"when":"task1"},
+  {"type":"box","x":25,"y":82,"w":10,"h":10,"radius":2,"when":"late1"},
+  {"type":"text","x":57,"y":65,"w":364,"h":44,"field":"task1","style":"label","valign":"middle"},
+  {"type":"box","x":19,"y":122,"w":22,"h":22,"stroke":2,"radius":4,"when":"task2"},
+  {"type":"box","x":25,"y":128,"w":10,"h":10,"radius":2,"when":"late2"},
+  {"type":"text","x":57,"y":111,"w":364,"h":44,"field":"task2","style":"label","valign":"middle"},
+  {"type":"box","x":19,"y":168,"w":22,"h":22,"stroke":2,"radius":4,"when":"task3"},
+  {"type":"box","x":25,"y":174,"w":10,"h":10,"radius":2,"when":"late3"},
+  {"type":"text","x":57,"y":157,"w":364,"h":44,"field":"task3","style":"label","valign":"middle"}
+]}

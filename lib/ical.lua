@@ -12,6 +12,7 @@ local function plain(s,max)
     local result = s:gsub("\\(.)",escapes):gsub("[%z\1-\8\11-\31]"," ")
     return I.cut(result,max)
 end
+I.plain=plain
 function I.unfold(raw)
     return raw:gsub("\r\n","\n"):gsub("\r","\n"):gsub("\n[ \t]","")
 end

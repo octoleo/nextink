@@ -79,8 +79,9 @@ class Refresh(unittest.TestCase):
         self.assertIn("Connecting to Wi-Fi", " ".join(labels(r)))
         self.assertGreater(r.app.cal.counts[r.app.cal.day], 0)
         r.g.offline = False
+        self.assertEqual(names(r), ["Reading"])  # Available before the first reply
         directory(r, tag="v1")
-        report(r)
+        self.assertEqual(r.op, "reminders")  # No events downloaded for an unchanged month
         r.complete(200, [])
         r.advance(91000)
         self.assertIsNone(r.req)

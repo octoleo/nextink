@@ -15,7 +15,7 @@ local function cancel(timer)
 end
 
 function Client:render(ctx)
-    if self.view == "calendar" or self.view == "home" then ctx.budget:extend() end
+    if self.panel or self.view == "calendar" or self.view == "home" then ctx.budget:extend() end
     if self.view == "chat" then
         ctx.budget:extend()
         self:resolveReaction()
@@ -142,7 +142,7 @@ function Client:fetch(ctx, op, args, done)
         end
         local recovered = self.reconnecting
         self.job, self.reconnecting = nil, nil
-        if op:sub(1,3) ~= "dav" and op ~= "reminders" and op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
+        if op:sub(1,3) ~= "dav" and op:sub(1,2) ~= "nc" and op ~= "reminders" and op ~= "logout" and op ~= "login" and op ~= "poll" and reply.status == 401 then
             self.sending = false
             self:clear(c, "Login expired. Scan a new code to reconnect.")
             return
@@ -258,7 +258,15 @@ function Client:setup(ctx, message)
     self:screen(ctx, "setup", self.address ~= "" and "connect" or "address", message)
 end
 
+function Client:dropCache()
+    for _,timer in pairs(self.cacheTimers or {}) do timer:cancel() end
+    self.cacheTimers,self.cacheWrites=nil,nil
+    self.savedMonth,self.savedTasks,self.recent,self.savedChat,self.savedRooms=nil,nil,nil,nil,nil
+end
+
 function Client:forgetContent()
+    self:dropCache()
+    self.panel,self.taskHold,self.lastTaskList,self.filesRoot=nil,nil,nil,nil
     cancel(self.tileTimer)
     cancel(self.saveTimer)
     self.tileTimer,self.saveTimer,self.published=nil,nil,nil
@@ -388,7 +396,7 @@ function Client:capabilities(ctx, new)
 end
 
 function Client:confirmLogout(ctx, back)
-    self:ask(ctx, "Sign out?", "Remove the saved login and all drafts from this reader, then revoke its Nextcloud app password.",
+    self:ask(ctx, "Sign out?", "Remove the login, caches and drafts, then revoke the app password. Files you copied stay on the card.",
         "Sign out", function(c) self:logout(c) end, back)
 end
 
@@ -397,6 +405,7 @@ function Client.new(ctx)
         address = "", remember = false, keys = not ctx.input.pointer,
         lastAction = ctx.clock:millis(), failures = 0
     }, Client)
+    if ctx.state.transfer then ctx.budget:extend() require("lib.transfer").cleanup(ctx) end
     a:forgetContent()
     View.initialize(ctx, a)
     if ctx.launch and ctx.launch.source=="home" then
@@ -420,6 +429,12 @@ function Client:startSession(ctx)
         local launch=ctx.launch
         local target=a.homeTarget
         a.homeTarget=nil
+        if ctx.state.reopenFiles and not launch and not target then
+            ctx.state.reopenFiles=nil
+            a.calOnly=ctx.state.calendarOnly
+            return require("lib.sections").open(a,ctx,"files")
+        end
+        ctx.state.reopenFiles=nil
         if (launch and launch.source=="widget") or ctx.state.calendarOnly or
             (target and target~="chats") or (not target and ctx.state.resumeCalendar) then
             a.calOnly=ctx.state.calendarOnly
@@ -485,6 +500,7 @@ end
 
 function Client:showList(ctx, browse, keep)
     self:stop()
+    if not browse and self.remember then require("lib.chat_cache").start(self,ctx) end
     if not keep then self.listPage = 1 end
     self.browsing = browse
     self.room, self.messages, self.draft, self.reaction = nil, {}, nil, nil
@@ -500,7 +516,7 @@ local function sameList(a, b)
     for i, r in ipairs(a) do
         local s = b[i]
         if r.token ~= s.token or r.name ~= s.name or r.preview ~= s.preview or r.unread ~= s.unread
-           or r.when ~= s.when or r.readonly ~= s.readonly or r.password ~= s.password or r.lastId ~= s.lastId or r.badge ~= s.badge then return false end
+           or r.expires ~= s.expires or r.when ~= s.when or r.readonly ~= s.readonly or r.password ~= s.password or r.lastId ~= s.lastId or r.badge ~= s.badge then return false end
     end
     return true
 end
@@ -524,6 +540,10 @@ function Client:loadList(ctx, manual)
             return self:loadList(c, manual)
         end
         local notice, old = self.notice, currentRooms(self)
+        if not browse and (r.status==403 or r.status==404) then
+            require("lib.cache").drop(self,c,"talk")
+            self.rooms,self.drafts,self.pendingReads={}, {}, {}
+        end
         local changed = false
         local rooms
         if not r.error then
@@ -545,7 +565,8 @@ function Client:loadList(ctx, manual)
                 for _, room in ipairs(rooms) do room.listed = true end
                 self.listed = rooms
             else
-                self.rooms = rooms
+                self.rooms,self.savedRooms=rooms,nil
+                if self.remember then require("lib.chat_cache").list(self,c,changed) end
                 -- The Talk actor can differ from the email used to sign in.
                 if rooms[1] and rooms[1].accountId then self.user = rooms[1].accountId end
                 self:checkReceipts()
@@ -589,12 +610,31 @@ function Client:accountPage(ctx, notice)
     self:screen(ctx, "account", "saveLogin", notice)
 end
 
+function Client:clearCache(ctx)
+    self:dropCache()
+    cancel(self.tileTimer)
+    cancel(self.saveTimer)
+    self.tileTimer,self.saveTimer,self.published=nil,nil,nil
+    self.calBook,self.calCache,self.filesRoot=nil,nil,nil
+    self.rooms,self.listed,self.messages,self.listReady={},{},{},false
+    self.listPage=1
+    local ok=Session.clearCache(ctx)
+    if not require("lib.faces").erase(ctx) then ok=false end
+    if not require("lib.task_faces").clear(ctx) then ok=false end
+    return ok
+end
+
 function Client:setRemember(ctx)
     local ok
     if self.remember then ok = Session.forget(ctx) else ok = Session.save(ctx, self.account) end
-    if ok then
+    if ok or self.remember then
+        -- Stop writing private data even if the card failed halfway
+        -- through forgetting the previous login.
         self.remember = not self.remember
         if not self.remember then
+            self.filesRoot,self.lastTaskList=nil,nil
+            self:dropCache()
+            self.calBook,self.calCache=nil,nil
             cancel(self.tileTimer)
             cancel(self.saveTimer)
             self.tileTimer,self.saveTimer,self.published=nil,nil,nil
